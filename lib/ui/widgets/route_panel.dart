@@ -464,11 +464,13 @@ class _RouteOptionToggle extends StatelessWidget {
               children: [
                 Icon(icon, size: 20, color: WinterColors.ink),
                 const SizedBox(width: 6),
-                Text(
-                  label,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: WinterColors.ink,
+                Flexible(
+                  child: Text(
+                    label,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: WinterColors.ink,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 4),

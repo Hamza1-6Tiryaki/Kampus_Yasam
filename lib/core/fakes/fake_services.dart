@@ -39,12 +39,31 @@ class FakeReportRepository implements ReportRepository {
   final UserRole role;
 
   @override
-  Stream<List<Report>> watchActive() => _db._watch(
-    () => [
-      for (final r in _db._reports.values)
-        if (r.isActiveAt(_db.now())) r,
-    ],
-  );
+  Stream<List<Report>> watchActive() => Stream.multi((out) {
+    Timer? expiry;
+    void emit() {
+      final now = _db.now();
+      final active = [
+        for (final r in _db._reports.values)
+          if (r.isActiveAt(now)) r,
+      ];
+      out.add(active);
+      expiry?.cancel();
+      expiry = null;
+      if (active.isEmpty) return;
+      final next = active
+          .map((r) => r.expiresAt)
+          .reduce((a, b) => a.isBefore(b) ? a : b);
+      expiry = Timer(next.difference(now), emit);
+    }
+
+    final sub = _db._changes.stream.listen((_) => emit());
+    out.onCancel = () {
+      expiry?.cancel();
+      sub.cancel();
+    };
+    emit();
+  });
 
   @override
   Future<String> submit(ReportDraft draft) async {

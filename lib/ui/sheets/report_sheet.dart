@@ -422,11 +422,13 @@ class _TypeButton extends StatelessWidget {
                   color: selected ? Colors.white : WinterColors.ink,
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  reportTypeLabel(type),
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: selected ? Colors.white : WinterColors.ink,
+                Flexible(
+                  child: Text(
+                    reportTypeLabel(type),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: selected ? Colors.white : WinterColors.ink,
+                    ),
                   ),
                 ),
               ],
