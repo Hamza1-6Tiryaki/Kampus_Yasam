@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kampus_yasam/app.dart';
 import 'package:kampus_yasam/contracts/contracts.dart';
+import 'package:kampus_yasam/core/fakes/fake_services.dart';
 import 'package:kampus_yasam/core/providers.dart';
 import 'package:kampus_yasam/map/campus_map.dart';
 import 'package:kampus_yasam/map/map_tiles.dart';
@@ -145,5 +147,37 @@ void main() {
     );
     expect(find.byIcon(Icons.person), findsOneWidget);
     expect(find.byType(TileLayer), findsNothing);
+  });
+
+  testWidgets('hedef seçilince harita rotaya yaklaşır, sonra oynatmaz', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...sampleOverrides,
+          tilesEnabledProvider.overrideWith((ref) => false),
+        ],
+        child: const KampusYasamApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final map = tester.element(find.byType(PolylineLayer).first);
+    MapCamera camera() => MapCamera.of(map);
+    final container = ProviderScope.containerOf(map);
+    container.read(destinationProvider.notifier).state = samplePlaces
+        .firstWhere((p) => p.id == 'ornek-durak');
+    await tester.pumpAndSettle();
+    final route = container.read(routeResultProvider).value!.route!;
+    for (final point in route.points) {
+      expect(camera().visibleBounds.contains(point), isTrue);
+    }
+
+    final framed = camera().center;
+    container.read(routeOptionsProvider.notifier).state = const RouteOptions(
+      warm: true,
+    );
+    await tester.pumpAndSettle();
+    expect(camera().center, framed);
   });
 }

@@ -7,7 +7,7 @@ import '../contracts/contracts.dart';
 import '../core/providers.dart';
 import 'map_tiles.dart';
 
-class CampusMap extends ConsumerWidget {
+class CampusMap extends ConsumerStatefulWidget {
   const CampusMap({
     super.key,
     required this.style,
@@ -24,16 +24,64 @@ class CampusMap extends ConsumerWidget {
   final ValueChanged<LatLng> onLongPress;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CampusMap> createState() => _CampusMapState();
+}
+
+class _CampusMapState extends ConsumerState<CampusMap> {
+  final _controller = MapController();
+  String? _framedDestinationId;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  /// Yeni hedef seçilince rotayı ekrana sığdırır; sonraki rota değişikliklerinde
+  /// kullanıcının kaydırdığı harita oynatılmaz.
+  void _frameRoute(RouteResult? result) {
+    final destinationId = ref.read(destinationProvider)?.id;
+    if (destinationId == null) {
+      _framedDestinationId = null;
+      return;
+    }
+    if (result == null || _framedDestinationId == destinationId) return;
+    final points = [
+      ...?result.route?.points,
+      for (final blocker in result.blockers) ...blocker.points,
+    ];
+    if (points.isEmpty) return;
+    _framedDestinationId = destinationId;
+    // Rota paneli açılıp harita küçüldükten sonra ölçülmeli.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _controller.fitCamera(
+        CameraFit.coordinates(
+          coordinates: points,
+          // Üstte arama ve katman düğmeleri, sağ altta ihbar düğmesi var.
+          padding: const EdgeInsets.fromLTRB(40, 170, 40, 90),
+          maxZoom: 18,
+        ),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(routeResultProvider, (_, next) {
+      if (!next.isLoading) _frameRoute(next.valueOrNull);
+    });
     final graph = ref.watch(campusGraphProvider);
     return graph.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (_, _) => const Center(child: Text('Harita yüklenemedi.')),
-      data: (data) => _buildMap(context, ref, data),
+      data: _buildMap,
     );
   }
 
-  Widget _buildMap(BuildContext context, WidgetRef ref, CampusGraph data) {
+  Widget _buildMap(CampusGraph data) {
+    final CampusMap(:style, :layers, :onPlaceTap, :onReportTap, :onLongPress) =
+        widget;
     final points = {for (final node in data.nodes) node.id: node.position};
     if (points.isEmpty ||
         points.length != data.nodes.length ||
@@ -71,6 +119,7 @@ class CampusMap extends ConsumerWidget {
     );
 
     return FlutterMap(
+      mapController: _controller,
       options: MapOptions(
         backgroundColor: style.backgroundColor,
         initialCameraFit: CameraFit.bounds(
