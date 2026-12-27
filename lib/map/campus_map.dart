@@ -101,8 +101,6 @@ class CampusMap extends ConsumerWidget {
         ),
         MarkerLayer(
           markers: [
-            if (user.valueOrNull case final position?)
-              marker(position, style.userMarker(context), null),
             for (final place in places.valueOrNull ?? const <Place>[])
               if (layers.contains(
                 place.category == PlaceCategory.ringStop
@@ -114,6 +112,8 @@ class CampusMap extends ConsumerWidget {
                   style.placeMarker(context, place),
                   () => onPlaceTap(place),
                 ),
+            if (user.valueOrNull case final position?)
+              marker(position, style.userMarker(context), null),
             for (final report in reports.valueOrNull ?? const <Report>[])
               if (layers.contains(
                 report.type == ReportType.ringSighting
