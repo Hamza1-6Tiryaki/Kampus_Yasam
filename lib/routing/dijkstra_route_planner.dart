@@ -268,6 +268,7 @@ class DijkstraRoutePlanner implements RoutePlanner {
     if (road.name case final name?) return '$name üzerinden ';
     return switch (road.kind) {
       'walkway' => 'Yaya yolundan ',
+      'sidewalk' => 'Kaldırımdan ',
       'stairs' => 'Merdivenden ',
       'street' => 'Yol kenarından ',
       _ => '',

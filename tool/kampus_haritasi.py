@@ -5,7 +5,8 @@
 
 Çıktı: assets/data/campus_graph.json, assets/data/campus_base.json ve
 seed_places.json içindeki konumlar. Veri: © OpenStreetMap katkıcıları (ODbL).
-Sahada doğrulanan merdivenler tool/saha_ekleri.json dosyasına yazılır.
+Sahada doğrulanan merdivenler ve kaldırımlar tool/saha_ekleri.json dosyasına
+yazılır; sokak numaraları docs/kaldirim_kontrol.png üzerindedir.
 """
 
 import heapq
@@ -52,9 +53,9 @@ EXTRA_PLACES = {
 
 WALK = {
     "footway", "path", "pedestrian", "steps", "cycleway", "living_street",
-    "residential", "service", "unclassified", "tertiary", "secondary",
+    "residential", "service", "unclassified", "tertiary", "secondary", "track",
 }
-FOOT = {"footway", "path", "pedestrian", "steps", "cycleway"}
+FOOT = {"footway", "path", "pedestrian", "steps", "cycleway", "track"}
 LAT0 = 39.899
 KX = 111320 * math.cos(math.radians(LAT0))
 KY = 110540
@@ -121,6 +122,10 @@ def main():
             dist(p, project(p, a, b)[0]) for a, b in zip(ring, ring[1:] + ring[:1])
         ) < margin
 
+    extra = json.loads((ROOT / "tool/saha_ekleri.json").read_text(encoding="utf-8"))
+    streets = json.loads((ROOT / "tool/kaldirim_sokaklari.json").read_text(encoding="utf-8"))
+    paved = {w for n in extra["kaldirimli_sokaklar"] for w in streets[str(n)]}
+
     # --- yol parçaları (OSM düğümleri arası)
     pos, links = {}, {}
     for w in ways:
@@ -133,7 +138,8 @@ def main():
                 continue
             pos[i], pos[j] = a, b
             links[frozenset((i, j))] = {
-                "kind": t["highway"], "name": t.get("name"),
+                "kind": "sidewalk" if w["id"] in paved else t["highway"],
+                "name": t.get("name"),
                 "covered": bool(t.get("tunnel") or t.get("covered")),
             }
 
@@ -247,6 +253,13 @@ def main():
             links[frozenset((n, m))] = {"kind": "footway", "name": None, "covered": False}
             joined += 1
     keep = components()[0]
+    for comp in components()[1:]:
+        ks = [k for k in links if k <= comp]
+        size = sum(dist(*(pos[i] for i in k)) for k in ks)
+        gap = min(dist(pos[i], project(pos[i], pos[a], pos[b])[0])
+                  for i in comp for a, b in map(tuple, links) if a in keep)
+        print("kopuk", round(size), "m, ana ağa", round(gap), "m,",
+              Counter(links[k]["kind"] for k in ks).most_common(2), ll(pos[next(iter(comp))]))
     dropped = sum(1 for k in links if not k <= keep)
     for key in [k for k in links if not k <= keep]:
         del links[key]
@@ -312,7 +325,6 @@ def main():
 
     # --- ara noktaları tek parçada birleştir
     adj = adjacency()
-    extra = json.loads((ROOT / "tool/saha_ekleri.json").read_text(encoding="utf-8"))
 
     doorsteps = {n for doors, _ in terminals.values() for _, n, _ in doors}
 
@@ -389,6 +401,7 @@ def main():
             "id": "", "from": a, "to": b, "meters": round(length, 1),
             "exposure": exposure(pts, data["covered"]),
             "kind": "stairs" if data["kind"] == "steps" else
+                    "sidewalk" if data["kind"] == "sidewalk" else
                     "walkway" if data["kind"] in FOOT else "street",
         }
         if data["name"]:

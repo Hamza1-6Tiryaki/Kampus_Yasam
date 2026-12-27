@@ -79,7 +79,8 @@ class GraphEdge {
   final bool stairs;
   final bool ramp;
 
-  /// walkway (kaldırım, yaya yolu), street, stairs ya da access.
+  /// walkway (ayrı yaya yolu), sidewalk (kaldırımı doğrulanmış sokak), street,
+  /// stairs ya da access.
   final String? kind;
 
   /// [from] mekânını yola bağlar; yalnızca rotanın başında ya da sonunda

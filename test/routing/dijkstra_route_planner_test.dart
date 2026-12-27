@@ -275,4 +275,12 @@ void main() {
     expect(out.points.first, east, reason: 'o cephedeki kapıdan başlar');
     expect(engine.nearestEdgeId(east, maxMeters: 200), 'x');
   });
+
+  test('kaldırımı doğrulanan sokak öyle anlatılır', () {
+    final engine = planner([road('x', 50, kind: 'sidewalk')]);
+    expect(
+      plan(engine)!.steps.first.instruction,
+      'Kaldırımdan 50 metre ilerleyin.',
+    );
+  });
 }
