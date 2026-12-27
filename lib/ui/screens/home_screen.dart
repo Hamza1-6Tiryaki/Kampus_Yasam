@@ -128,6 +128,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final places = ref.watch(placesProvider).valueOrNull ?? const <Place>[];
     final searchResults = _filterPlaces(places);
     final hasQuery = _query.trim().isNotEmpty;
+    final offline = ref.watch(connectedProvider).valueOrNull == false;
 
     return PopScope(
       canPop: destination == null && !hasQuery,
@@ -315,6 +316,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   ],
                                 ),
                               ),
+                              if (offline)
+                                Semantics(
+                                  liveRegion: true,
+                                  child: Container(
+                                    margin: const EdgeInsets.only(top: 8),
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      color: WinterColors.pendingSoft,
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: WinterColors.pending,
+                                        width: 1.5,
+                                      ),
+                                    ),
+                                    child: const Text(
+                                      'Canlı ihbarlara ulaşılamıyor. Görünenler eski '
+                                      'olabilir.',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        color: WinterColors.ink,
+                                      ),
+                                    ),
+                                  ),
+                                ),
                             ],
                           ),
                         ),

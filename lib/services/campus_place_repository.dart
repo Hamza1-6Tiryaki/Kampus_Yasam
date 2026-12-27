@@ -6,7 +6,6 @@ import 'package:latlong2/latlong.dart';
 
 import '../config/app_config.dart';
 import '../contracts/contracts.dart';
-import 'firestore_sync_adapter.dart';
 import 'gamification_service.dart';
 
 /// [PlaceRepository] uygulaması.
@@ -24,13 +23,11 @@ class CampusPlaceRepository implements PlaceRepository {
   CampusPlaceRepository({
     SessionService? session,
     DateTime Function()? clock,
-    RemoteSyncAdapter? syncAdapter,
     GamificationService? gamification,
     List<Place> initialPlaces = const [],
     Map<String, List<Review>> initialReviews = const {},
   }) : _session = session,
        _clock = clock ?? (() => DateTime.now().toUtc()),
-       _syncAdapter = syncAdapter ?? const OfflineNoopSyncAdapter(),
        _gamification = gamification {
     for (final place in initialPlaces) {
       _places[place.id] = place;
@@ -43,7 +40,6 @@ class CampusPlaceRepository implements PlaceRepository {
 
   final SessionService? _session;
   final DateTime Function() _clock;
-  final RemoteSyncAdapter _syncAdapter;
   final GamificationService? _gamification;
 
   final StreamController<void> _changes = StreamController<void>.broadcast(
@@ -114,20 +110,6 @@ class CampusPlaceRepository implements PlaceRepository {
     _notify();
   }
 
-  /// Uzak sunucudan güncel mekân ve yorumları çekip yerel durumla birleştirir.
-  Future<void> syncFromRemote() async {
-    if (!_syncAdapter.isConfigured) return;
-    final remotePlaces = await _syncAdapter.fetchPlaces();
-    var changed = false;
-    for (final remote in remotePlaces) {
-      _places[remote.id] = remote;
-      changed = true;
-    }
-    if (changed) {
-      _notify();
-    }
-  }
-
   @override
   Stream<List<Place>> watchPlaces() => Stream.multi((out) {
     out.add(_snapshotPlaces());
@@ -177,7 +159,6 @@ class CampusPlaceRepository implements PlaceRepository {
     _notify();
 
     _gamification?.recordPlacePulse(_currentUserId);
-    await _syncAdapter.upsertPlacePulse(placeId, normalizedPulse);
   }
 
   @override
@@ -227,7 +208,6 @@ class CampusPlaceRepository implements PlaceRepository {
     _notify();
 
     _gamification?.recordReview(_currentUserId);
-    await _syncAdapter.addReview(placeId, review);
   }
 
   /// Yemekhane israf önleme sayacına bugünkü kullanıcı katılımını ekler.
@@ -393,6 +373,5 @@ class CampusPlaceRepository implements PlaceRepository {
     if (!_changes.isClosed) {
       _changes.close();
     }
-    _syncAdapter.close();
   }
 }

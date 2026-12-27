@@ -50,3 +50,5 @@ google-services.json
 *.keystore
 key.properties
 .env*
+supabase.env.json
+node_modules/

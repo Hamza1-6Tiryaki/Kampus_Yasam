@@ -399,6 +399,7 @@ void main() {
         expect(current.dismissCount, 0);
         expect(current.verified, isFalse);
         expect(Report.verifyThreshold, 2);
+        await pumpEventQueue();
         expect(phone1Snapshots.last.map((r) => r.id), contains(reportId));
         expect(
           gamification.statsFor('telefon_2').points,
@@ -436,6 +437,7 @@ void main() {
         expect(current.confirmCount, 0);
         expect(current.dismissCount, 2);
         expect(current.status, ReportStatus.resolved);
+        await pumpEventQueue();
         expect(phone1Snapshots.last, isEmpty);
       },
     );

@@ -33,7 +33,7 @@ Her iki test telefonunda Wi-Fi ve mobil veri kapatılarak (**Uçak Modu AÇIK**)
 - [ ] **Güvensiz Yol Önermeme Kuralı:** `Engelsiz` açıkken merdivenli veya tehlikeli rampalı tüm alternatifler kapandığında rota çizilmez; kullanıcıya güvenli yol bulunamadığı açıkça söylenir.
 - [ ] **Cihaz İçi ML Kit (`~50 ms`):** İnternet yokken canlı kamera çekimi sonrası kahve/selfie reddedilir, buz/kaldırım kabul edilir; ağ hatası/çökme yaşanmaz.
 - [ ] **Türkçe TTS Ses Paketi (`tr-TR`):** Android *Ayarlar → Erişilebilirlik → Metin-Konuşma Çıktısı → Google Konuşma Hizmetleri → Ses verilerini yükle → Türkçe (Türkiye)* paketinin çevrimdışı kurulu olduğu doğrulanır. 3 saniye içinde aynı cümle tekrarlanmaz.
-- [ ] **Medya & Senkronizasyon Güvenlik Ağı:** Cloudinary veya Firestore erişilemezse `isRemote = false` yerel dosya yoluna ve bellek içi depoya çökmeden düşer.
+- [ ] **Medya & Senkronizasyon Güvenlik Ağı:** Cloudinary veya Supabase erişilemezse `isRemote = false` yerel dosya yoluna ve bellek içi depoya çökmeden düşer.
 
 ---
 
@@ -55,12 +55,12 @@ Anahtarlar ve `google-services.json` **asla** git deposuna eklenmez; yalnızca y
 # Çevrimdışı / varsayılan demo derlemesi
 flutter build apk --release --split-per-abi
 
-# İsteğe bağlı: Cloudinary + Firestore REST ile canlı senkronizasyonlu derleme
+# İsteğe bağlı: Cloudinary + Supabase ile canlı senkronizasyonlu derleme
 flutter build apk --release --split-per-abi `
   --dart-define=CLOUDINARY_CLOUD_NAME=<cloud_name> `
   --dart-define=CLOUDINARY_UPLOAD_PRESET=<unsigned_preset> `
-  --dart-define=FIREBASE_PROJECT_ID=<project_id> `
-  --dart-define=FIREBASE_API_KEY=<web_api_key>
+  --dart-define=SUPABASE_URL=<proje_adresi> `
+  --dart-define=SUPABASE_PUBLISHABLE_KEY=<publishable_anahtar>
 ```
 
 Beklenen çıktı dosyası:

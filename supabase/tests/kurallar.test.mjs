@@ -1,0 +1,114 @@
+// Veritabanı kurallarını bellekte çalışan gerçek Postgres'te sınar.
+// Çalıştırma: npm i @electric-sql/pglite && node supabase/tests/kurallar.test.mjs
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+
+const require = createRequire(pathToFileURL(process.cwd() + '/'));
+const { PGlite } = await import(pathToFileURL(require.resolve('@electric-sql/pglite')));
+const db = new PGlite();
+const sql = readFileSync(new URL('../migrations/0001_kampus_yasam.sql', import.meta.url), 'utf8');
+
+// Supabase'in hazır verdiği parçaların taklidi
+await db.exec(`
+  create role anon; create role authenticated;
+  create schema auth; grant usage on schema auth to anon, authenticated;
+  create table auth.users (id uuid primary key);
+  create function auth.uid() returns uuid language sql stable as
+    $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+  create publication supabase_realtime;
+  alter default privileges in schema public grant all on tables to anon, authenticated;
+  alter default privileges in schema public grant execute on functions to anon, authenticated;
+`);
+await db.exec(sql);
+
+const id = (n) => `00000000-0000-0000-0000-00000000000${n}`;
+const [phone1, phone2, phone3, staff] = [1, 2, 3, 4].map(id);
+await db.exec(`insert into auth.users values ('${phone1}'),('${phone2}'),('${phone3}'),('${staff}');
+  insert into public.staff values ('${staff}');`);
+
+async function as(user, query, params = [], role = 'authenticated') {
+  await db.exec(`set role ${role}; select set_config('request.jwt.claim.sub', '${user ?? ''}', false);`);
+  try { return (await db.query(query, params)).rows; } finally { await db.exec('reset role'); }
+}
+const report = async (user, type = 'ice') => (await as(user,
+  `select public.submit_report($1, 39.9, 41.245, 4, 'e_01') as id`, [type]))[0].id;
+const vote = (user, r, yes) => as(user, 'select public.vote_report($1, $2)', [r, yes]);
+const read = async (r) => (await as(phone3, 'select * from public.reports where id = $1', [r]))[0];
+
+let passed = 0;
+async function test(name, run) { await run(); passed++; console.log('ok', name); }
+
+await test('ihbar 1 onayla başlar, kendi oyu artırmaz, ikinci kişi doğrular', async () => {
+  const r = await report(phone2);
+  await vote(phone2, r, true);
+  assert.equal((await read(r)).confirm_count, 1);
+  await vote(phone1, r, true);
+  await vote(phone1, r, true);
+  assert.equal((await read(r)).confirm_count, 2);
+});
+await test('oyunu değiştirenin eski onayı düşer; 2 "Temizlendi" kapatır', async () => {
+  const r = await report(phone2);
+  await vote(phone1, r, true);
+  await vote(phone1, r, false);
+  let row = await read(r);
+  assert.deepEqual([row.confirm_count, row.dismiss_count, row.status], [1, 1, 'active']);
+  await vote(phone3, r, false);
+  assert.equal((await read(r)).status, 'resolved');
+  await assert.rejects(vote(phone1, r, true), /kapandı/);
+});
+await test('yalnızca görevli çözer', async () => {
+  const r = await report(phone2);
+  await assert.rejects(as(phone1, 'select public.resolve_report($1)', [r]), /görevli/);
+  await as(staff, 'select public.resolve_report($1)', [r]);
+  assert.equal((await read(r)).status, 'resolved');
+});
+await test('süreler sunucuda belirlenir, dolan ihbar oy almaz', async () => {
+  const minutes = async (r) => { const x = await read(r); return Math.round((x.expires_at - x.created_at) / 60000); };
+  const ring = await report(phone3, 'ringSighting');
+  assert.equal(await minutes(ring), 10);
+  assert.equal(await minutes(await report(phone3)), 720);
+  await db.query(`update public.reports set expires_at = now() - interval '1 second' where id = $1`, [ring]);
+  await assert.rejects(vote(phone1, ring, true), /kapandı/);
+});
+await test('istemci tablolara doğrudan yazamaz, kendini görevli yapamaz', async () => {
+  const r = await report(phone2);
+  for (const q of [
+    `update public.reports set confirm_count = 99 where id = '${r}'`,
+    `delete from public.reports`,
+    `insert into public.staff values ('${phone1}')`,
+    `insert into public.report_votes values ('${r}', '${phone3}', true)`,
+    `insert into public.reviews (place_id, text, rating, created_by) values ('p', 'x', 5, '${phone1}')`,
+  ]) await assert.rejects(as(phone1, q), /permission denied/, q);
+});
+await test('oylar ve yorum sahibi okunamaz', async () => {
+  await assert.rejects(as(phone1, 'select * from public.report_votes'), /permission denied/);
+  await as(phone1, `select public.add_review('p_garaj_okuma', ' iyi ', 5)`);
+  await assert.rejects(as(phone2, 'select created_by from public.reviews'), /permission denied/);
+  assert.equal((await as(phone2, 'select text from public.reviews'))[0].text, 'iyi');
+});
+await test('girişsiz erişim kapalı', async () => {
+  await assert.rejects(as(null, 'select * from public.reports', [], 'anon'), /permission denied/);
+  await assert.rejects(as(null, `select public.submit_report('ice', 39.9, 41.245, 3)`, [], 'anon'), /permission denied/);
+  await assert.rejects(as(null, `select public.submit_report('ice', 39.9, 41.245, 3)`), /Giriş gerekli/);
+});
+await test('geçersiz değerler ve kampüs dışı reddedilir', async () => {
+  for (const args of [`'ice', 41.0, 29.0, 3`, `'ice', 39.9, 41.245, 9`, `'yok', 39.9, 41.245, 3`,
+    `'ice', 39.9, 41.245, 3, null, '/data/foto.jpg'`]) {
+    await assert.rejects(as(phone1, `select public.submit_report(${args})`), /check constraint/, args);
+  }
+  await assert.rejects(as(phone1, `select public.add_review('p', $1, 5)`, ['ş'.repeat(141)]), /check constraint/);
+  await assert.rejects(as(phone1, `select public.submit_pulse('p', 150)`), /check constraint/);
+});
+await test('mekân durumu güncellenir', async () => {
+  await as(phone1, `select public.submit_pulse('p_fuat_sezgin', 90, false)`);
+  await as(phone2, `select public.submit_pulse('p_fuat_sezgin', 25)`);
+  const rows = await as(phone3, 'select * from public.place_pulses');
+  assert.deepEqual([rows.length, rows[0].occupancy_percent, rows[0].has_free_outlets], [1, 25, null]);
+});
+await test('10 dakikada 10 ihbardan fazlası engellenir', async () => {
+  for (let i = 0; i < 10; i++) await report(staff);
+  await assert.rejects(report(staff), /Çok sık/);
+});
+console.log(`${passed} kural testi geçti`);

@@ -136,7 +136,7 @@ void main() {
                 ),
                 Expanded(
                   child: CampusErrorView(
-                    rawError: 'FirebaseException: permission-denied',
+                    rawError: 'PostgrestException: permission-denied',
                   ),
                 ),
               ],
@@ -147,7 +147,7 @@ void main() {
 
       expect(find.byType(OfflineModeBanner), findsOneWidget);
       expect(find.byType(DemoModeStatusPill), findsOneWidget);
-      expect(find.textContaining('FirebaseException'), findsNothing);
+      expect(find.textContaining('PostgrestException'), findsNothing);
     },
   );
 }

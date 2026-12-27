@@ -93,6 +93,14 @@ class DemoPanelSheet extends ConsumerWidget {
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 16),
+            if (ref.watch(liveBackendProvider)?.userId case final id?) ...[
+              SelectableText(
+                'Sunucu kimliğin: $id\nGörevli yetkisi için Supabase panelindeki '
+                'staff tablosuna eklenmeli.',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 16),
+            ],
             Text('Konumum', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
             Wrap(

@@ -1,24 +1,17 @@
 import 'dart:async';
 
-import '../config/app_config.dart';
 import '../contracts/contracts.dart';
-import 'firestore_sync_adapter.dart';
 import 'gamification_service.dart';
 import 'session_service_impl.dart';
 
 /// İki farklı [CampusReportRepository] örneğinin (ör. Telefon 1 ve Telefon 2)
-/// bellek içi ortak durumu paylaşmasını ve isteğe bağlı olarak
-/// [RemoteSyncAdapter] ile canlı senkronize olmasını sağlayan depo.
+/// bellek içi ortak durumu paylaşmasını sağlayan depo. Telefonlar arası
+/// paylaşım için `LiveReportRepository` kullanılır.
 class SharedCampusStore {
-  SharedCampusStore({
-    DateTime Function()? clock,
-    RemoteSyncAdapter? syncAdapter,
-    this.gamification,
-  }) : _clock = clock ?? (() => DateTime.now().toUtc()),
-       syncAdapter = syncAdapter ?? const OfflineNoopSyncAdapter();
+  SharedCampusStore({DateTime Function()? clock, this.gamification})
+    : _clock = clock ?? (() => DateTime.now().toUtc());
 
   final DateTime Function() _clock;
-  final RemoteSyncAdapter syncAdapter;
   final GamificationService? gamification;
 
   final StreamController<void> _changes = StreamController<void>.broadcast(
@@ -29,7 +22,6 @@ class SharedCampusStore {
   final Map<String, Set<String>> _creditedConfirmVoters = {};
 
   int _nextId = 1;
-  Timer? _pollTimer;
 
   /// Her zaman UTC zaman damgası döndürür.
   DateTime nowUtc() => _clock().toUtc();
@@ -86,67 +78,6 @@ class SharedCampusStore {
     };
   });
 
-  /// Uzak Firestore REST API'sinden güncel ihbarları çekip yerel durumla
-  /// birleştirir. Adaptör yapılandırılmamışsa veya çevrimdışıysa sessizce
-  /// çıkar.
-  Future<void> syncFromRemote() async {
-    if (!syncAdapter.isConfigured) return;
-    final remoteRecords = await syncAdapter.fetchActiveReports();
-    if (remoteRecords.isEmpty) return;
-
-    var changed = false;
-    for (final record in remoteRecords) {
-      final remote = record.report;
-      final existing = _reports[remote.id];
-      final mergedVotes = <String, bool>{
-        ...?_votes[remote.id],
-        ...record.votes,
-      };
-      if (mergedVotes.isEmpty) {
-        mergedVotes[remote.createdBy] = true;
-      }
-
-      final confirms = mergedVotes.values.where((v) => v).length;
-      final dismisses = mergedVotes.length - confirms;
-      final resolved =
-          remote.status == ReportStatus.resolved ||
-          existing?.status == ReportStatus.resolved ||
-          dismisses >= AppConfig.dismissResolveThreshold;
-
-      final merged = remote.copyWith(
-        confirmCount: confirms > remote.confirmCount
-            ? confirms
-            : remote.confirmCount,
-        dismissCount: dismisses > remote.dismissCount
-            ? dismisses
-            : remote.dismissCount,
-        status: resolved ? ReportStatus.resolved : ReportStatus.active,
-      );
-
-      _votes[remote.id] = mergedVotes;
-      _reports[remote.id] = merged;
-      changed = true;
-    }
-
-    if (changed) {
-      _notify();
-    }
-  }
-
-  /// Canlı iki-telefon senkronizasyonu için periyodik uzak yoklamayı başlatır.
-  void startRemotePolling({Duration interval = const Duration(seconds: 4)}) {
-    if (!syncAdapter.isConfigured) return;
-    _pollTimer?.cancel();
-    _pollTimer = Timer.periodic(interval, (_) {
-      unawaited(syncFromRemote());
-    });
-  }
-
-  void stopRemotePolling() {
-    _pollTimer?.cancel();
-    _pollTimer = null;
-  }
-
   /// Süresi dolmuş ihbarları bellekten temizler ve dinleyicilere bildirir.
   void purgeExpired() {
     final now = nowUtc();
@@ -178,11 +109,9 @@ class SharedCampusStore {
   }
 
   void dispose() {
-    stopRemotePolling();
     if (!_changes.isClosed) {
       _changes.close();
     }
-    syncAdapter.close();
   }
 }
 
@@ -203,16 +132,10 @@ class CampusReportRepository implements ReportRepository {
     required SessionService session,
     SharedCampusStore? store,
     DateTime Function()? clock,
-    RemoteSyncAdapter? syncAdapter,
     GamificationService? gamification,
   }) : _session = session,
        _store =
-           store ??
-           SharedCampusStore(
-             clock: clock,
-             syncAdapter: syncAdapter,
-             gamification: gamification,
-           ),
+           store ?? SharedCampusStore(clock: clock, gamification: gamification),
        _ownsStore = store == null,
        _gamification = gamification ?? store?.gamification {
     if (session is SessionServiceImpl) {
@@ -289,14 +212,6 @@ class CampusReportRepository implements ReportRepository {
 
     _gamification?.recordNewReport(uid, type: draft.type);
 
-    await _store.syncAdapter.upsertReport(report, initialVotes);
-    await _store.syncAdapter.upsertVote(
-      id,
-      uid,
-      stillThere: true,
-      updatedAt: now,
-    );
-
     return id;
   }
 
@@ -308,7 +223,6 @@ class CampusReportRepository implements ReportRepository {
     }
 
     final uid = _currentUserId;
-    final now = _store.nowUtc();
     final votes = _store._votes[reportId] ??= {existing.createdBy: true};
     final previousVote = votes[uid];
     votes[uid] = stillThere;
@@ -340,14 +254,6 @@ class CampusReportRepository implements ReportRepository {
         _gamification?.recordConfirmVote(uid);
       }
     }
-
-    await _store.syncAdapter.upsertVote(
-      reportId,
-      uid,
-      stillThere: stillThere,
-      updatedAt: now,
-    );
-    await _store.syncAdapter.upsertReport(updated, votes);
   }
 
   @override
@@ -366,26 +272,16 @@ class CampusReportRepository implements ReportRepository {
       return;
     }
 
-    final now = _store.nowUtc();
     final resolved = existing.copyWith(status: ReportStatus.resolved);
     _store._reports[reportId] = resolved;
     _store._notify();
 
     _gamification?.recordStaffResolvedBonus(existing.createdBy);
-
-    await _store.syncAdapter.markReportResolved(
-      reportId,
-      resolvedBy: _currentUserId,
-      resolvedAt: now,
-    );
   }
 
   /// Belirli bir ihbarda aktif kullanıcının verdiği oyu döndürür.
   bool? currentUserVoteFor(String reportId) =>
       _store.userVoteFor(reportId, _currentUserId);
-
-  /// Uzak sunucudan güncel ihbarları çeker.
-  Future<void> syncFromRemote() => _store.syncFromRemote();
 
   /// Demo sunumu arasında tüm ihbarları sıfırlar.
   void resetDemoReports() => _store.resetDemoReports();

@@ -1,5 +1,8 @@
 # Kişi 3 Paket, Android İzni ve Provider Bağlama İsteği (Claude Code İçin)
 
+> **Güncelleme (27.12.2026):** Ekip Firebase yerine Supabase kullanıyor. Bu dosyadaki Firebase adımları geçersizdir;
+> güncel kurulum için [SOZLESME.md](SOZLESME.md) içindeki Supabase bölümüne bak.
+
 `AGENTS.md` klasör sahipliği gereği `pubspec.yaml`, `lib/core/providers.dart` ve `android/app/src/main/AndroidManifest.xml` dosyaları yalnızca **Claude Code** tarafından güncellenir. Kişi 3 servisleri şu an sıfır ek paket bağımlılığıyla (`dart:*`, `flutter`, `latlong2`) derlenir ve çalışır; yerel kamera, cihaz içi ML Kit, Türkçe TTS, gerçek GPS ve isteğe bağlı Firebase senkronizasyonunu açmak için aşağıdaki değişiklikler yeterlidir.
 
 ---

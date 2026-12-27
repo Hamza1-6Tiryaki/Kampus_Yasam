@@ -2,7 +2,7 @@
 
 Kesin tanımlar `lib/contracts/` içindedir; burada kimin neyi sağlayacağı yazar.
 
-## Kişi 3: Firebase, ML Kit, TTS
+## Kişi 3: Supabase, ML Kit, TTS
 
 `lib/contracts/services.dart` içindeki arayüzleri uygula: `ReportRepository`, `PlaceRepository`,
 `PhotoCapture`, `VoiceGuide`, `LocationSource`, `SessionService`.
@@ -11,21 +11,32 @@ Beklenen davranışın örneği `test/support/fake_services.dart`, testi `test/c
 - `confirmCount` farklı kullanıcı sayısıdır ve ihbarı açan kişiyle 1'den başlar. 2 olunca ihbar doğrulanır.
 - 2 farklı kullanıcı "Temizlendi" derse ihbar kapanır.
 - Zamanlar UTC'dir. Süreler: ring 10 dk, mekân durumu 45 dk, tehlike ve arıza 12 saat.
-- Görevli yetkisi ve tek oy kuralı Firestore kurallarında da denetlenmelidir.
-- `google-services.json` depoya eklenmez; ekip içinde ayrıca paylaşılır.
+- Görevli yetkisi, tek oy ve süre kuralları sunucuda uygulanır (`supabase/migrations/`).
+- `supabase.env.json` depoya eklenmez; ekip içinde ayrıca paylaşılır.
 
-### Bağlantı durumu
+### Supabase
 
-Servisler `lib/core/providers.dart` içinde bağlıdır; cihaz tarafı `lib/core/device/device_services.dart`'tadır.
-Kalan iş, iki telefon senkronu:
+Telefonlar arası senkron Supabase ile yapılır. Ayar verilmezse uygulama çalışır, ihbarlar yalnızca o telefonda kalır.
 
-1. `FIREBASE_PROJECT_ID` ve `FIREBASE_API_KEY` derlemede `--dart-define` ile verilmeli.
-2. `firestore.rules` giriş yapmış kullanıcı ister, ama `FirestoreRestSyncAdapter`'a kimlik verilmiyor; bu hâliyle
-   her istek reddedilir. Anonim giriş yapılıp `idTokenProvider` bağlanmalı ve `SessionService.userId`
-   Firebase `uid`'i olmalı (kurallar `createdBy == request.auth.uid` ister).
-3. `syncFromRemote` onay sayısında büyük olanı alıyor; oyunu "Temizlendi"ye çeviren kullanıcının eski onayı
-   sayılmaya devam eder. Sayılar yalnızca `votes` üzerinden hesaplanmalı.
-4. `photoUrl` şu an telefondaki dosya yoludur; Cloudinary yüklemesi bağlanmadan diğer telefonda açılmaz.
+**Kurulum (bir kez)**
+
+1. supabase.com'da bir proje aç.
+2. *SQL Editor*'e `supabase/migrations/0001_kampus_yasam.sql` içeriğini yapıştırıp çalıştır.
+3. *Authentication > Sign In / Providers* içinde **Anonymous sign-ins** seçeneğini aç.
+4. `supabase.example.json` dosyasını `supabase.env.json` adıyla kopyala; *Project Settings > API Keys* içindeki
+   proje adresini ve **publishable** anahtarı yaz. `secret` / `service_role` anahtarı uygulamaya asla konmaz.
+5. İki telefona da aynı ayarla kur:
+   `flutter build apk --release --split-per-abi --dart-define-from-file=supabase.env.json`
+6. Görevli telefonunda Sunum Paneli'ndeki sunucu kimliğini `staff` tablosuna ekle. Eklenmezse
+   "Tuzlandı / Çözüldü" düğmesi görünür ama sunucu işlemi reddeder.
+
+**Kod**
+
+- `LiveBackend` (`lib/services/live_backend.dart`): sunucuyla tek temas noktası, anonim giriş, canlı değişiklikler.
+- `LiveReportRepository`, `LivePlaceRepository`: sözleşmenin sunucuya bağlı hâli.
+- İstemci tablolara doğrudan yazamaz; her yazma SQL fonksiyonlarından geçer. Kural değişirse
+  `supabase/tests/kurallar.test.mjs` de güncellenip çalıştırılmalı.
+- Yorum fotoğrafı ve "Yemekhaneye gideceğim" sayacı henüz sunucuya bağlı değildir.
 
 ## Kişi 4: veri
 

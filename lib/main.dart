@@ -1,16 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
 
 import 'app.dart';
+import 'config/app_config.dart';
 import 'core/device/device_services.dart';
 import 'core/providers.dart';
+import 'services/services.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final installId = await loadInstallId();
+  SupabaseBackend? backend;
+  if (AppConfig.isSupabaseConfigured) {
+    final supabase = await Supabase.initialize(
+      url: AppConfig.supabaseUrl,
+      publishableKey: AppConfig.supabasePublishableKey,
+    );
+    backend = SupabaseBackend(supabase.client);
+  }
   runApp(
     ProviderScope(
-      overrides: [installIdProvider.overrideWithValue(installId)],
+      overrides: [
+        installIdProvider.overrideWithValue(installId),
+        liveBackendProvider.overrideWithValue(backend),
+      ],
       child: const KampusYasamApp(),
     ),
   );

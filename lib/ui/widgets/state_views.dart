@@ -185,7 +185,7 @@ class CampusEmptyView extends StatelessWidget {
   }
 }
 
-/// Ham Firebase/ağ istisnalarını kullanıcıdan gizleyip anlaşılır Türkçe mesaj gösterir.
+/// Ham sunucu/ağ istisnalarını kullanıcıdan gizleyip anlaşılır Türkçe mesaj gösterir.
 class CampusErrorView extends StatelessWidget {
   const CampusErrorView({
     super.key,

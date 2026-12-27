@@ -10,7 +10,7 @@ Claude Code, Codex ve Antigravity bu dosyaya uyar. Kullanıcıyla ve arayüzde d
 | Claude Code | `lib/contracts/`, `lib/core/`, `lib/main.dart`, `lib/app.dart`, `pubspec.yaml`, `android/`, `assets/`, `docs/`, `test/` kökü |
 | Codex | `lib/routing/`, `lib/map/`, `test/routing/`, `test/map/` |
 | Antigravity | `lib/ui/`, `test/ui/` |
-| Kişi 3 | `lib/services/`, `lib/config/`, `test/services/`, `firestore.rules` |
+| Kişi 3 | `lib/services/`, `lib/config/`, `test/services/`, `supabase/` |
 
 Kendi klasörünün dışını değiştirme. Sözleşme ya da paket değişikliği gerekiyorsa Claude Code'dan iste.
 Codex ile Antigravity birbirinin kodunu inceler.
@@ -29,7 +29,7 @@ Tamamlanan her değişiklikten sonra:
 Claude Code seni git ya da ağ izni olmadan çalıştırdıysa commit ve push yapma; değiştirdiğin
 dosyaları bildir, kontrol edip pushlamayı Claude Code yapar.
 `git push --force` ve geçmişi değiştirmek yasaktır.
-Anahtar, parola, `google-services.json`, imza dosyası ve kişisel veri asla commit edilmez.
+Anahtar, parola, `supabase.env.json`, imza dosyası ve kişisel veri asla commit edilmez.
 
 ## Ürün kuralları
 

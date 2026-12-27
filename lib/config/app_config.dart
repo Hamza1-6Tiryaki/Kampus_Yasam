@@ -17,10 +17,19 @@ class DemoWaypoint {
 }
 
 /// ATADEV27 Kampüs Yaşamı merkezi yapılandırması (Kişi 3 & Kişi 4).
-/// Anahtarlar ve `google-services.json` asla repoya commit edilmez;
-/// Cloudinary değerleri `--dart-define` ile verilir.
+/// Supabase ve Cloudinary değerleri derlemede `--dart-define-from-file` ile
+/// verilir, repoya commit edilmez.
 class AppConfig {
   AppConfig._();
+
+  // --- Supabase (iki telefon senkronu) ---
+  static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  static const String supabasePublishableKey = String.fromEnvironment(
+    'SUPABASE_PUBLISHABLE_KEY',
+  );
+
+  static bool get isSupabaseConfigured =>
+      supabaseUrl.isNotEmpty && supabasePublishableKey.isNotEmpty;
 
   // --- Cloudinary (0 TL, kartsız unsigned upload) ---
   static const String cloudinaryCloudName = String.fromEnvironment(

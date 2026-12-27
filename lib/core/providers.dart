@@ -36,30 +36,39 @@ final sessionProvider = Provider<SessionService>((ref) {
   return session;
 });
 
-/// Firebase bilgisi `--dart-define` ile verilmezse yalnızca bu telefonda çalışır.
+/// Supabase ayarlıysa main() içinde verilir; null ise ihbar ve yorumlar yalnızca
+/// bu telefonda kalır.
+final liveBackendProvider = Provider<LiveBackend?>((ref) => null);
+
+/// Sunucuya ulaşılamıyorsa false. Supabase ayarlı değilse hiç değer vermez.
+final connectedProvider = StreamProvider<bool>(
+  (ref) =>
+      ref.watch(liveBackendProvider)?.watchConnected() ?? const Stream.empty(),
+);
+
 final reportRepositoryProvider = Provider<ReportRepository>((ref) {
-  final store = SharedCampusStore(
-    syncAdapter: FirestoreRestSyncAdapter.fromEnvironment(),
-  )..startRemotePolling();
+  if (ref.watch(liveBackendProvider) case final backend?) {
+    final repository = LiveReportRepository(backend);
+    ref.onDispose(repository.dispose);
+    return repository;
+  }
   final repository = CampusReportRepository(
     session: ref.watch(sessionProvider),
-    store: store,
   );
-  ref.onDispose(() {
-    repository.dispose();
-    store.dispose();
-  });
+  ref.onDispose(repository.dispose);
   return repository;
 });
 
 final placeRepositoryProvider = Provider<PlaceRepository>((ref) {
-  final repository = CampusPlaceRepository(
-    session: ref.watch(sessionProvider),
-    syncAdapter: FirestoreRestSyncAdapter.fromEnvironment(),
-  );
-  unawaited(repository.loadFromAssetBundle());
-  ref.onDispose(repository.dispose);
-  return repository;
+  final local = CampusPlaceRepository(session: ref.watch(sessionProvider));
+  unawaited(local.loadFromAssetBundle());
+  ref.onDispose(local.dispose);
+  if (ref.watch(liveBackendProvider) case final backend?) {
+    final repository = LivePlaceRepository(local, backend);
+    ref.onDispose(repository.dispose);
+    return repository;
+  }
+  return local;
 });
 
 final photoCaptureProvider = Provider<PhotoCapture>(
