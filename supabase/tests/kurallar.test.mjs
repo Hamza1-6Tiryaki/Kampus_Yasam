@@ -12,7 +12,7 @@ const folder = new URL('../migrations/', import.meta.url);
 const sql = readdirSync(folder).sort().map((f) => readFileSync(new URL(f, folder), 'utf8')).join('\n');
 
 // Supabase'in hazır verdiği parçaların taklidi
-await db.exec(`
+const setup = `
   create role anon; create role authenticated;
   create schema auth; grant usage on schema auth to anon, authenticated;
   create table auth.users (id uuid primary key, email text, email_change text default '',
@@ -22,7 +22,8 @@ await db.exec(`
   create publication supabase_realtime;
   alter default privileges in schema public grant all on tables to anon, authenticated;
   alter default privileges in schema public grant execute on functions to anon, authenticated;
-`);
+`;
+await db.exec(setup);
 await db.exec(sql);
 
 const id = (n) => `00000000-0000-0000-0000-00000000000${n}`;
@@ -158,6 +159,53 @@ await test('kullanıcı listesi ekibe e-postaları gösterir, uygulamaya kapalı
   for (const role of ['anon', 'authenticated']) {
     await assert.rejects(as(phone1, 'select * from public.kullanicilar', [], role), /permission denied/);
   }
+});
+await test('çıkıp yeniden giren kişi ikinci oy veremez', async () => {
+  const [old, again, changed, tagged, real] = ['a1', 'a2', 'a3', 'a4', 'a5']
+    .map((x) => `00000000-0000-0000-0000-0000000000${x}`);
+  const join = (user, email) => as(user, 'select public.set_profile_email($1)', [email]);
+  const counts = async (r) => { const x = await read(r); return [x.confirm_count, x.dismiss_count, x.status]; };
+  for (const user of [old, again, changed, tagged, real]) {
+    await db.query('insert into auth.users (id) values ($1)', [user]);
+  }
+  await join(old, 'can@ogr.atauni.edu.tr');
+  const r = await report(old);
+
+  // Aynı e-posta, yeni oturum
+  await join(again, ' CAN@ogr.atauni.edu.tr');
+  await vote(again, r, true);
+  assert.deepEqual(await counts(r), [1, 0, 'active']);
+  // Aynı posta kutusunun etiketli hâli
+  await join(tagged, 'can+2@ogr.atauni.edu.tr');
+  await vote(tagged, r, true);
+  assert.deepEqual(await counts(r), [1, 0, 'active']);
+  // Eski oturumun e-postası değişse de verdiği oy ilk adrese bağlı kalır
+  await join(old, 'baska@ogr.atauni.edu.tr');
+  await vote(old, r, true);
+  await vote(again, r, true);
+  assert.deepEqual(await counts(r), [1, 0, 'active']);
+  // Tek başına kapatamaz da; yalnızca oyunu değiştirmiş olur
+  await vote(old, r, false);
+  await vote(again, r, false);
+  assert.deepEqual(await counts(r), [0, 1, 'active']);
+  await vote(again, r, true);
+  // Gerçekten farklı kişi doğrular
+  await join(real, 'ece@ogr.atauni.edu.tr');
+  await vote(real, r, true);
+  assert.deepEqual(await counts(r), [2, 0, 'active']);
+  await assert.rejects(as(real, `select public.person_key('${old}')`), /permission denied/);
+});
+await test('eski oylar geçişte korunur', async () => {
+  const old = new PGlite();
+  await old.exec(setup);
+  const files = readdirSync(folder).sort();
+  for (const f of files.filter((f) => f < '0005')) await old.exec(readFileSync(new URL(f, folder), 'utf8'));
+  await old.exec(`insert into auth.users (id) values ('${phone1}'), ('${phone2}');
+    insert into public.reports (id, type, lat, lng, severity, created_by, expires_at, confirm_count)
+      values ('${phone1}', 'ice', 39.9, 41.245, 3, '${phone1}', now() + interval '1 hour', 2);
+    insert into public.report_votes values ('${phone1}', '${phone1}', true), ('${phone1}', '${phone2}', true);`);
+  await old.exec(readFileSync(new URL(files.find((f) => f.startsWith('0005')), folder), 'utf8'));
+  assert.equal((await old.query('select * from public.report_votes')).rows.length, 2);
 });
 await test('mekân durumu güncellenir', async () => {
   await as(phone1, `select public.submit_pulse('p_fuat_sezgin', 90, false)`);

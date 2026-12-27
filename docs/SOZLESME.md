@@ -22,10 +22,7 @@ Telefonlar arası senkron Supabase ile yapılır. Ayar verilmezse uygulama çal�
 
 1. supabase.com'da bir proje aç.
 2. *SQL Editor*'de `supabase/migrations/` içindeki dosyaları numara sırasıyla, her birini bir kez çalıştır.
-3. *Authentication > Sign In / Providers* içinde **Anonymous sign-ins** (misafir) seçeneğini aç.
-   **Confirm email** açıkken onay e-postası gerekir; Supabase'in hazır e-posta hizmeti yalnızca proje ekibine
-   gönderir. Öğrenciler için kendi SMTP hizmeti bağlanmalı ya da demo süresince bu seçenek kapatılmalıdır.
-   Kapalıyken adresin gerçekten kişiye ait olduğu doğrulanmaz; jüriye doğrulanıyor denmemeli.
+3. *Authentication > Sign In / Providers* içinde **Anonymous sign-ins** seçeneğini aç.
 4. `supabase.example.json` dosyasını `supabase.env.json` adıyla kopyala; *Project Settings > API Keys* içindeki
    proje adresini ve **publishable** anahtarı yaz. `secret` / `service_role` anahtarı uygulamaya asla konmaz.
 5. İki telefona da aynı ayarla kur:
@@ -35,12 +32,15 @@ Telefonlar arası senkron Supabase ile yapılır. Ayar verilmezse uygulama çal�
 
 **Hesaplar**
 
+- Şifre ve onay e-postası yoktur; kullanıcı üniversite e-postasını profiline yazar (`set_profile_email`).
+  Adresin gerçekten o kişiye ait olduğu doğrulanmaz, jüriye doğrulanıyor denmemeli.
 - Misafir haritaya bakar ve rota alır. İhbar, oy, mekân durumu ve yorum `@ogr.atauni.edu.tr` ya da
-  `@atauni.edu.tr` hesabı ister; bunu sunucu da denetler. `staff` tablosundakiler muaftır.
-- Kimin hangi e-postayla kayıtlı olduğu panelde *Table Editor > kullanicilar* listesindedir
-  (`0003_kullanici_listesi.sql`). Kişisel veridir: ekran görüntüsü paylaşılmaz, sunumda açılmaz.
-- Misafirken kayıt olan kullanıcının kimliği değişmez. Başka bir hesapla *giriş yapmak* kimliği değiştirir.
-- Şifre sıfırlama henüz yoktur; şifre Supabase panelinden (*Authentication > Users*) yenilenir.
+  `@atauni.edu.tr` adresi ister; bunu sunucu da denetler. `staff` tablosundakiler muaftır.
+- Oylar e-postaya bağlıdır (`0005_kisi_basina_tek_oy.sql`): çıkıp aynı adresle girmek, adresi sonradan
+  değiştirmek ya da `ad+etiket@` yazmak ikinci oy vermez. Uydurma ikinci bir adres hâlâ mümkündür.
+- Çıkış yapan telefon yeni kimlik alır; görevli telefonda çıkış yapılırsa `staff` kaydı yeniden eklenmelidir.
+- Kimin hangi e-postayla kayıtlı olduğu panelde *Table Editor > kullanicilar* listesindedir. Kişisel veridir:
+  ekran görüntüsü paylaşılmaz, sunumda açılmaz.
 
 **Kod**
 
