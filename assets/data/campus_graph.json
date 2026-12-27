@@ -1,0 +1,16 @@
+{
+  "note": "ORNEK VERI: konumlar ve mesafeler gercek degildir, Kisi 4 degistirecek.",
+  "nodes": [
+    {"id": "n1", "name": "Örnek Yurt", "lat": 39.9000, "lng": 41.2400},
+    {"id": "n2", "name": "Örnek Ring Durağı", "lat": 39.9030, "lng": 41.2420},
+    {"id": "n3", "name": "Örnek Yemekhane", "lat": 39.9000, "lng": 41.2440},
+    {"id": "n4", "name": "Örnek Kütüphane", "lat": 39.9030, "lng": 41.2460}
+  ],
+  "edges": [
+    {"id": "e1", "from": "n1", "to": "n2", "meters": 375, "exposure": 0.8, "stairs": false, "ramp": false},
+    {"id": "e2", "from": "n2", "to": "n4", "meters": 340, "exposure": 0.8, "stairs": false, "ramp": true},
+    {"id": "e3", "from": "n1", "to": "n3", "meters": 340, "exposure": 0.9, "stairs": false, "ramp": false},
+    {"id": "e4", "from": "n3", "to": "n4", "meters": 385, "exposure": 0.9, "stairs": false, "ramp": false},
+    {"id": "e5", "from": "n2", "to": "n3", "meters": 375, "exposure": 0.2, "stairs": true, "ramp": false}
+  ]
+}
