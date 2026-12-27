@@ -103,6 +103,14 @@ class ReportDraft {
 
   /// Cihazdaki sıkıştırılmış fotoğraf; yüklemeyi servis yapar.
   final String? photoPath;
+
+  ReportDraft withPhoto(String? path) => ReportDraft(
+    type: type,
+    position: position,
+    severity: severity,
+    nearestEdgeId: nearestEdgeId,
+    photoPath: path,
+  );
 }
 
 /// Mekânın anlık durumu. Bilinmeyen alan null kalır.

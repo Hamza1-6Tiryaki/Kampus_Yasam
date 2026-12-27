@@ -153,6 +153,14 @@ Widget _wrapApp({
   ),
 );
 
+class _OfflineReports extends FakeReportRepository {
+  _OfflineReports() : super(FakeBackend(), 'bu-telefon');
+
+  @override
+  Future<String> submit(ReportDraft draft) async =>
+      throw const ReportQueuedException();
+}
+
 void main() {
   testWidgets('kopya ihbarda kamera açılmaz ve Hâlâ var mı? kartı gösterilir', (
     tester,
@@ -200,6 +208,39 @@ void main() {
     final updated = (await otherPhone.watchActive().first).single;
     expect(updated.confirmCount, 2);
     expect(updated.verified, isTrue);
+  });
+
+  testWidgets('internetsiz ihbarın beklediği söylenir', (tester) async {
+    String? message;
+    await tester.pumpWidget(
+      _wrapApp(
+        overrides: [
+          routePlannerProvider.overrideWith((ref) async => _FakeRoutePlanner()),
+          photoCaptureProvider.overrideWithValue(_CountingPhotoCapture()),
+          reportRepositoryProvider.overrideWithValue(_OfflineReports()),
+        ],
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async =>
+                  message = await showModalBottomSheet<String>(
+                    context: context,
+                    isScrollControlled: true,
+                    builder: (_) =>
+                        const ReportSheet(position: LatLng(39.9, 41.24)),
+                  ),
+              child: const Text('aç'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('aç'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Devam et'));
+    await tester.tap(find.text('Devam et'));
+    await tester.pumpAndSettle();
+    expect(message, contains('İhbarın telefonda bekliyor'));
   });
 
   testWidgets(

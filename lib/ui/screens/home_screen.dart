@@ -142,6 +142,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final searchResults = _filterPlaces(places);
     final hasQuery = _query.trim().isNotEmpty;
     final offline = ref.watch(connectedProvider).valueOrNull == false;
+    final queued = ref.watch(queuedReportCountProvider).valueOrNull ?? 0;
+    ref.listen(outboxResultProvider, (_, next) {
+      if (next.valueOrNull case final message?) _showSnack(message);
+    });
 
     return PopScope(
       canPop: destination == null && !hasQuery,
@@ -356,7 +360,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   ],
                                 ),
                               ),
-                              if (offline)
+                              if (offline || queued > 0)
                                 Semantics(
                                   liveRegion: true,
                                   child: Container(
@@ -370,10 +374,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                         width: 1.5,
                                       ),
                                     ),
-                                    child: const Text(
-                                      'Canlı ihbarlara ulaşılamıyor. Görünenler eski '
-                                      'olabilir.',
-                                      style: TextStyle(
+                                    child: Text(
+                                      [
+                                        if (offline)
+                                          'Canlı ihbarlara ulaşılamıyor. '
+                                              'Görünenler eski olabilir.',
+                                        if (queued > 0)
+                                          '$queued ihbarın gönderilmeyi '
+                                              'bekliyor.',
+                                      ].join(' '),
+                                      style: const TextStyle(
                                         fontWeight: FontWeight.w700,
                                         color: WinterColors.ink,
                                       ),
@@ -492,12 +502,22 @@ class _LayerChip extends StatelessWidget {
   );
 }
 
-String _foldTurkish(String input) => input
-    .replaceAll('İ', 'i')
-    .replaceAll('I', 'ı')
-    .replaceAll('Ö', 'ö')
-    .replaceAll('Ü', 'ü')
-    .replaceAll('Ş', 'ş')
-    .replaceAll('Ç', 'ç')
-    .replaceAll('Ğ', 'ğ')
-    .toLowerCase();
+/// Aramada büyük/küçük harf ve Türkçe karakter farkı gözetilmez:
+/// "muhendislik" yazan "Mühendislik"i bulur.
+String _foldTurkish(String input) {
+  const plain = {
+    'ı': 'i',
+    'ö': 'o',
+    'ü': 'u',
+    'ş': 's',
+    'ç': 'c',
+    'ğ': 'g',
+    'â': 'a',
+    'î': 'i',
+    'û': 'u',
+  };
+  return input
+      .replaceAll('İ', 'i')
+      .toLowerCase()
+      .replaceAllMapped(RegExp('[ıöüşçğâîû]'), (m) => plain[m[0]]!);
+}

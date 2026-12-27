@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../config/app_config.dart';
 import '../contracts/contracts.dart';
@@ -55,9 +56,36 @@ final connectedProvider = StreamProvider<bool>(
       ref.watch(liveBackendProvider)?.watchConnected() ?? const Stream.empty(),
 );
 
+/// İnternetsiz verilen ihbarların beklediği yer.
+final reportOutboxProvider = Provider<ReportOutbox>((ref) {
+  final outbox = ReportOutbox(getApplicationSupportDirectory);
+  ref.onDispose(outbox.dispose);
+  return outbox;
+});
+
+/// Gönderilmeyi bekleyen ihbar sayısı.
+final queuedReportCountProvider = StreamProvider<int>((ref) {
+  ref.watch(accountProvider);
+  final backend = ref.watch(liveBackendProvider);
+  if (backend == null) return const Stream.empty();
+  return ref.watch(reportOutboxProvider).watchCount(() => backend.userId);
+});
+
+/// Bekleyen ihbarların sonucu.
+final outboxResultProvider = StreamProvider<String>((ref) {
+  final repository = ref.watch(reportRepositoryProvider);
+  return repository is LiveReportRepository
+      ? repository.watchOutboxResults()
+      : const Stream.empty();
+});
+
 final reportRepositoryProvider = Provider<ReportRepository>((ref) {
   if (ref.watch(liveBackendProvider) case final backend?) {
-    final repository = LiveReportRepository(backend);
+    final repository = LiveReportRepository(
+      backend,
+      outbox: ref.watch(reportOutboxProvider),
+      media: ref.watch(mediaServiceProvider),
+    );
     ref.onDispose(repository.dispose);
     return repository;
   }
@@ -88,10 +116,14 @@ final photoFilterProvider = Provider<PhotoCapture>(
   ),
 );
 
+final mediaServiceProvider = Provider<MediaService>(
+  (ref) => CloudinaryMediaService(compressor: compressPhoto),
+);
+
 final photoCaptureProvider = Provider<PhotoCapture>(
   (ref) => UploadingPhotoCapture(
     ref.watch(photoFilterProvider),
-    CloudinaryMediaService(compressor: compressPhoto),
+    ref.watch(mediaServiceProvider),
   ),
 );
 

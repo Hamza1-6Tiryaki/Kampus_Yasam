@@ -13,6 +13,7 @@ export 'live_place_repository.dart';
 export 'live_report_repository.dart';
 export 'media_service.dart';
 export 'ml_photo_capture.dart';
+export 'report_outbox.dart';
 export 'session_service_impl.dart';
 export 'supabase_media_service.dart';
 export 'turkish_voice_guide.dart';

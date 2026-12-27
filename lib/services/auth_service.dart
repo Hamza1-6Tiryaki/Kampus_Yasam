@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -37,14 +39,60 @@ abstract interface class AuthService {
   Future<void> signOut();
 }
 
+/// Son bilinen profil e-postasını telefonda saklar.
+class ProfileEmailStore {
+  const ProfileEmailStore(this._directory);
+
+  final Future<Directory> Function() _directory;
+
+  Future<File> _file() async =>
+      File('${(await _directory()).path}/profil_epostasi.json');
+
+  Future<String?> read(String userId) async {
+    try {
+      final json = jsonDecode(await (await _file()).readAsString()) as Map;
+      return json['userId'] == userId ? json['email'] as String? : null;
+    } catch (_) {
+      return null; // Dosya yok ya da bozuk; sunucudan okunur.
+    }
+  }
+
+  /// [email] null ise kayıt silinir.
+  Future<void> write(String userId, String? email) async {
+    try {
+      final file = await _file();
+      if (email != null) {
+        await file.writeAsString(
+          jsonEncode({'userId': userId, 'email': email}),
+          flush: true,
+        );
+      } else if (await file.exists()) {
+        await file.delete();
+      }
+    } on Exception {
+      // Yalnızca internetsiz açılışı etkiler.
+    }
+  }
+}
+
 class SupabaseAuthService implements AuthService {
-  SupabaseAuthService(this._auth, {SupabaseClient? client}) : _client = client;
+  SupabaseAuthService(
+    this._auth, {
+    SupabaseClient? client,
+    this.emailStore,
+    this.retryDelay = const Duration(seconds: 20),
+  }) : _client = client;
 
   static const _timeout = Duration(seconds: 12);
 
   final GoTrueClient _auth;
   final SupabaseClient? _client;
+  final ProfileEmailStore? emailStore;
+  final Duration retryDelay;
   final _profileEmails = <String, String?>{};
+
+  /// E-postası sunucuyla karşılaştırılan kullanıcılar.
+  final _checkedUsers = <String>{};
   final _loadingUsers = <String>{};
   final _profileChanges = StreamController<void>.broadcast();
 
@@ -62,11 +110,13 @@ class SupabaseAuthService implements AuthService {
   }
 
   Future<void> _ensureProfileLoaded(String userId) async {
-    if (_profileEmails.containsKey(userId) || _loadingUsers.contains(userId)) {
-      return;
-    }
-    _loadingUsers.add(userId);
+    if (_checkedUsers.contains(userId) || !_loadingUsers.add(userId)) return;
     try {
+      // İnternetsiz açılışta üye misafir sanılmasın.
+      final saved = await emailStore?.read(userId);
+      if (saved != null && !_profileEmails.containsKey(userId)) {
+        _setProfileEmail(userId, saved);
+      }
       final row = await _supabase
           .from('profiles')
           .select('email')
@@ -74,17 +124,26 @@ class SupabaseAuthService implements AuthService {
           .maybeSingle()
           .timeout(_timeout);
       // Beklerken kullanıcı e-postasını kaydetmiş olabilir; onu ezme.
-      if (_profileEmails.containsKey(userId)) return;
+      if (!_checkedUsers.add(userId)) return;
       final email = row?['email'] as String?;
-      _profileEmails[userId] = (email != null && email.isNotEmpty)
-          ? email
-          : null;
-      if (!_profileChanges.isClosed) _profileChanges.add(null);
+      _setProfileEmail(
+        userId,
+        email != null && email.isNotEmpty ? email : null,
+      );
+      await emailStore?.write(userId, _profileEmails[userId]);
     } catch (_) {
-      // Ağ hatasında mevcut oturum bozulmaz; bir sonraki denemede tekrar okunur.
+      // Ağ hatasında mevcut oturum bozulmaz.
+      Timer(retryDelay, () {
+        if (_auth.currentUser?.id == userId) _ensureProfileLoaded(userId);
+      });
     } finally {
       _loadingUsers.remove(userId);
     }
+  }
+
+  void _setProfileEmail(String userId, String? email) {
+    _profileEmails[userId] = email;
+    if (!_profileChanges.isClosed) _profileChanges.add(null);
   }
 
   @override
@@ -123,8 +182,9 @@ class SupabaseAuthService implements AuthService {
       final saved = result is String && result.isNotEmpty ? result : address;
       final uid = _auth.currentUser?.id;
       if (uid != null) {
-        _profileEmails[uid] = saved;
-        if (!_profileChanges.isClosed) _profileChanges.add(null);
+        _checkedUsers.add(uid);
+        _setProfileEmail(uid, saved);
+        await emailStore?.write(uid, saved);
       }
     });
   }
@@ -136,7 +196,11 @@ class SupabaseAuthService implements AuthService {
   Future<void> signOut() => _run(() async {
     final uid = _auth.currentUser?.id;
     await _auth.signOut();
-    if (uid != null) _profileEmails.remove(uid);
+    if (uid != null) {
+      _profileEmails.remove(uid);
+      _checkedUsers.remove(uid);
+      await emailStore?.write(uid, null);
+    }
     if (!_profileChanges.isClosed) _profileChanges.add(null);
   });
 

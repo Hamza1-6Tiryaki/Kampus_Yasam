@@ -12,6 +12,7 @@ abstract interface class ReportRepository {
 
   /// Yeni ihbarın kimliğini döndürür. Aynı noktada ihbar var mı kontrolünü
   /// çağıran taraf RoutePlanner.findDuplicate ile önceden yapar.
+  /// İnternet yoksa ihbar telefonda bekletilir: [ReportQueuedException].
   Future<String> submit(ReportDraft draft);
 
   /// Kullanıcı başına tek oy sayılır; tekrar oylamak eski oyu değiştirir.
@@ -67,6 +68,11 @@ abstract interface class LocationSource {
 abstract interface class SessionService {
   String get userId;
   Stream<UserRole> watchRole();
+}
+
+/// İhbar gönderilemedi ama kaydedildi; bağlantı gelince gönderilecek.
+class ReportQueuedException implements Exception {
+  const ReportQueuedException();
 }
 
 class NotAllowedException implements Exception {

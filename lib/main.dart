@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
 
 import 'app.dart';
@@ -19,7 +20,10 @@ Future<void> main() async {
       publishableKey: AppConfig.supabasePublishableKey,
     );
     backend = SupabaseBackend(supabase.client);
-    auth = SupabaseAuthService(supabase.client.auth);
+    auth = SupabaseAuthService(
+      supabase.client.auth,
+      emailStore: const ProfileEmailStore(getApplicationSupportDirectory),
+    );
   }
   runApp(
     ProviderScope(

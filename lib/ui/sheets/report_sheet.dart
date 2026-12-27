@@ -97,6 +97,13 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
             );
           }
       }
+    } on ReportQueuedException {
+      if (mounted) {
+        Navigator.of(context).maybePop(
+          'İnternet yok. İhbarın telefonda bekliyor, bağlantı gelince '
+          'gönderilecek.',
+        );
+      }
     } on NotAllowedException catch (e) {
       if (mounted) {
         setState(() {
