@@ -1,7 +1,7 @@
 import 'package:latlong2/latlong.dart';
 
 /// Haritadaki dört katman.
-enum MapLayer { route, ring, places, hazards }
+enum MapLayer { route, ring, bus, places, hazards }
 
 enum PlaceCategory { library, dining, ringStop, building, dormitory }
 

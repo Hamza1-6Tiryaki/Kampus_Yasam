@@ -48,7 +48,7 @@ void main() {
       await tester.enterText(find.byType(TextField).first, query);
       await tester.pumpAndSettle();
       expect(find.text(name), findsOneWidget, reason: query);
-      expect(find.text('Eşleşen mekân bulunamadı.'), findsNothing);
+      expect(find.text('Eşleşen mekân ya da hat bulunamadı.'), findsNothing);
     }
   });
 }

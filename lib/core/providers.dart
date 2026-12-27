@@ -164,6 +164,14 @@ final campusBaseProvider = FutureProvider<CampusBase>((ref) async {
   return CampusBase.fromJson(jsonDecode(text) as Map<String, dynamic>);
 });
 
+final busNetworkProvider = FutureProvider<BusNetwork>((ref) async {
+  final text = await rootBundle.loadString(AppConfig.busLinesAsset);
+  return BusNetwork.fromJson(jsonDecode(text) as Map<String, dynamic>);
+});
+
+/// Güzergâhı haritada açık olan hat.
+final selectedBusLineProvider = StateProvider<BusLine?>((ref) => null);
+
 final reportsProvider = StreamProvider<List<Report>>(
   (ref) => ref.watch(reportRepositoryProvider).watchActive(),
 );
@@ -204,12 +212,18 @@ final routeResultProvider = FutureProvider<RouteResult?>((ref) async {
   final toNodeId = destination?.nodeId;
   if (toNodeId == null) return null;
   final options = ref.watch(routeOptionsProvider);
-  final (planner, position, reports) = await (
+  final waypoint = ref.watch(demoWaypointProvider);
+  final (graph, planner, position, reports) = await (
+    ref.watch(campusGraphProvider.future),
     ref.watch(routePlannerProvider.future),
     ref.watch(positionProvider.future),
     ref.watch(reportsProvider.future),
   ).wait;
-  final fromNodeId = planner.nearestNodeId(position);
+  // Aynı binada birden çok mekân olabilir; seçilen sunum noktası kendi
+  // kapısından başlar.
+  final fromNodeId = graph.nodes.any((n) => n.id == waypoint?.nodeId)
+      ? waypoint!.nodeId
+      : planner.nearestNodeId(position);
   final now = DateTime.now().toUtc();
   final route = planner.plan(
     fromNodeId: fromNodeId,

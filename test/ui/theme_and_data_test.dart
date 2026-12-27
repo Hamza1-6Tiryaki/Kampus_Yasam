@@ -95,7 +95,8 @@ void main() {
         final map = item as Map<String, dynamic>;
         placeIds.add(map['id'] as String);
         expect(nodeIds, contains(map['nodeId']));
-        expect((map['hourlyEstimate'] as List<dynamic>).length, 24);
+        // Ölçülmemiş yerde tahmin boş kalır.
+        expect((map['hourlyEstimate'] as List<dynamic>).length, anyOf(0, 24));
       }
 
       final reviews =

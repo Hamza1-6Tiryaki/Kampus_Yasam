@@ -20,6 +20,7 @@ class MapStyle {
     this.buildingColor = const Color(0xFFE3D9CF),
     this.roadColor = const Color(0xFFFFFFFF),
     this.greenColor = const Color(0xFFCFE6CC),
+    this.busLineColor = const Color(0xFF6D28D9),
   });
 
   final Color routeColor;
@@ -46,4 +47,6 @@ class MapStyle {
   final Color buildingColor;
   final Color roadColor;
   final Color greenColor;
+
+  final Color busLineColor;
 }

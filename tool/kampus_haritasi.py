@@ -26,6 +26,30 @@ QUERY = f"""[out:json][timeout:60];
 way["leisure"]({BOX});way["natural"="water"]({BOX});
 node["barrier"]({BOX});node["highway"="bus_stop"]({BOX}););out body geom;"""
 
+# seed_places.json içinde olmayan, OSM'de adıyla kayıtlı yerler.
+EXTRA_PLACES = {
+    1503565644: ("astrofizik", "Astrofizik Araştırma ve Uygulama Merkezi"),
+    1503566158: ("biyocesitlilik", "Biyoçeşitlilik Bilim Müzesi"),
+    468328069: ("bowling", "Bowling Salonu"),
+    4628208156: ("tarcin_cafe", "Tarçın Cafe"),
+    9332382567: ("halkbank", "Halkbank"),
+    1399184722: ("is_bankasi", "Türkiye İş Bankası"),
+    1399184762: ("vakifbank", "Vakıfbank"),
+    402870918: ("market", "Üniversite Market"),
+    1449985618: ("sok_mini", "Şok Mini"),
+    1449985624: ("ata_ciftlik", "Ata Çiftlik Satış Mağazası"),
+    1448726271: ("aile_sagligi", "Kampüs Eğitim Aile Sağlığı Merkezi"),
+    230105565: ("lojman_camii", "Üniversite Lojmanları Camii"),
+    400958916: ("saglik_myo", "Sağlık Meslek Yüksekokulu"),
+    756525275: ("palandoken_derslik", "Palandöken Dershaneleri"),
+    1448725757: ("kedi_evi", "Kedi Evi"),
+    520864743: ("konukevi", "Konukevi"),
+    1449985622: ("vakif_okullari", "Atatürk Üniversitesi Vakıf Okulları"),
+    392454933: ("rektorluk_otopark", "Rektörlük Otoparkı"),
+    4219864966: ("cinetekno", "Cinetekno Sinema"),
+    468286286: ("kyk_il", "KYK İl Müdürlüğü"),
+}
+
 WALK = {
     "footway", "path", "pedestrian", "steps", "cycleway", "living_street",
     "residential", "service", "unclassified", "tertiary", "secondary",
@@ -230,6 +254,22 @@ def main():
     # --- mekân girişleri: binanın yola en yakın kenarı
     places = json.loads((DATA / "seed_places.json").read_text(encoding="utf-8"))
     place_list = places if isinstance(places, list) else places["places"]
+    known = {p["id"] for p in place_list}
+    for e in osm["elements"]:
+        if e["id"] not in EXTRA_PLACES or f"p_{EXTRA_PLACES[e['id']][0]}" in known:
+            continue
+        slug, name = EXTRA_PLACES[e["id"]]
+        g = e.get("geometry") or [{"lat": e["lat"], "lon": e["lon"]}]
+        known.add(f"p_{slug}")
+        # Ölçülmüş puan ve doluluk yok; uydurulmaz.
+        place_list.append({
+            "id": f"p_{slug}", "nodeId": f"n_{slug}", "name": name, "category": "building",
+            "lat": round(sum(p["lat"] for p in g) / len(g), 6),
+            "lng": round(sum(p["lon"] for p in g) / len(g), 6),
+            "avgRating": None, "dailyMenu": [], "hourlyEstimate": [], "pulse": None,
+        })
+    (DATA / "seed_places.json").write_text(
+        json.dumps(places, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     terminals, report = {}, []
     for place in place_list:
         p = xy(place["lat"], place["lng"])

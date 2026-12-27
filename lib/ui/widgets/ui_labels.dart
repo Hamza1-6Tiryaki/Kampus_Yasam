@@ -11,13 +11,15 @@ final userRoleProvider = StreamProvider<UserRole>(
 String mapLayerLabel(MapLayer layer) => switch (layer) {
   MapLayer.route => 'Rota',
   MapLayer.ring => 'Ring',
+  MapLayer.bus => 'Otobüs',
   MapLayer.places => 'Mekânlar',
   MapLayer.hazards => 'Tehlikeler',
 };
 
 IconData mapLayerIcon(MapLayer layer) => switch (layer) {
   MapLayer.route => Icons.alt_route_rounded,
-  MapLayer.ring => Icons.directions_bus_rounded,
+  MapLayer.ring => Icons.airport_shuttle_rounded,
+  MapLayer.bus => Icons.directions_bus_rounded,
   MapLayer.places => Icons.place_rounded,
   MapLayer.hazards => Icons.warning_amber_rounded,
 };
@@ -33,7 +35,7 @@ String placeCategoryLabel(PlaceCategory category) => switch (category) {
 IconData placeCategoryIcon(PlaceCategory category) => switch (category) {
   PlaceCategory.library => Icons.local_library_rounded,
   PlaceCategory.dining => Icons.restaurant_rounded,
-  PlaceCategory.ringStop => Icons.directions_bus_rounded,
+  PlaceCategory.ringStop => Icons.airport_shuttle_rounded,
   PlaceCategory.building => Icons.account_balance_rounded,
   PlaceCategory.dormitory => Icons.bed_rounded,
 };

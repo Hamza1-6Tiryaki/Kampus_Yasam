@@ -472,6 +472,14 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
                           ),
                         ],
                       ),
+                      if (options.accessible) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          'Haritada kayıtlı merdivenlerden geçmez. Bazı '
+                          'merdiven ve bordürler kayıtlı olmayabilir.',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
                       if (route.steps.isNotEmpty &&
                           !_arrivesOnlyOnPaper(route, isFar)) ...[
                         const SizedBox(height: 8),

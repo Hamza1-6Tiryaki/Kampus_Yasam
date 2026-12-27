@@ -503,7 +503,7 @@ void main() {
     final c = await _start(tester);
     await tester.enterText(find.byType(TextField), 'yok böyle yer');
     await tester.pumpAndSettle();
-    expect(find.text('Eşleşen mekân bulunamadı.'), findsOneWidget);
+    expect(find.text('Eşleşen mekân ya da hat bulunamadı.'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'kütüphane');
     await tester.pumpAndSettle();
     await tester.tap(find.text(_library));

@@ -123,6 +123,7 @@ class AppConfig {
   /// OpenStreetMap yollarından üretilir: tool/kampus_haritasi.py
   static const String campusGraphAsset = 'assets/data/campus_graph.json';
   static const String campusBaseAsset = 'assets/data/campus_base.json';
+  static const String busLinesAsset = 'assets/data/bus_lines.json';
   static const String seedPlacesAsset = 'assets/data/seed_places.json';
   static const String seedReviewsAsset = 'assets/data/seed_reviews.json';
 }

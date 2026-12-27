@@ -6,6 +6,7 @@ import '../../contracts/contracts.dart';
 import '../../core/providers.dart';
 import '../../map/campus_map.dart';
 import '../sheets/account_sheet.dart';
+import '../sheets/bus_sheet.dart';
 import '../sheets/demo_panel_sheet.dart';
 import '../sheets/place_sheet.dart';
 import '../sheets/report_detail_sheet.dart';
@@ -48,6 +49,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       isScrollControlled: true,
       useSafeArea: true,
       builder: (_) => PlaceSheet(place: place),
+    );
+  }
+
+  Future<void> _openStopSheet(BusStop stop) async {
+    _searchFocus.unfocus();
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => BusStopSheet(stop: stop),
     );
   }
 
@@ -134,12 +145,32 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ];
   }
 
+  /// Hat kodu tam yazılınca o hat en üstte çıkar: "g1", G10'dan önce gelir.
+  List<BusLine> _filterLines(List<BusLine> lines) {
+    final needle = _foldTurkish(_query.trim());
+    if (needle.isEmpty) return const [];
+    final exact = <BusLine>[], others = <BusLine>[];
+    for (final line in lines) {
+      final code = line.code.toLowerCase();
+      if (code == needle) {
+        exact.add(line);
+      } else if (code.startsWith(needle) ||
+          needle.length > 2 && _foldTurkish(line.name).contains(needle)) {
+        others.add(line);
+      }
+    }
+    return [...exact, ...others];
+  }
+
   @override
   Widget build(BuildContext context) {
     final visibleLayers = ref.watch(visibleLayersProvider);
     final destination = ref.watch(destinationProvider);
     final places = ref.watch(placesProvider).valueOrNull ?? const <Place>[];
     final searchResults = _filterPlaces(places);
+    final network = ref.watch(busNetworkProvider).valueOrNull;
+    final lineResults = _filterLines(network?.lines ?? const []);
+    final selectedLine = ref.watch(selectedBusLineProvider);
     final hasQuery = _query.trim().isNotEmpty;
     final offline = ref.watch(connectedProvider).valueOrNull == false;
     final queued = ref.watch(queuedReportCountProvider).valueOrNull ?? 0;
@@ -148,11 +179,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     });
 
     return PopScope(
-      canPop: destination == null && !hasQuery,
+      canPop: destination == null && selectedLine == null && !hasQuery,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         if (hasQuery) {
           _clearSearch();
+        } else if (selectedLine != null) {
+          ref.read(selectedBusLineProvider.notifier).state = null;
         } else {
           ref.read(destinationProvider.notifier).state = null;
         }
@@ -174,6 +207,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         onPlaceTap: _openPlaceSheet,
                         onReportTap: _openReportDetailSheet,
                         onLongPress: _openReportSheet,
+                        onStopTap: _openStopSheet,
                       ),
                     ),
                     Positioned(
@@ -194,7 +228,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   Expanded(
                                     child: Semantics(
                                       textField: true,
-                                      label: 'Mekân ara',
+                                      label: 'Mekân ya da otobüs hattı ara',
                                       child: TextField(
                                         controller: _searchController,
                                         focusNode: _searchFocus,
@@ -202,7 +236,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                         onChanged: (value) =>
                                             setState(() => _query = value),
                                         decoration: InputDecoration(
-                                          hintText: 'Mekân ara...',
+                                          hintText: 'Mekân ya da hat ara...',
                                           prefixIcon: const Icon(
                                             Icons.search_rounded,
                                             color: WinterColors.ink,
@@ -290,17 +324,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       ),
                                     ),
                                     clipBehavior: Clip.antiAlias,
-                                    child: searchResults.isEmpty
+                                    child:
+                                        searchResults.isEmpty &&
+                                            lineResults.isEmpty
                                         ? const Padding(
                                             padding: EdgeInsets.all(14),
                                             child: Text(
-                                              'Eşleşen mekân bulunamadı.',
+                                              'Eşleşen mekân ya da hat bulunamadı.',
                                             ),
                                           )
                                         : ListView.separated(
                                             shrinkWrap: true,
                                             padding: EdgeInsets.zero,
-                                            itemCount: searchResults.length,
+                                            itemCount:
+                                                searchResults.length +
+                                                lineResults.length,
                                             separatorBuilder: (_, _) =>
                                                 const Divider(
                                                   height: 1,
@@ -308,6 +346,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                                       WinterColors.borderSoft,
                                                 ),
                                             itemBuilder: (context, index) {
+                                              if (index >=
+                                                  searchResults.length) {
+                                                final line =
+                                                    lineResults[index -
+                                                        searchResults.length];
+                                                return Padding(
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 16,
+                                                      ),
+                                                  child: BusLineTile(
+                                                    line: line,
+                                                    onTap: () {
+                                                      _clearSearch();
+                                                      _searchFocus.unfocus();
+                                                      showBusLine(ref, line);
+                                                    },
+                                                  ),
+                                                );
+                                              }
                                               final place =
                                                   searchResults[index];
                                               return ListTile(
@@ -360,6 +418,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   ],
                                 ),
                               ),
+                              if (selectedLine != null &&
+                                  visibleLayers.contains(MapLayer.bus))
+                                SelectedBusLineBar(line: selectedLine),
                               if (offline || queued > 0)
                                 Semantics(
                                   liveRegion: true,

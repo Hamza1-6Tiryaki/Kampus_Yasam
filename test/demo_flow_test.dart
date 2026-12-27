@@ -50,6 +50,14 @@ void main() {
         return (await phone1.read(routeResultProvider.future))!.route!;
       }
 
+      // Yemekhane ile aynı binadaki kafe karışmaz.
+      final yurt = phone1.read(demoWaypointProvider);
+      for (final point in AppConfig.demoWaypoints) {
+        phone1.read(demoWaypointProvider.notifier).state = point;
+        expect((await route()).nodeIds.first, point.nodeId);
+      }
+      phone1.read(demoWaypointProvider.notifier).state = yurt;
+
       final original = await route();
       expect(original.nodeIds.first, 'n_kyk_yurtlar');
       expect(original.nodeIds.last, 'n_fuat_sezgin');

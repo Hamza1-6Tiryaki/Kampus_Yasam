@@ -15,6 +15,7 @@ class CampusMap extends ConsumerStatefulWidget {
     required this.onPlaceTap,
     required this.onReportTap,
     required this.onLongPress,
+    this.onStopTap,
   });
 
   final MapStyle style;
@@ -22,6 +23,7 @@ class CampusMap extends ConsumerStatefulWidget {
   final ValueChanged<Place> onPlaceTap;
   final ValueChanged<Report> onReportTap;
   final ValueChanged<LatLng> onLongPress;
+  final ValueChanged<BusStop>? onStopTap;
 
   @override
   ConsumerState<CampusMap> createState() => _CampusMapState();
@@ -59,16 +61,18 @@ class _CampusMapState extends ConsumerState<CampusMap> {
       if (!mounted || ref.read(destinationProvider)?.id != destinationId) {
         return;
       }
-      _controller.fitCamera(
-        CameraFit.coordinates(
-          coordinates: points,
-          // Üstte arama ve katman düğmeleri, sağ altta ihbar düğmesi var.
-          padding: const EdgeInsets.fromLTRB(40, 170, 40, 90),
-          maxZoom: 18,
-        ),
-      );
+      _frame(points);
     });
   }
+
+  void _frame(List<LatLng> points) => _controller.fitCamera(
+    CameraFit.coordinates(
+      coordinates: points,
+      // Üstte arama ve katman düğmeleri, sağ altta ihbar düğmesi var.
+      padding: const EdgeInsets.fromLTRB(40, 170, 40, 90),
+      maxZoom: 18,
+    ),
+  );
 
   /// Binalar altta çizilir; rota açıkken yolu örtmesinler diye hedef dışındaki
   /// binalar gizlenir.
@@ -87,6 +91,9 @@ class _CampusMapState extends ConsumerState<CampusMap> {
   Widget build(BuildContext context) {
     ref.listen(routeResultProvider, (_, next) {
       if (!next.isLoading) _frameRoute(next.valueOrNull);
+    });
+    ref.listen(selectedBusLineProvider, (_, line) {
+      if (line != null && line.path.length > 1) _frame(line.path);
     });
     final graph = ref.watch(campusGraphProvider);
     return graph.when(
@@ -212,6 +219,21 @@ class _CampusMapState extends ConsumerState<CampusMap> {
             // Bağlantı gelince, ekrandan çıkıp dönen eksik karo yeniden denenir.
             evictErrorTileStrategy: EvictErrorTileStrategy.notVisible,
           ),
+        if (layers.contains(MapLayer.bus)) ...[
+          if (ref.watch(selectedBusLineProvider) case final line?)
+            PolylineLayer(
+              polylines: [
+                Polyline(
+                  points: line.path,
+                  color: style.busLineColor,
+                  strokeWidth: 5,
+                  borderColor: style.backgroundColor,
+                  borderStrokeWidth: 2,
+                ),
+              ],
+            ),
+          _BusStops(style: style, onTap: widget.onStopTap),
+        ],
         PolylineLayer(
           key: const ValueKey('rota'),
           polylines: [
@@ -291,6 +313,66 @@ class _CampusMapState extends ConsumerState<CampusMap> {
             ),
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// Duraklar yakınlaşınca görünür; hat seçiliyse yalnızca o hattınkiler.
+class _BusStops extends ConsumerWidget {
+  const _BusStops({required this.style, required this.onTap});
+
+  static const _minZoom = 15.0;
+
+  final MapStyle style;
+  final ValueChanged<BusStop>? onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final network = ref.watch(busNetworkProvider).valueOrNull;
+    if (network == null) return const SizedBox.shrink();
+    final line = ref.watch(selectedBusLineProvider);
+    final zoom = MapCamera.of(context).zoom;
+    if (line == null && zoom < _minZoom) return const SizedBox.shrink();
+    final stops = line == null
+        ? network.stops.values
+        : [for (final id in line.stopIds.toSet()) ?network.stops[id]];
+    // Uzaktan bakınca parmak alanları üst üste binmesin.
+    final side = zoom < _minZoom ? 14.0 : style.markerSize.width;
+    return MarkerLayer(
+      markers: [
+        for (final stop in stops)
+          Marker(
+            point: stop.position,
+            width: side,
+            height: side,
+            child: Semantics(
+              button: true,
+              label: 'Otobüs durağı: ${stop.name}',
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onTap?.call(stop),
+                child: Center(
+                  child: Container(
+                    width: zoom < _minZoom ? 10 : 22,
+                    height: zoom < _minZoom ? 10 : 22,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: style.busLineColor, width: 3),
+                    ),
+                    child: zoom < _minZoom
+                        ? null
+                        : Icon(
+                            Icons.directions_bus_rounded,
+                            size: 13,
+                            color: style.busLineColor,
+                          ),
+                  ),
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }
