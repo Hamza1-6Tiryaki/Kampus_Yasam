@@ -110,12 +110,41 @@ await test('misafir ve üniversite dışı hesap okur ama yazamaz', async () => 
   const r = await report(phone1);
   for (const user of [guest, outsider]) {
     assert.equal((await as(user, 'select id from public.reports where id = $1', [r])).length, 1);
-    await assert.rejects(report(user), /üniversite e-postanla/);
-    await assert.rejects(vote(user, r, true), /üniversite e-postanla/);
-    await assert.rejects(as(user, `select public.submit_pulse('p', 10)`), /üniversite e-postanla/);
-    await assert.rejects(as(user, `select public.add_review('p', 'x', 5)`), /üniversite e-postanla/);
-    await assert.rejects(as(user, 'select public.resolve_report($1)', [r]), /üniversite e-postanla/);
+    await assert.rejects(report(user), /üniversite e-postan/);
+    await assert.rejects(vote(user, r, true), /üniversite e-postan/);
+    await assert.rejects(as(user, `select public.submit_pulse('p', 10)`), /üniversite e-postan/);
+    await assert.rejects(as(user, `select public.add_review('p', 'x', 5)`), /üniversite e-postan/);
+    await assert.rejects(as(user, 'select public.resolve_report($1)', [r]), /üniversite e-postan/);
   }
+});
+await test('profil e-postası onay kodu olmadan kaydedilir ve yazma yetkisi verir', async () => {
+  const anonMember = id(8);
+  await db.query(`insert into auth.users (id, email) values ($1, null)`, [anonMember]);
+  await assert.rejects(
+    as(anonMember, `select public.set_profile_email('kisi@gmail.com')`),
+    /Üniversite e-postanı yaz/,
+  );
+  await assert.rejects(
+    as(anonMember, `insert into public.profiles values ('${anonMember}', 'a@ogr.atauni.edu.tr')`),
+    /permission denied/,
+  );
+  const saved = (await as(anonMember, `select public.set_profile_email('  Ali.Veli@Ogr.Atauni.edu.tr ') as e`))[0].e;
+  assert.equal(saved, 'ali.veli@ogr.atauni.edu.tr');
+
+  // Yalnızca kendi profilini okuyabilir; başkasının profilini okuyamaz.
+  const own = await as(anonMember, 'select user_id, email from public.profiles');
+  assert.deepEqual(own.map((r) => r.email), ['ali.veli@ogr.atauni.edu.tr']);
+  const otherView = await as(phone1, 'select user_id, email from public.profiles');
+  assert.equal(otherView.length, 0);
+
+  // Profil e-postasıyla ihbar gönderebilir.
+  const reportId = await report(anonMember);
+  assert.equal((await read(reportId)).confirm_count, 1);
+
+  // Ekip görünümü profil e-postasını üye olarak gösterir.
+  const rows = (await db.query('select * from public.kullanicilar')).rows;
+  const row = rows.find((r) => r.kullanici_id === anonMember);
+  assert.deepEqual([row.eposta, row.durum], ['ali.veli@ogr.atauni.edu.tr', 'üye']);
 });
 await test('kullanıcı listesi ekibe e-postaları gösterir, uygulamaya kapalıdır', async () => {
   const pending = id(7);

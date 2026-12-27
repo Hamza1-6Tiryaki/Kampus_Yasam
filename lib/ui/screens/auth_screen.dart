@@ -5,33 +5,31 @@ import '../../core/providers.dart';
 import '../../services/services.dart';
 import '../theme/winter_theme.dart';
 
-/// Giriş ve kayıt. Uygulama açılışında ya da misafir bir işlem yapmak
-/// istediğinde ayrı sayfa olarak gösterilir.
+/// Üniversite profil e-postası ekleme ve misafir devam ekranı.
+/// Onay kodu/e-postası göndermez; e-posta doğrudan profil tablosuna kaydedilir.
 class AuthScreen extends ConsumerStatefulWidget {
-  const AuthScreen({super.key, this.startWithRegister = false});
+  const AuthScreen({
+    super.key,
+    this.startWithRegister = false,
+    this.initialEmail,
+  });
 
   final bool startWithRegister;
+  final String? initialEmail;
 
   @override
   ConsumerState<AuthScreen> createState() => _AuthScreenState();
 }
 
 class _AuthScreenState extends ConsumerState<AuthScreen> {
-  static const _minPasswordLength = 8;
-
   final _form = GlobalKey<FormState>();
-  final _email = TextEditingController();
-  final _password = TextEditingController();
-  late bool _registering = widget.startWithRegister;
-  bool _showPassword = false;
+  late final _email = TextEditingController(text: widget.initialEmail ?? '');
   bool _busy = false;
   String? _error;
-  String? _info;
 
   @override
   void dispose() {
     _email.dispose();
-    _password.dispose();
     super.dispose();
   }
 
@@ -40,7 +38,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     setState(() {
       _busy = true;
       _error = null;
-      _info = null;
     });
     try {
       await action(ref.read(authServiceProvider)!);
@@ -63,32 +60,15 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     FocusScope.of(context).unfocus();
     if (!_form.currentState!.validate()) return;
     await _run((auth) async {
-      final email = _email.text, password = _password.text;
-      if (!_registering) {
-        await auth.signIn(email: email, password: password);
-      } else if (await auth.register(email: email, password: password)) {
-        if (!mounted) return;
-        setState(() {
-          _registering = false;
-          _info =
-              'E-postana bir onay bağlantısı gönderildi. Ona dokunduktan '
-              'sonra buradan giriş yap.';
-        });
-        return;
-      }
+      await auth.saveProfileEmail(_email.text);
       _closeIfPushed();
     });
   }
 
-  void _setMode(bool registering) => setState(() {
-    _registering = registering;
-    _error = null;
-    _info = null;
-  });
-
   @override
   Widget build(BuildContext context) {
     final canPop = Navigator.of(context).canPop();
+    final isEditing = widget.initialEmail != null;
     final text = Theme.of(context).textTheme;
     return Scaffold(
       appBar: canPop ? AppBar() : null,
@@ -107,11 +87,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       Text('Kampüs Yaşam', style: text.titleLarge),
                       const SizedBox(height: 8),
                       Text(
-                        _registering
-                            ? 'Üniversite e-postanla hesap aç, buzlanmayı '
-                                  'bildir ve arkadaşlarının yolunu aç.'
-                            : 'İhbar göndermek ve onaylamak için üniversite '
-                                  'e-postanla giriş yap.',
+                        isEditing
+                            ? 'Profilindeki üniversite e-postasını güncelle.'
+                            : 'İhbar göndermek, onaylamak ve yorum yazmak için '
+                                  'üniversite e-postanı profiline ekle.',
                         style: text.bodyMedium,
                       ),
                       const SizedBox(height: 24),
@@ -120,7 +99,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         controller: _email,
                         enabled: !_busy,
                         keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.next,
+                        textInputAction: TextInputAction.done,
+                        onFieldSubmitted: (_) => _submit(),
                         autocorrect: false,
                         autofillHints: const [AutofillHints.email],
                         decoration: const InputDecoration(
@@ -133,62 +113,17 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             : '@ogr.atauni.edu.tr ya da @atauni.edu.tr '
                                   'adresini yaz',
                       ),
-                      const SizedBox(height: 16),
-                      TextFormField(
-                        key: const Key('sifre'),
-                        controller: _password,
-                        enabled: !_busy,
-                        obscureText: !_showPassword,
-                        autocorrect: false,
-                        enableSuggestions: false,
-                        textInputAction: TextInputAction.done,
-                        onFieldSubmitted: (_) => _submit(),
-                        autofillHints: [
-                          _registering
-                              ? AutofillHints.newPassword
-                              : AutofillHints.password,
-                        ],
-                        decoration: InputDecoration(
-                          labelText: 'Şifre',
-                          helperText: _registering
-                              ? 'En az $_minPasswordLength karakter'
-                              : null,
-                          suffixIcon: IconButton(
-                            onPressed: () =>
-                                setState(() => _showPassword = !_showPassword),
-                            tooltip: _showPassword
-                                ? 'Şifreyi gizle'
-                                : 'Şifreyi göster',
-                            icon: Icon(
-                              _showPassword
-                                  ? Icons.visibility_off_rounded
-                                  : Icons.visibility_rounded,
-                            ),
-                          ),
-                        ),
-                        validator: (value) {
-                          final length = value?.length ?? 0;
-                          if (length == 0) return 'Şifreni yaz';
-                          return _registering && length < _minPasswordLength
-                              ? 'En az $_minPasswordLength karakter olmalı'
-                              : null;
-                        },
-                      ),
-                      if (_error ?? _info case final message?) ...[
+                      if (_error case final message?) ...[
                         const SizedBox(height: 16),
                         Semantics(
                           liveRegion: true,
                           child: Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: _error != null
-                                  ? WinterColors.hazardSoft
-                                  : WinterColors.primarySoft,
+                              color: WinterColors.hazardSoft,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: _error != null
-                                    ? WinterColors.hazard
-                                    : WinterColors.primary,
+                                color: WinterColors.hazard,
                                 width: 1.5,
                               ),
                             ),
@@ -207,24 +142,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         onPressed: _busy ? null : _submit,
                         child: Text(
                           _busy
-                              ? 'Bekle...'
-                              : _registering
-                              ? 'Kayıt ol'
-                              : 'Giriş yap',
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      TextButton(
-                        onPressed: _busy ? null : () => _setMode(!_registering),
-                        child: Text(
-                          _registering
-                              ? 'Hesabın var mı? Giriş yap'
-                              : 'Hesabın yok mu? Kayıt ol',
-                          textAlign: TextAlign.center,
+                              ? 'Kaydediliyor...'
+                              : isEditing
+                              ? 'E-postayı güncelle'
+                              : 'E-postayı kaydet',
                         ),
                       ),
                       if (!canPop) ...[
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 12),
                         OutlinedButton(
                           onPressed: _busy
                               ? null
@@ -237,8 +162,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       ],
                       const SizedBox(height: 16),
                       Text(
-                        'E-postan diğer kullanıcılara gösterilmez; yalnızca proje '
-                        'ekibi görebilir.',
+                        'Onay kodu gönderilmez; e-postan yalnızca profil '
+                        'e-postası olarak kaydedilir ve diğer kullanıcılara '
+                        'gösterilmez.',
                         style: text.bodySmall,
                         textAlign: TextAlign.center,
                       ),

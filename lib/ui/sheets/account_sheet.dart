@@ -24,11 +24,11 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
     }
   }
 
-  void _openAuth({required bool register}) {
+  void _openAuth({String? initialEmail}) {
     final navigator = Navigator.of(context)..pop();
     navigator.push(
       MaterialPageRoute<void>(
-        builder: (_) => AuthScreen(startWithRegister: register),
+        builder: (_) => AuthScreen(initialEmail: initialEmail),
       ),
     );
   }
@@ -45,23 +45,28 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
           Text('Hesabım', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
           if (email != null) ...[
-            Text(email),
+            Text(
+              'Profil e-postası',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 2),
+            Text(email, style: Theme.of(context).textTheme.bodyLarge),
             const SizedBox(height: 16),
+            OutlinedButton(
+              onPressed: () => _openAuth(initialEmail: email),
+              child: const Text('E-postayı değiştir'),
+            ),
+            const SizedBox(height: 8),
             OutlinedButton(onPressed: _signOut, child: const Text('Çıkış yap')),
           ] else ...[
             const Text(
               'Misafirsin: haritaya bakabilir ve rota alabilirsin. İhbar, onay '
-              've yorum için üniversite e-postanla giriş yap.',
+              've yorum için profiline üniversite e-postanı ekle.',
             ),
             const SizedBox(height: 16),
             FilledButton(
-              onPressed: () => _openAuth(register: true),
-              child: const Text('Kayıt ol'),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton(
-              onPressed: () => _openAuth(register: false),
-              child: const Text('Giriş yap'),
+              onPressed: () => _openAuth(),
+              child: const Text('Üniversite e-postası ekle'),
             ),
           ],
           if (_error case final error?) ...[

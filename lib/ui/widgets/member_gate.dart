@@ -4,8 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers.dart';
 import '../screens/auth_screen.dart';
 
-/// Üniversite hesabı gerektiren işlemden önce çağrılır. Misafiri giriş ekranına
-/// yönlendirir; işlem yapılabilecekse true döner. Asıl denetim sunucudadır.
+/// Üniversite profil e-postası gerektiren işlemden önce çağrılır. Misafiri
+/// e-posta ekleme ekranına yönlendirir; işlem yapılabilecekse true döner.
+/// Asıl denetim sunucudadır.
 Future<bool> ensureMember(BuildContext context, WidgetRef ref) async {
   final container = ProviderScope.containerOf(context, listen: false);
   bool allowed() =>
@@ -13,13 +14,14 @@ Future<bool> ensureMember(BuildContext context, WidgetRef ref) async {
       (container.read(accountProvider).valueOrNull?.isMember ?? false);
   if (allowed()) return true;
 
-  final wantsToSignIn = await showDialog<bool>(
+  final wantsToAddEmail = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Üniversite hesabı gerekli'),
+      title: const Text('Üniversite e-postası gerekli'),
       content: const Text(
         'Sahte ihbarları önlemek için ihbar, onay ve yorumlar üniversite '
-        'e-postasıyla gönderilir.',
+        'e-postasıyla gönderilir. Onay kodu gerekmeden profiline '
+        'ekleyebilirsin.',
       ),
       actions: [
         TextButton(
@@ -28,12 +30,12 @@ Future<bool> ensureMember(BuildContext context, WidgetRef ref) async {
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Giriş yap'),
+          child: const Text('E-posta ekle'),
         ),
       ],
     ),
   );
-  if (wantsToSignIn != true || !context.mounted) return false;
+  if (wantsToAddEmail != true || !context.mounted) return false;
   await Navigator.of(
     context,
   ).push(MaterialPageRoute<void>(builder: (_) => const AuthScreen()));

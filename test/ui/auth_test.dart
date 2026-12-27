@@ -12,10 +12,9 @@ import 'package:kampus_yasam/services/services.dart';
 import '../support/sample_campus.dart';
 
 class _FakeAuth implements AuthService {
-  _FakeAuth({this.account, this.confirmEmail = false});
+  _FakeAuth({this.account});
 
   Account? account;
-  final bool confirmEmail;
   final calls = <String>[];
   AuthFailure? failure;
   final _changes = StreamController<void>.broadcast();
@@ -37,19 +36,10 @@ class _FakeAuth implements AuthService {
   });
 
   @override
-  Future<void> signIn({
-    required String email,
-    required String password,
-  }) async => _set('giris $email', Account(email: email));
-
-  @override
-  Future<bool> register({
-    required String email,
-    required String password,
-  }) async {
-    _set('kayit $email', confirmEmail ? account : Account(email: email));
-    return confirmEmail;
-  }
+  Future<void> saveProfileEmail(String email) async => _set(
+    'eposta ${email.trim().toLowerCase()}',
+    Account(email: email.trim().toLowerCase()),
+  );
 
   @override
   Future<void> continueAsGuest() async => _set('misafir', const Account());
@@ -59,6 +49,7 @@ class _FakeAuth implements AuthService {
 }
 
 const _mail = 'ayse@ogr.atauni.edu.tr';
+const _mail2 = 'mehmet@atauni.edu.tr';
 
 Future<void> _open(WidgetTester tester, _FakeAuth auth) async {
   await tester.pumpWidget(
@@ -74,11 +65,6 @@ Future<void> _open(WidgetTester tester, _FakeAuth auth) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _fill(WidgetTester tester, String email, String password) async {
-  await tester.enterText(find.byKey(const Key('eposta')), email);
-  await tester.enterText(find.byKey(const Key('sifre')), password);
-}
-
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
   await tester.tap(finder);
@@ -91,54 +77,51 @@ final _reportButton = find.text('İhbar et');
 void main() {
   setUp(rootBundle.clear);
 
-  testWidgets('kayıt olan haritaya geçer, çıkınca girişe döner', (
-    tester,
-  ) async {
-    final auth = _FakeAuth();
-    await _open(tester, auth);
-    expect(_reportButton, findsNothing);
-    await _tap(tester, find.text('Hesabın yok mu? Kayıt ol'));
+  testWidgets(
+    'profil e-postası onay kodu olmadan kaydedilir ve değiştirilebilir',
+    (tester) async {
+      final auth = _FakeAuth();
+      await _open(tester, auth);
+      expect(_reportButton, findsNothing);
 
-    await _fill(tester, 'ayse@gmail.com', '123');
-    await _tap(tester, _button);
-    expect(find.textContaining('adresini yaz'), findsOneWidget);
-    expect(find.text('En az 8 karakter olmalı'), findsOneWidget);
-    expect(auth.calls, isEmpty);
+      await tester.enterText(find.byKey(const Key('eposta')), 'ayse@gmail.com');
+      await _tap(tester, _button);
+      expect(find.textContaining('adresini yaz'), findsOneWidget);
+      expect(auth.calls, isEmpty);
 
-    await _fill(tester, _mail, 'uzun-sifre-1');
-    await _tap(tester, _button);
-    expect(auth.calls, ['kayit $_mail']);
-    expect(_reportButton, findsOneWidget);
+      await tester.enterText(find.byKey(const Key('eposta')), _mail);
+      await _tap(tester, _button);
+      expect(auth.calls, ['eposta $_mail']);
+      expect(_reportButton, findsOneWidget);
 
-    await _tap(tester, find.byTooltip('Hesabım'));
-    expect(find.text(_mail), findsOneWidget);
-    await _tap(tester, find.text('Çıkış yap'));
-    expect(find.text('Misafir olarak haritaya bak'), findsOneWidget);
-    expect(_reportButton, findsNothing);
-  });
+      await _tap(tester, find.byTooltip('Hesabım'));
+      expect(find.text('Profil e-postası'), findsOneWidget);
+      expect(find.text(_mail), findsOneWidget);
 
-  testWidgets('e-posta onayı gerekiyorsa ne yapılacağı söylenir', (
-    tester,
-  ) async {
-    await _open(tester, _FakeAuth(confirmEmail: true));
-    await _tap(tester, find.text('Hesabın yok mu? Kayıt ol'));
-    await _fill(tester, _mail, 'uzun-sifre-1');
-    await _tap(tester, _button);
-    expect(find.textContaining('onay bağlantısı gönderildi'), findsOneWidget);
-    expect(find.text('Giriş yap'), findsOneWidget);
-  });
+      await _tap(tester, find.text('E-postayı değiştir'));
+      await tester.enterText(find.byKey(const Key('eposta')), _mail2);
+      await _tap(tester, find.text('E-postayı güncelle'));
+      expect(auth.calls, ['eposta $_mail', 'eposta $_mail2']);
 
-  testWidgets('giriş hatası gösterilir, yazılanlar silinmez', (tester) async {
+      await _tap(tester, find.byTooltip('Hesabım'));
+      expect(find.text(_mail2), findsOneWidget);
+      await _tap(tester, find.text('Çıkış yap'));
+      expect(find.text('Misafir olarak haritaya bak'), findsOneWidget);
+      expect(_reportButton, findsNothing);
+    },
+  );
+
+  testWidgets('hata gösterilir, yazılan e-posta silinmez', (tester) async {
     final auth = _FakeAuth()
-      ..failure = const AuthFailure('E-posta ya da şifre yanlış.');
+      ..failure = const AuthFailure('Bağlantı yok. İnternetini kontrol et.');
     await _open(tester, auth);
-    await _fill(tester, _mail, 'yanlis');
+    await tester.enterText(find.byKey(const Key('eposta')), _mail);
     await _tap(tester, _button);
-    expect(find.text('E-posta ya da şifre yanlış.'), findsOneWidget);
+    expect(find.text('Bağlantı yok. İnternetini kontrol et.'), findsOneWidget);
     expect(find.text(_mail), findsOneWidget);
   });
 
-  testWidgets('misafir haritayı görür, ihbar için girişe yönlendirilir', (
+  testWidgets('misafir haritayı görür, ihbar için profil e-postası ekler', (
     tester,
   ) async {
     final auth = _FakeAuth();
@@ -147,14 +130,14 @@ void main() {
     expect(_reportButton, findsOneWidget);
 
     await _tap(tester, _reportButton);
-    expect(find.text('Üniversite hesabı gerekli'), findsOneWidget);
+    expect(find.text('Üniversite e-postası gerekli'), findsOneWidget);
     await _tap(tester, find.text('Vazgeç'));
     expect(find.text('Yeni ihbar'), findsNothing);
 
     await _tap(tester, _reportButton);
-    await _tap(tester, find.text('Giriş yap'));
+    await _tap(tester, find.text('E-posta ekle'));
     expect(find.text('Misafir olarak haritaya bak'), findsNothing);
-    await _fill(tester, _mail, 'sifrem');
+    await tester.enterText(find.byKey(const Key('eposta')), _mail);
     await _tap(tester, _button);
     expect(find.text('Yeni ihbar'), findsOneWidget);
   });
@@ -168,26 +151,26 @@ void main() {
     (Size(320, 568), 2.0),
     (Size(640, 320), 1.0),
   ]) {
-    testWidgets('giriş ve üst çubuk ${size.width} px, x$scale taşmaz', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      tester.view.physicalSize = size;
-      tester.view.devicePixelRatio = 1;
-      tester.platformDispatcher.textScaleFactorTestValue = scale;
-      addTearDown(tester.view.reset);
-      addTearDown(tester.platformDispatcher.clearAllTestValues);
-      await _open(tester, _FakeAuth());
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-      await _tap(tester, find.text('Hesabın yok mu? Kayıt ol'));
-      await _tap(tester, _button);
-      expect(tester.takeException(), isNull);
-      await _tap(tester, find.text('Misafir olarak haritaya bak'));
-      await _tap(tester, find.byTooltip('Hesabım'));
-      expect(tester.takeException(), isNull);
-      handle.dispose();
-    });
+    testWidgets(
+      'e-posta ekranı ve üst çubuk ${size.width} px, x$scale taşmaz',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        await _open(tester, _FakeAuth());
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        await _tap(tester, _button);
+        expect(tester.takeException(), isNull);
+        await _tap(tester, find.text('Misafir olarak haritaya bak'));
+        await _tap(tester, find.byTooltip('Hesabım'));
+        expect(tester.takeException(), isNull);
+        handle.dispose();
+      },
+    );
   }
 }
