@@ -98,3 +98,9 @@ final routeResultProvider = FutureProvider<RouteResult?>((ref) async {
     ),
   );
 });
+
+/// Rota değiştiyse karşılaştırma için eski yol. Hedef değişince sıfırlanır.
+final previousRouteProvider = StateProvider<CampusRoute?>((ref) {
+  ref.watch(destinationProvider);
+  return null;
+});

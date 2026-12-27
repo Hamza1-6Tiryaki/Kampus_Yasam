@@ -51,6 +51,9 @@ class CampusMap extends ConsumerWidget {
         ? ref.watch(routeResultProvider)
         : null;
     final route = result?.valueOrNull?.route;
+    final previous = layers.contains(MapLayer.route)
+        ? ref.watch(previousRouteProvider)
+        : null;
     final size = style.markerSize;
 
     Marker marker(LatLng point, Widget child, VoidCallback? onTap) => Marker(
@@ -92,6 +95,15 @@ class CampusMap extends ConsumerWidget {
                 points: [points[edge.from]!, points[edge.to]!],
                 color: style.pathColor,
                 strokeWidth: 3,
+              ),
+            if (previous != null && previous.points.length > 1)
+              Polyline(
+                points: previous.points,
+                color: style.previousRouteColor,
+                strokeWidth: style.routeWidth,
+                borderColor: style.backgroundColor,
+                borderStrokeWidth: 2,
+                pattern: StrokePattern.dashed(segments: const [14, 10]),
               ),
             if (route != null && route.points.length > 1)
               Polyline(

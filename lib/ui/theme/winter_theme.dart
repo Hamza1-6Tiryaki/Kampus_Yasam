@@ -210,6 +210,7 @@ ThemeData winterTheme() {
 MapStyle campusMapStyle(BuildContext context) => MapStyle(
   routeColor: WinterColors.primary,
   routeWidth: 6,
+  previousRouteColor: WinterColors.ink,
   pathColor: WinterColors.mapPath,
   backgroundColor: WinterColors.mapBackground,
   placeMarker: (context, place) => _PlacePin(place: place),

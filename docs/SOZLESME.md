@@ -48,6 +48,8 @@ const CampusMap({
 
 Mekân, ihbar, konum ve rota verisini provider'lardan kendisi okur. `MapStyle` nesnesini Antigravity üretir.
 
+Rota değişince eski yol `previousRouteProvider`'dadır; harita onu kesikli çizer.
+
 Rota ekranları `routeResultProvider`'ı okur: `null` hedef yok, `noSafeRoute` uygun yol yok demektir.
 İhbar akışı `findDuplicate` ve `nearestEdgeId` için `routePlannerProvider`'ı kullanır; testlerde sahte bir
 `RoutePlanner` ile override edilebilir.

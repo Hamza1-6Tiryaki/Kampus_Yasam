@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kampus_yasam/app.dart';
@@ -64,6 +65,12 @@ Future<(ProviderContainer, FakeVoiceGuide, String)> _openRoute(
   return (container, voice, id);
 }
 
+int _dashedLines(WidgetTester tester) => tester
+    .widget<PolylineLayer>(find.byType(PolylineLayer))
+    .polylines
+    .where((line) => line.pattern != const StrokePattern.solid())
+    .length;
+
 /// Gerçek rota motoru ve örnek grafikle, ekrandan demo akışı.
 void main() {
   // Önbellekteki Future önceki testin sahte saatine bağlı kalır.
@@ -78,7 +85,18 @@ void main() {
     expect(find.text('Mesafe: 725 m'), findsOneWidget);
     expect(find.textContaining('Yolunda buzlanma var'), findsOneWidget);
     expect(find.textContaining('Bu yolda'), findsNothing);
-    expect(voice.spoken.single, contains('Rota değiştirildi'));
+    expect(voice.spoken.single, contains('Rota değiştirildi, 10 m daha uzun.'));
+    expect(_dashedLines(tester), 1);
+
+    container.read(demoRoleProvider.notifier).state = UserRole.staff;
+    await container.read(reportRepositoryProvider).resolve(id);
+    await tester.pumpAndSettle();
+    expect(find.text('Mesafe: 715 m'), findsOneWidget);
+    expect(
+      _dashedLines(tester),
+      0,
+      reason: 'tehlike kalkınca eski yol silinir',
+    );
   });
 
   testWidgets('Sıcak kapalıyken rota değişmez ama buz uyarısı verilir', (

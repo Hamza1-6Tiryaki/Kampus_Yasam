@@ -72,6 +72,7 @@ void main() {
     final style = MapStyle(
       routeColor: Colors.blue,
       routeWidth: 6,
+      previousRouteColor: Colors.black,
       pathColor: Colors.grey,
       backgroundColor: Colors.white,
       placeMarker: (_, place) => Text(place.name),

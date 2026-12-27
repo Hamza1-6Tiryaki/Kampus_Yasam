@@ -294,6 +294,70 @@ void main() {
     expect(find.text('Bu ihbar kapandı.'), findsOneWidget);
   });
 
+  testWidgets('seçenek değişince neden, fark ve eski yol gösterilir', (
+    tester,
+  ) async {
+    final voice = FakeVoiceGuide();
+    final c = await _start(
+      tester,
+      overrides: [
+        voiceGuideProvider.overrideWithValue(voice),
+        campusGraphProvider.overrideWith(
+          (ref) async => CampusGraph(
+            nodes: const [
+              GraphNode(id: 'n1', position: LatLng(39.9000, 41.2400)),
+              GraphNode(id: 'n4', position: LatLng(39.9030, 41.2460)),
+            ],
+            edges: [
+              for (final (id, meters, exposure, stairs) in const [
+                ('merdiven', 100.0, 1.0, true),
+                ('acik', 150.0, 1.0, false),
+                ('kapali', 160.0, 0.0, false),
+              ])
+                GraphEdge(
+                  id: id,
+                  from: 'n1',
+                  to: 'n4',
+                  meters: meters,
+                  exposure: exposure,
+                  stairs: stairs,
+                  ramp: false,
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+    c.read(destinationProvider.notifier).state = _place(_library);
+    await tester.pumpAndSettle();
+    expect(c.read(previousRouteProvider), isNull);
+
+    await tester.tap(find.text('Engelsiz'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Merdivensiz yol seçildi, 50 m daha uzun.'),
+      findsOneWidget,
+    );
+    expect(c.read(previousRouteProvider)!.edgeIds, ['merdiven']);
+
+    await tester.tap(find.text('Sıcak'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Rüzgâra daha kapalı yol seçildi, 10 m daha uzun.'),
+      findsOneWidget,
+    );
+    expect(c.read(previousRouteProvider)!.edgeIds, ['acik']);
+
+    await tester.tap(find.text('Sıcak'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rota güncellendi, 10 m daha kısa.'), findsOneWidget);
+    expect(voice.spoken, isEmpty, reason: 'kendi seçimi sesli uyarı değildir');
+
+    c.read(destinationProvider.notifier).state = null;
+    await tester.pumpAndSettle();
+    expect(c.read(previousRouteProvider), isNull);
+  });
+
   testWidgets('geri tuşu önce aramayı, sonra rotayı kapatır', (tester) async {
     final c = await _start(tester);
     c.read(destinationProvider.notifier).state = _place(_library);

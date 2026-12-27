@@ -23,7 +23,8 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
   int _speechId = 0;
   bool _stepsExpanded = true;
   CampusRoute? _shownRoute;
-  String? _rerouteNotice;
+  RouteOptions _shownOptions = const RouteOptions();
+  ({String text, bool isHazard})? _rerouteNotice;
   String? _hazardAheadId;
 
   @override
@@ -107,6 +108,40 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
       position != null &&
       const Distance()(position, route.points.first) > 150;
 
+  /// Başlangıç da değiştiyse iki uzunluk karşılaştırılamaz; boş döner.
+  String _lengthDifference(CampusRoute old, CampusRoute route) {
+    if (old.nodeIds.first != route.nodeIds.first) return '';
+    final meters = (route.meters - old.meters).round();
+    if (meters == 0) return ', uzunluğu aynı';
+    return ', ${formatMeters(meters.abs().toDouble())} daha ${meters > 0 ? 'uzun' : 'kısa'}';
+  }
+
+  ({String text, bool isHazard})? _explainChange(
+    CampusRoute? old,
+    CampusRoute? route,
+    RouteOptions before,
+    RouteOptions after,
+  ) {
+    if (old == null) return null;
+    final avoided = _hazardOn(old);
+    if (avoided != null) {
+      final outcome = route == null
+          ? 'Uygun başka yol bulunamadı.'
+          : 'Rota değiştirildi${_lengthDifference(old, route)}.';
+      return (
+        text: 'Dikkat! Yolunda ${_hazardName(avoided)} var. $outcome',
+        isHazard: true,
+      );
+    }
+    if (route == null || before == after) return null;
+    final reason = after.accessible && !before.accessible
+        ? 'Merdivensiz yol seçildi'
+        : after.warm && !before.warm
+        ? 'Rüzgâra daha kapalı yol seçildi'
+        : 'Rota güncellendi';
+    return (text: '$reason${_lengthDifference(old, route)}.', isHazard: false);
+  }
+
   String _hazardName(Report r) =>
       r.type == ReportType.ice ? 'buzlanma' : 'buz sarkıtı';
 
@@ -124,26 +159,33 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
     final changed = !listEquals(old?.edgeIds, route?.edgeIds);
     final ahead = _hazardOn(route);
     final aheadIsNew = ahead != null && ahead.id != _hazardAheadId;
+    final optionsBefore = _shownOptions;
+    _shownOptions = ref.read(routeOptionsProvider);
+    final previousRoute = ref.read(previousRouteProvider.notifier);
     _shownRoute = route;
     _hazardAheadId = ahead?.id;
     if (changed && !aheadIsNew && _isProgress(old, route)) {
+      previousRoute.state = null;
       setState(() => _rerouteNotice = null);
       return;
     }
     if (!changed && !aheadIsNew) return;
 
-    final avoided = changed ? _hazardOn(old) : null;
     setState(() {
       _stopVoice();
       if (changed) {
-        _rerouteNotice = avoided == null
-            ? null
-            : 'Dikkat! Yolunda ${_hazardName(avoided)} var. '
-                  '${route == null ? 'Uygun başka yol bulunamadı.' : 'Rota değiştirildi.'}';
+        _rerouteNotice = _explainChange(
+          old,
+          route,
+          optionsBefore,
+          _shownOptions,
+        );
+        previousRoute.state = _rerouteNotice == null ? null : old;
       }
     });
+    final notice = changed ? _rerouteNotice : null;
     final messages = [
-      if (changed) ?_rerouteNotice,
+      if (notice != null && notice.isHazard) notice.text,
       if (aheadIsNew) _aheadWarning(ahead),
     ];
     if (messages.isNotEmpty) _speak(messages.join(' '));
@@ -164,6 +206,7 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
     final hazardAhead = _hazardOn(routeAsync.valueOrNull?.route);
     if (!routeAsync.isLoading && _shownRoute == null) {
       _shownRoute = routeAsync.valueOrNull?.route;
+      _shownOptions = options;
       _hazardAheadId = hazardAhead?.id;
     }
     ref.listen(routeResultProvider, (_, next) => _onRouteResult(next));
@@ -238,12 +281,19 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
                 ],
               ),
               const SizedBox(height: 12),
+              if (_rerouteNotice case final notice?) ...[
+                _NoticeBox(
+                  notice.text,
+                  detail: 'Haritadaki kesikli çizgi eski yolun.',
+                  isHazard: notice.isHazard,
+                ),
+                const SizedBox(height: 12),
+              ],
               for (final warning in [
-                ?_rerouteNotice,
                 if (hazardAhead != null) _aheadWarning(hazardAhead),
                 if (isFar)
                   'Kampüs yollarına uzaktasın. Rota sana en yakın kampüs noktasından başlıyor.',
-              ]) ...[_WarningBox(warning), const SizedBox(height: 12)],
+              ]) ...[_NoticeBox(warning), const SizedBox(height: 12)],
               routeAsync.when(
                 skipLoadingOnReload: routeAsync.valueOrNull != null,
                 loading: () => Padding(
@@ -524,10 +574,12 @@ class _RouteOptionToggle extends StatelessWidget {
   );
 }
 
-class _WarningBox extends StatelessWidget {
-  const _WarningBox(this.message);
+class _NoticeBox extends StatelessWidget {
+  const _NoticeBox(this.message, {this.detail, this.isHazard = true});
 
   final String message;
+  final String? detail;
+  final bool isHazard;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -535,16 +587,26 @@ class _WarningBox extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: WinterColors.hazardSoft,
+        color: isHazard ? WinterColors.hazardSoft : WinterColors.primarySoft,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: WinterColors.hazard, width: 1.5),
-      ),
-      child: Text(
-        message,
-        style: const TextStyle(
-          fontWeight: FontWeight.w700,
-          color: WinterColors.ink,
+        border: Border.all(
+          color: isHazard ? WinterColors.hazard : WinterColors.primary,
+          width: 1.5,
         ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            message,
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              color: WinterColors.ink,
+            ),
+          ),
+          if (detail case final detail?)
+            Text(detail, style: const TextStyle(color: WinterColors.ink)),
+        ],
       ),
     ),
   );

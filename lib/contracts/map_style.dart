@@ -8,6 +8,7 @@ class MapStyle {
   const MapStyle({
     required this.routeColor,
     required this.routeWidth,
+    required this.previousRouteColor,
     required this.pathColor,
     required this.backgroundColor,
     required this.placeMarker,
@@ -18,6 +19,9 @@ class MapStyle {
 
   final Color routeColor;
   final double routeWidth;
+
+  /// Rota değişince kesikli çizilen eski yolun rengi.
+  final Color previousRouteColor;
 
   /// Çevrimdışı şematik zemindeki yolların rengi.
   final Color pathColor;
