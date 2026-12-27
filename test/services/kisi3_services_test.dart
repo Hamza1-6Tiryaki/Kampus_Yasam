@@ -152,7 +152,13 @@ void main() {
     test(
       'troll/selfie/iç mekân nesnelerini reddeder ve 0 bayt gönderir',
       () async {
-        const trollCases = ['Selfie', 'Coffee', 'Laptop', 'Keyboard', 'Face'];
+        const trollCases = [
+          'Selfie',
+          'Coffee',
+          'Computer',
+          'Mobile phone',
+          'Smile',
+        ];
 
         for (final trollLabel in trollCases) {
           final capture = MlPhotoCapture(
@@ -188,14 +194,7 @@ void main() {
     );
 
     test('gerçek kış ve kampüs tehlike etiketlerini kabul eder', () async {
-      const hazardCases = [
-        'Ice',
-        'Snow',
-        'Icicle',
-        'Sidewalk',
-        'Stairs',
-        'Roof',
-      ];
+      const hazardCases = ['Ice', 'Icicle', 'Road', 'Sky', 'Stairs', 'Roof'];
 
       for (final label in hazardCases) {
         final expectedPath = '/tmp/hazard_$label.jpg';
@@ -234,6 +233,38 @@ void main() {
       expect(outcome.statusMessage, "38 ms'de cihaz içi doğrulandı");
     });
 
+    // OPPO A3'te 27.12.2026'da çekilen fotoğraflarda modelin gördükleri.
+    for (final (name, expected, labels) in const [
+      (
+        'karlı yol 1',
+        PhotoCheck.accepted,
+        {'Sky': 87, 'Beach': 86, 'Sand': 79, 'Monochrome': 78, 'Ice': 38},
+      ),
+      (
+        'karlı yol 2',
+        PhotoCheck.accepted,
+        {'Beach': 89, 'Sky': 89, 'Monochrome': 88, 'Asphalt': 77, 'Road': 65},
+      ),
+      (
+        'selfie',
+        PhotoCheck.rejected,
+        {'Hair': 98, 'Cool': 94, 'Glasses': 93, 'Selfie': 92, 'Fun': 86},
+      ),
+      (
+        'telefon',
+        PhotoCheck.rejected,
+        {'Mobile phone': 62, 'Room': 51, 'Poster': 49, 'Vehicle': 47},
+      ),
+    ]) {
+      test('gerçek fotoğraf: $name', () {
+        final outcome = MlLabelFilter.evaluate([
+          for (final MapEntry(:key, :value) in labels.entries)
+            DetectedImageLabel(label: key, confidence: value / 100),
+        ]);
+        expect(outcome.check, expected);
+      });
+    }
+
     test('kamera iptalini (null path) temiz şekilde işler', () async {
       var labelerCalled = false;
       final capture = MlPhotoCapture(
@@ -268,7 +299,7 @@ void main() {
         captureLivePhoto: () async => '/tmp/blurry.jpg',
         labelImage: (_) async => const [
           DetectedImageLabel(label: 'Ice', confidence: 0.40),
-          DetectedImageLabel(label: 'Snow', confidence: 0.54),
+          DetectedImageLabel(label: 'Sky', confidence: 0.54),
         ],
       );
 

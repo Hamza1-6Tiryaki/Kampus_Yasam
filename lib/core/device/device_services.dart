@@ -9,7 +9,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:path_provider/path_provider.dart';
 
-import '../../config/app_config.dart';
 import '../../contracts/contracts.dart';
 import '../../services/services.dart';
 
@@ -119,6 +118,7 @@ class UploadingPhotoCapture implements PhotoCapture {
       result.check,
       path: upload.urlOrLocalPath,
       labels: result.labels,
+      seen: result.seen,
     );
   }
 }
@@ -126,7 +126,8 @@ class UploadingPhotoCapture implements PhotoCapture {
 Future<List<DetectedImageLabel>> labelImageOnDevice(String path) async {
   final labeler = ImageLabeler(
     options: ImageLabelerOptions(
-      confidenceThreshold: AppConfig.mlConfidenceThreshold,
+      // Kararı MlLabelFilter verir; zayıf etiketler yalnızca gösterilir.
+      confidenceThreshold: 0.3,
     ),
   );
   try {

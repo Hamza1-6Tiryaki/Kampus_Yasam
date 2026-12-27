@@ -80,12 +80,17 @@ final placeRepositoryProvider = Provider<PlaceRepository>((ref) {
   return local;
 });
 
+/// Kamera ve cihaz içi filtre; hiçbir şey göndermez.
+final photoFilterProvider = Provider<PhotoCapture>(
+  (ref) => MlPhotoCapture(
+    captureLivePhoto: captureLivePhoto,
+    labelImage: labelImageOnDevice,
+  ),
+);
+
 final photoCaptureProvider = Provider<PhotoCapture>(
   (ref) => UploadingPhotoCapture(
-    MlPhotoCapture(
-      captureLivePhoto: captureLivePhoto,
-      labelImage: labelImageOnDevice,
-    ),
+    ref.watch(photoFilterProvider),
     CloudinaryMediaService(compressor: compressPhoto),
   ),
 );

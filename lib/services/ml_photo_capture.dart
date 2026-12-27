@@ -52,108 +52,154 @@ class MlLabelFilter {
   static const String unrecognizedImageReason =
       'Görüntüde kampüs veya tehlike unsuru algılanamadı — sunucuya veri gönderilmedi.';
 
+  // Aşağıdaki kelimelerin hepsi ML Kit'in temel modelinde vardır:
+  // https://developers.google.com/ml-kit/vision/image-labeling/label-map
+  // Modelde "snow" etiketi YOKTUR; karlı yolu gerçek denemede "Sky, Beach,
+  // Sand, Monochrome, Asphalt" olarak gördü. Bu yüzden dış mekân görüntüsü de
+  // kabul edilir. Listede olmayan bir kelime eklemenin etkisi olmaz.
+
+  /// İnsan yüzü, yiyecek, ekran ve evcil hayvan gibi alakasız görüntüler.
   static const Set<String> blocklistLabels = {
     'selfie',
-    'face',
     'smile',
     'person',
-    'portrait',
+    'hair',
+    'beard',
+    'moustache',
+    'bangs',
+    'eyelash',
+    'ear',
+    'mouth',
+    'skin',
+    'hand',
+    'foot',
+    'nail',
+    'baby',
+    'dude',
+    'laugh',
+    'glasses',
+    'sunglasses',
+    'goggles',
+    'lipstick',
+    'model',
     'food',
-    'drink',
+    'fast food',
+    'meal',
+    'lunch',
+    'supper',
+    'cuisine',
+    'eating',
     'coffee',
+    'cappuccino',
     'cup',
-    'mug',
-    'laptop',
-    'keyboard',
+    'juice',
+    'cola',
+    'wine',
+    'alcohol',
+    'bread',
+    'cake',
+    'cookie',
+    'fruit',
+    'vegetable',
+    'pizza',
+    'tableware',
+    'cutlery',
+    'saucer',
+    'cookware and bakeware',
+    'mobile phone',
     'computer',
-    'monitor',
-    'screen',
     'television',
-    'phone',
+    'desk',
+    'web page',
+    'screenshot',
+    'menu',
+    'news',
+    'newspaper',
+    'receipt',
+    'poster',
+    'comics',
+    'icon',
+    'money',
+    'passport',
+    'musical instrument',
+    'piano',
     'cat',
     'dog',
     'pet',
     'toy',
-    'cartoon',
-    'screenshot',
-    'book',
-    'pen',
-    'desk',
+    'stuffed toy',
+    'plush',
+    'lego',
+    'pillow',
+    'couch',
+    'bedroom',
+    'bathroom',
+    'kitchen',
   };
 
-  static const Set<String> allowlistLabels = {
-    'ice',
-    'snow',
-    'icicle',
-    'frost',
-    'winter',
-    'freezing',
-    'slush',
-    'glacier',
-    'road',
-    'sidewalk',
-    'walkway',
-    'asphalt',
-    'pavement',
-    'stairs',
-    'staircase',
-    'ramp',
-    'roof',
-    'building',
-    'architecture',
-    'outdoor',
-    'street',
-    'path',
-    'ground',
-    'concrete',
-    'machine',
-    'vending',
-    'bus',
-    'vehicle',
-    'transit',
-    'wall',
-    'ceiling',
-    'water',
-    'puddle',
-  };
-
-  /// Arka planda bir yaya (`person`) görünse bile güçlü kış/dış mekân tehlike
-  /// etiketlerinin geçerli görüntüyü kurtarmasını sağlayan çekirdek küme.
+  /// Arka planda bir yaya görünse bile görüntüyü geçerli kılan etiketler.
   static const Set<String> strongHazardLabels = {
     'ice',
-    'snow',
     'icicle',
-    'frost',
-    'winter',
-    'freezing',
-    'slush',
+    'iceberg',
     'glacier',
     'road',
-    'sidewalk',
-    'walkway',
     'asphalt',
-    'pavement',
-    'stairs',
-    'staircase',
-    'ramp',
     'roof',
-    'puddle',
+    'stairs',
+    'handrail',
+    'skiing',
+    'sled',
+    'sledding',
+    'snowboarding',
   };
 
-  static final RegExp _tokenSeparator = RegExp(r'[^a-z0-9]+');
+  /// Tek başına tehlike göstermeyen ama dış mekânda çekildiğini gösterenler.
+  static const Set<String> outdoorLabels = {
+    'sky',
+    'beach',
+    'sand',
+    'soil',
+    'dune',
+    'desert',
+    'mountain',
+    'rock',
+    'cliff',
+    'field',
+    'fog',
+    'storm',
+    'forest',
+    'branch',
+    'twig',
+    'trunk',
+    'park',
+    'river',
+    'lake',
+    'waterfall',
+    'building',
+    'skyline',
+    'skyscraper',
+    'tower',
+    'brick',
+    'tile',
+    'wall',
+    'infrastructure',
+    'construction',
+    'factory',
+    'bridge',
+    'track',
+    'bench',
+    'bus',
+    'car',
+    'van',
+    'vehicle',
+    'bumper',
+    'tire',
+    'windshield',
+  };
 
-  static bool _matchesAny(String rawLabel, Set<String> keywords) {
-    final normalized = rawLabel.trim().toLowerCase();
-    if (normalized.isEmpty) return false;
-    if (keywords.contains(normalized)) return true;
-
-    for (final token in normalized.split(_tokenSeparator)) {
-      if (token.isNotEmpty && keywords.contains(token)) {
-        return true;
-      }
-    }
-    return false;
-  }
+  static bool _isIn(String label, Set<String> labels) =>
+      labels.contains(label.trim().toLowerCase());
 
   /// Etiket listesini [confidenceThreshold] eşiğine göre değerlendirir.
   static MlClassificationOutcome evaluate(
@@ -187,13 +233,13 @@ class MlLabelFilter {
     double maxStrongHazardConfidence = 0;
 
     for (final item in sorted) {
-      final isAllowed = _matchesAny(item.label, allowlistLabels);
-      final isBlocked = _matchesAny(item.label, blocklistLabels);
+      final isStrong = _isIn(item.label, strongHazardLabels);
+      final isAllowed = isStrong || _isIn(item.label, outdoorLabels);
+      final isBlocked = _isIn(item.label, blocklistLabels);
 
       if (isAllowed) {
         allowed.add(item);
-        if (_matchesAny(item.label, strongHazardLabels) &&
-            item.confidence > maxStrongHazardConfidence) {
+        if (isStrong && item.confidence > maxStrongHazardConfidence) {
           maxStrongHazardConfidence = item.confidence;
         }
       }
@@ -309,14 +355,26 @@ class MlPhotoCapture implements PhotoCapture {
     _lastInferenceMs = elapsedMs;
     _lastOutcome = outcome;
 
+    final seen = [
+      for (final l in [
+        ...detectedLabels,
+      ]..sort((a, b) => b.confidence.compareTo(a.confidence)))
+        '${l.label} %${(l.confidence * 100).round()}',
+    ];
+
     if (outcome.check == PhotoCheck.accepted) {
       return PhotoResult(
         PhotoCheck.accepted,
         path: imagePath,
         labels: outcome.matchedLabels,
+        seen: seen,
       );
     }
 
-    return PhotoResult(PhotoCheck.rejected, labels: outcome.matchedLabels);
+    return PhotoResult(
+      PhotoCheck.rejected,
+      labels: outcome.matchedLabels,
+      seen: seen,
+    );
   }
 }

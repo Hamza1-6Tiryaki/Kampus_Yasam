@@ -31,13 +31,21 @@ abstract interface class PlaceRepository {
 enum PhotoCheck { accepted, rejected, cancelled }
 
 class PhotoResult {
-  const PhotoResult(this.check, {this.path, this.labels = const []});
+  const PhotoResult(
+    this.check, {
+    this.path,
+    this.labels = const [],
+    this.seen = const [],
+  });
 
   final PhotoCheck check;
 
   /// Yalnızca [PhotoCheck.accepted] iken dolu.
   final String? path;
   final List<String> labels;
+
+  /// Modelin gördüğü her şey, güven sırasıyla: "Ice %82".
+  final List<String> seen;
 }
 
 /// Canlı kamera + cihaz içi ML Kit ön filtresi. Galeri kabul edilmez.

@@ -68,7 +68,8 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
         case PhotoCheck.rejected:
           setState(() {
             _message =
-                'Fotoğraf doğrulanamadı. Lütfen durumu net gösteren canlı bir fotoğraf çek.';
+                'Fotoğraf doğrulanamadı. Lütfen durumu net gösteren canlı bir fotoğraf çek.'
+                '${photo.seen.isEmpty ? '' : '\nTelefonun gördüğü: ${photo.seen.take(4).join(', ')}'}';
             _isError = true;
             _busy = false;
           });
