@@ -69,3 +69,31 @@ final routeOptionsProvider = StateProvider((ref) => const RouteOptions());
 
 /// Seçili hedef; null ise rota yok.
 final destinationProvider = StateProvider<Place?>((ref) => null);
+
+/// Codex'in rota motoru hazır olunca Claude Code burada bağlar.
+final routePlannerProvider = FutureProvider<RoutePlanner>(
+  (ref) => throw UnimplementedError('Rota motoru henüz bağlanmadı.'),
+);
+
+/// Hedef yoksa null. Hedef, konum, ihbar ya da seçenek değişince yeniden
+/// hesaplanır. Yol bulunamazsa [RouteResult.noSafeRoute] true olur.
+final routeResultProvider = FutureProvider<RouteResult?>((ref) async {
+  final destination = ref.watch(destinationProvider);
+  final toNodeId = destination?.nodeId;
+  if (toNodeId == null) return null;
+  final options = ref.watch(routeOptionsProvider);
+  final (planner, position, reports) = await (
+    ref.watch(routePlannerProvider.future),
+    ref.watch(positionProvider.future),
+    ref.watch(reportsProvider.future),
+  ).wait;
+  return RouteResult(
+    planner.plan(
+      fromNodeId: planner.nearestNodeId(position),
+      toNodeId: toNodeId,
+      options: options,
+      reports: reports,
+      now: DateTime.now().toUtc(),
+    ),
+  );
+});

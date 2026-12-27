@@ -55,6 +55,16 @@ class CampusRoute {
   final List<RouteStep> steps;
 }
 
+/// Hedef seçiliyken rota hesabının sonucu.
+class RouteResult {
+  const RouteResult(this.route);
+
+  /// Seçilen koşullara uygun yol yoksa null.
+  final CampusRoute? route;
+
+  bool get noSafeRoute => route == null;
+}
+
 /// Uygulaması Codex'e aittir (lib/routing/).
 ///
 /// Kenar maliyeti:
