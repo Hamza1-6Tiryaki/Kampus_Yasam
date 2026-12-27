@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import '../config/app_config.dart';
+import 'supabase_media_service.dart';
 
 /// Görsel yükleme/sıkıştırma işleminin sonucu.
 class MediaUploadResult {
@@ -61,9 +62,16 @@ class CloudinaryMediaService implements MediaService {
     this.timeout = const Duration(seconds: 12),
     HttpClient Function()? httpClientFactory,
     Uri? endpointOverride,
+    MediaService? fallbackMediaService,
+    bool enableSupabaseFallback = true,
   }) : _compressor = compressor ?? _identityCompressor,
        _httpClientFactory = httpClientFactory ?? HttpClient.new,
-       _endpointOverride = endpointOverride;
+       _endpointOverride = endpointOverride,
+       _fallbackMediaService =
+           fallbackMediaService ??
+           (enableSupabaseFallback && AppConfig.isSupabaseConfigured
+               ? SupabaseStorageMediaService(timeout: timeout)
+               : null);
 
   final String cloudName;
   final String uploadPreset;
@@ -73,6 +81,7 @@ class CloudinaryMediaService implements MediaService {
   final Duration timeout;
   final HttpClient Function() _httpClientFactory;
   final Uri? _endpointOverride;
+  final MediaService? _fallbackMediaService;
 
   bool get isConfigured => cloudName.isNotEmpty && uploadPreset.isNotEmpty;
 
@@ -120,6 +129,9 @@ class CloudinaryMediaService implements MediaService {
     }
 
     if (!isConfigured) {
+      if (_fallbackMediaService case final fallback?) {
+        return fallback.uploadPhoto(workingPath, folder: folder);
+      }
       return MediaUploadResult(
         urlOrLocalPath: workingPath,
         isRemote: false,
