@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../contracts/contracts.dart';
 import '../../core/providers.dart';
@@ -93,6 +94,19 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
     return worst;
   }
 
+  /// Yürüdükçe rotanın yalnızca başı kısalır; bu bir rota değişikliği değildir.
+  bool _isProgress(CampusRoute? old, CampusRoute? route) {
+    if (old == null || route == null) return false;
+    final walked = old.edgeIds.length - route.edgeIds.length;
+    return walked > 0 && listEquals(old.edgeIds.sublist(walked), route.edgeIds);
+  }
+
+  /// Rota en yakın kampüs noktasından başlar; kullanıcı oradan uzaksa bilmeli.
+  bool _isFarFrom(CampusRoute? route, LatLng? position) =>
+      route != null &&
+      position != null &&
+      const Distance()(position, route.points.first) > 150;
+
   String _hazardName(Report r) =>
       r.type == ReportType.ice ? 'buzlanma' : 'buz sarkıtı';
 
@@ -112,6 +126,10 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
     final aheadIsNew = ahead != null && ahead.id != _hazardAheadId;
     _shownRoute = route;
     _hazardAheadId = ahead?.id;
+    if (changed && !aheadIsNew && _isProgress(old, route)) {
+      setState(() => _rerouteNotice = null);
+      return;
+    }
     if (!changed && !aheadIsNew) return;
 
     final avoided = changed ? _hazardOn(old) : null;
@@ -138,6 +156,11 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
     final options = ref.watch(routeOptionsProvider);
     final routeAsync = ref.watch(routeResultProvider);
     ref.watch(reportsProvider);
+    final position = ref.watch(positionProvider);
+    final isFar = _isFarFrom(
+      routeAsync.valueOrNull?.route,
+      position.valueOrNull,
+    );
     final hazardAhead = _hazardOn(routeAsync.valueOrNull?.route);
     if (!routeAsync.isLoading && _shownRoute == null) {
       _shownRoute = routeAsync.valueOrNull?.route;
@@ -218,20 +241,28 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
               for (final warning in [
                 ?_rerouteNotice,
                 if (hazardAhead != null) _aheadWarning(hazardAhead),
+                if (isFar)
+                  'Kampüs yollarına uzaktasın. Rota sana en yakın kampüs noktasından başlıyor.',
               ]) ...[_WarningBox(warning), const SizedBox(height: 12)],
               routeAsync.when(
-                skipLoadingOnReload: true,
-                loading: () => const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 12),
+                skipLoadingOnReload: routeAsync.valueOrNull != null,
+                loading: () => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
                   child: Row(
                     children: [
-                      SizedBox(
+                      const SizedBox(
                         width: 22,
                         height: 22,
                         child: CircularProgressIndicator(strokeWidth: 2.5),
                       ),
-                      SizedBox(width: 12),
-                      Expanded(child: Text('Rota hesaplanıyor...')),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          position.isLoading
+                              ? 'Konumun bekleniyor...'
+                              : 'Rota hesaplanıyor...',
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -245,16 +276,22 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Text(
-                        'Rota şu an hesaplanamıyor.',
-                        style: TextStyle(
+                      Text(
+                        position.hasError
+                            ? 'Konumuna ulaşılamıyor. Konum iznini ve GPS\'i kontrol et.'
+                            : 'Rota şu an hesaplanamıyor.',
+                        style: const TextStyle(
                           fontWeight: FontWeight.w700,
                           color: WinterColors.ink,
                         ),
                       ),
                       const SizedBox(height: 8),
                       OutlinedButton(
-                        onPressed: () => ref.invalidate(routeResultProvider),
+                        onPressed: () => ref.invalidate(
+                          position.hasError
+                              ? positionProvider
+                              : routeResultProvider,
+                        ),
                         child: const Text('Tekrar dene'),
                       ),
                     ],
@@ -441,8 +478,11 @@ class _RouteOptionToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    container: true,
+    excludeSemantics: true,
     toggled: value,
     label: '$label rota seçeneği',
+    onTap: () => onChanged(!value),
     child: Material(
       color: value ? WinterColors.primarySoft : WinterColors.surface,
       shape: RoundedRectangleBorder(

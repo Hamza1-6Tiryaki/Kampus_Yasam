@@ -1,0 +1,160 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kampus_yasam/app.dart';
+import 'package:kampus_yasam/contracts/contracts.dart';
+import 'package:kampus_yasam/core/fakes/fake_services.dart';
+import 'package:kampus_yasam/core/providers.dart';
+import 'package:kampus_yasam/map/map_tiles.dart';
+import 'package:latlong2/latlong.dart';
+
+class _Gps implements LocationSource {
+  final positions = StreamController<LatLng>.broadcast();
+
+  @override
+  Stream<LatLng> watchPosition() => positions.stream;
+}
+
+Future<(ProviderContainer, _Gps, FakeVoiceGuide)> _start(
+  WidgetTester tester,
+) async {
+  final gps = _Gps();
+  final voice = FakeVoiceGuide();
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        tilesEnabledProvider.overrideWith((ref) => false),
+        locationSourceProvider.overrideWithValue(gps),
+        voiceGuideProvider.overrideWithValue(voice),
+      ],
+      child: const KampusYasamApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+  final c = ProviderScope.containerOf(
+    tester.element(find.byType(Scaffold).first),
+  );
+  return (c, gps, voice);
+}
+
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+void _goToLibrary(ProviderContainer c) =>
+    c.read(destinationProvider.notifier).state = samplePlaces.firstWhere(
+      (p) => p.id == 'ornek-kutuphane',
+    );
+
+void main() {
+  setUp(rootBundle.clear);
+
+  testWidgets('konum gelmeden sonsuza kadar hesaplanıyor denmez', (
+    tester,
+  ) async {
+    final (c, gps, _) = await _start(tester);
+    _goToLibrary(c);
+    await _settle(tester);
+    expect(find.textContaining('Konumun bekleniyor'), findsOneWidget);
+    gps.positions.add(const LatLng(39.9, 41.24));
+    await _settle(tester);
+    expect(find.text('Mesafe: 715 m'), findsOneWidget);
+  });
+
+  testWidgets('konum izni yoksa nedeni söylenir', (tester) async {
+    final (c, gps, _) = await _start(tester);
+    gps.positions.addError(Exception('izin yok'));
+    _goToLibrary(c);
+    await _settle(tester);
+    expect(find.textContaining('Konumuna ulaşılamıyor'), findsOneWidget);
+  });
+
+  testWidgets('kampüsten uzaktayken rotanın nereden başladığı söylenir', (
+    tester,
+  ) async {
+    final (c, gps, _) = await _start(tester);
+    gps.positions.add(const LatLng(39.9000, 41.3000));
+    _goToLibrary(c);
+    await _settle(tester);
+    expect(find.textContaining('Kampüs yollarına uzaktasın'), findsOneWidget);
+    gps.positions.add(const LatLng(39.9000, 41.2401));
+    await _settle(tester);
+    expect(find.textContaining('Kampüs yollarına uzaktasın'), findsNothing);
+  });
+
+  testWidgets('buzlu yolu yürüyüp geçmek "rota değiştirildi" dedirtmez', (
+    tester,
+  ) async {
+    final (c, gps, voice) = await _start(tester);
+    gps.positions.add(const LatLng(39.9000, 41.2400));
+    final db = c.read(fakeBackendProvider);
+    final id = await FakeReportRepository(db, 'a').submit(
+      const ReportDraft(
+        type: ReportType.ice,
+        position: LatLng(39.9015, 41.2410),
+        severity: 3,
+        nearestEdgeId: 'e1',
+      ),
+    );
+    await FakeReportRepository(db, 'b').vote(id, stillThere: true);
+    _goToLibrary(c);
+    await _settle(tester);
+    expect(voice.spoken.single, contains('Bu yolda buzlanma'));
+
+    gps.positions.add(const LatLng(39.9029, 41.2420));
+    await _settle(tester);
+    expect(find.text('Mesafe: 340 m'), findsOneWidget);
+    expect(find.textContaining('Rota değiştirildi'), findsNothing);
+    expect(voice.spoken, hasLength(1));
+  });
+
+  testWidgets('dokunma alanı, etiket ve kontrast kurallarına uyar', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final (c, gps, _) = await _start(tester);
+    gps.positions.add(const LatLng(39.9000, 41.2400));
+
+    Future<void> check(String screen) async {
+      await _settle(tester);
+      for (final guide in [
+        androidTapTargetGuideline,
+        labeledTapTargetGuideline,
+        textContrastGuideline,
+      ]) {
+        final result = await guide.evaluate(tester);
+        if (!result.passed) {
+          debugPrint('ERISIM [$screen] ${guide.description}: ${result.reason}');
+          _failures.add(screen);
+        }
+      }
+    }
+
+    await check('ana ekran');
+    // Ekran okuyucu haritadaki pinleri adıyla okuyabilmeli.
+    expect(find.bySemanticsLabel(RegExp('Örnek Kütüphane')), findsWidgets);
+    await tester.tap(find.text('İhbar et'));
+    await check('ihbar');
+    await tester.binding.handlePopRoute();
+    await _settle(tester);
+    _goToLibrary(c);
+    await check('rota');
+    await tester.tap(find.byTooltip('Sunum paneli'));
+    await check('sunum paneli');
+    await tester.binding.handlePopRoute();
+    await _settle(tester);
+    await tester.enterText(find.byType(TextField), 'yemek');
+    await check('arama');
+    await tester.tap(find.text('Örnek Yemekhane'));
+    await check('mekân kartı');
+    handle.dispose();
+    expect(_failures, isEmpty);
+  });
+}
+
+final _failures = <String>{};
