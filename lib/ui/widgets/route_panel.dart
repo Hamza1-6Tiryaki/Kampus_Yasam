@@ -24,7 +24,9 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
   bool _stepsExpanded = true;
   CampusRoute? _shownRoute;
   RouteOptions _shownOptions = const RouteOptions();
-  ({String text, bool isHazard})? _rerouteNotice;
+
+  /// [hazardId] doluysa değişikliğin nedeni o ihbardır.
+  ({String text, String? hazardId})? _rerouteNotice;
   String? _hazardAheadId;
 
   @override
@@ -68,15 +70,27 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
       setState(_stopVoice);
       return;
     }
-    final hazard = _hazardOn(route);
-    _speak(
-      [
-        '${widget.destination.name} için rota, toplam ${formatMeters(route.meters)}.',
-        if (hazard != null) _aheadWarning(hazard),
-        for (final step in route.steps) step.instruction,
-      ].join(' '),
-    );
+    _speak(_narration(route));
   }
+
+  String _narration(CampusRoute route) {
+    final isFar = _isFarFrom(route, ref.read(positionProvider).valueOrNull);
+    final hazard = _hazardOn(route);
+    return [
+      '${widget.destination.name} için rota, toplam ${formatMeters(route.meters)}.',
+      if (isFar) _farWarning,
+      if (hazard != null) _aheadWarning(hazard),
+      if (!_arrivesOnlyOnPaper(route, isFar))
+        for (final step in route.steps) step.instruction,
+    ].join(' ');
+  }
+
+  static const _farWarning =
+      'Kampüs yollarına uzaktasın. Rota sana en yakın kampüs noktasından başlıyor.';
+
+  /// Hedef, uzaktaki kullanıcıya en yakın noktaysa "vardınız" demek yanlıştır.
+  bool _arrivesOnlyOnPaper(CampusRoute route, bool isFar) =>
+      isFar && route.edgeIds.isEmpty;
 
   /// Rotanın üzerindeki en şiddetli onaylı buzlanma ya da sarkıt.
   Report? _hazardOn(CampusRoute? route) {
@@ -116,40 +130,65 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
     return ', ${formatMeters(meters.abs().toDouble())} daha ${meters > 0 ? 'uzun' : 'kısa'}';
   }
 
-  ({String text, bool isHazard})? _explainChange(
+  ({String text, String? hazardId})? _explainChange(
     CampusRoute? old,
     CampusRoute? route,
     RouteOptions before,
     RouteOptions after,
   ) {
     if (old == null) return null;
-    final avoided = _hazardOn(old);
-    if (avoided != null) {
-      final outcome = route == null
-          ? 'Uygun başka yol bulunamadı.'
-          : 'Rota değiştirildi${_lengthDifference(old, route)}.';
-      return (
-        text: 'Dikkat! Yolunda ${_hazardName(avoided)} var. $outcome',
-        isHazard: true,
-      );
+    final hazard = _hazardOn(old);
+    final avoided =
+        hazard == null ||
+            (route?.edgeIds.contains(hazard.nearestEdgeId) ?? false)
+        ? null
+        : hazard;
+    if (before != after) {
+      if (route == null) return null;
+      final reason = after.accessible && !before.accessible
+          ? 'Engelsiz yol seçildi'
+          : after.warm && !before.warm
+          ? avoided == null
+                ? 'Rüzgâra daha kapalı yol seçildi'
+                : 'Tehlikeden uzak yol seçildi'
+          : 'Rota güncellendi';
+      return (text: '$reason${_lengthDifference(old, route)}.', hazardId: null);
     }
-    if (route == null || before == after) return null;
-    final reason = after.accessible && !before.accessible
-        ? 'Merdivensiz yol seçildi'
-        : after.warm && !before.warm
-        ? 'Rüzgâra daha kapalı yol seçildi'
-        : 'Rota güncellendi';
-    return (text: '$reason${_lengthDifference(old, route)}.', isHazard: false);
+    if (avoided == null) return null;
+    final outcome = route == null
+        ? 'Uygun başka yol bulunamadı.'
+        : 'Rota değiştirildi${_lengthDifference(old, route)}.';
+    return (
+      text: 'Dikkat! Yolunda ${_hazardName(avoided)} var. $outcome',
+      hazardId: avoided.id,
+    );
   }
 
-  String _explainBlockers(List<RouteBlocker> blockers) {
+  /// İhbar çözüldüyse ya da süresi dolduysa ona dayanan uyarı da kalkar.
+  void _dropStaleNotice() {
+    final id = _rerouteNotice?.hazardId;
+    if (id == null) return;
+    final now = DateTime.now().toUtc();
+    final stillThere = (ref.read(reportsProvider).valueOrNull ?? const []).any(
+      (r) => r.id == id && r.verified && r.isActiveAt(now),
+    );
+    if (!stillThere) _clearComparison();
+  }
+
+  void _clearComparison() {
+    ref.read(previousRouteProvider.notifier).state = null;
+    setState(() => _rerouteNotice = null);
+  }
+
+  String _explainBlockers(List<RouteBlocker> blockers, bool routeVisible) {
     final kinds = blockers.map((b) => b.kind).toSet();
     final names = [
       if (kinds.contains(BlockerKind.stairs)) 'merdiven',
       if (kinds.contains(BlockerKind.ice)) 'buzlu rampa',
       if (kinds.contains(BlockerKind.icicle)) 'sarkıt tehlikesi olan rampa',
     ].join(' ve ');
-    return 'Yolu kapatan: $names. Haritada kırmızıyla gösterildi.'
+    return 'Yolu kapatan: $names. '
+        '${routeVisible ? 'Haritada kırmızıyla gösterildi.' : 'Haritada görmek için Rota katmanını aç.'}'
         '${kinds.contains(BlockerKind.stairs) ? '' : ' Tehlike giderilince yol yeniden açılır.'}';
   }
 
@@ -163,8 +202,16 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
   /// Rota değişince eski anlatımı keser. Tehlike yüzünden değiştiyse ya da
   /// yeni rotanın üzerinde tehlike varsa ekranda ve sesli uyarır.
   void _onRouteResult(AsyncValue<RouteResult?> next) {
+    if (next.isLoading) return;
+    if (next.hasError) {
+      // Konumu bilinmeyen kullanıcıya eski talimatlar okunmaz.
+      _shownRoute = null;
+      _stopVoice();
+      _clearComparison();
+      return;
+    }
     final result = next.valueOrNull;
-    if (next.isLoading || result == null) return;
+    if (result == null) return;
     final old = _shownRoute;
     final route = result.route;
     final changed = !listEquals(old?.edgeIds, route?.edgeIds);
@@ -175,11 +222,18 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
     final previousRoute = ref.read(previousRouteProvider.notifier);
     _shownRoute = route;
     _hazardAheadId = ahead?.id;
-    if (changed && !aheadIsNew && _isProgress(old, route)) {
-      previousRoute.state = null;
-      setState(() => _rerouteNotice = null);
+    if (changed && _isProgress(old, route)) {
+      final wasSpeaking = _speaking;
+      _stopVoice();
+      _clearComparison();
+      if (wasSpeaking) {
+        _speak(_narration(route!));
+      } else if (aheadIsNew) {
+        _speak(_aheadWarning(ahead));
+      }
       return;
     }
+    if (!changed) _dropStaleNotice();
     if (!changed && !aheadIsNew) return;
 
     setState(() {
@@ -196,7 +250,7 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
     });
     final notice = changed ? _rerouteNotice : null;
     final messages = [
-      if (notice != null && notice.isHazard) notice.text,
+      if (notice?.hazardId != null) notice!.text,
       if (aheadIsNew) _aheadWarning(ahead),
     ];
     if (messages.isNotEmpty) _speak(messages.join(' '));
@@ -210,6 +264,9 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
     final routeAsync = ref.watch(routeResultProvider);
     ref.watch(reportsProvider);
     final position = ref.watch(positionProvider);
+    final routeVisible = ref
+        .watch(visibleLayersProvider)
+        .contains(MapLayer.route);
     final isFar = _isFarFrom(
       routeAsync.valueOrNull?.route,
       position.valueOrNull,
@@ -295,15 +352,16 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
               if (_rerouteNotice case final notice?) ...[
                 _NoticeBox(
                   notice.text,
-                  detail: 'Haritadaki kesikli çizgi eski yolun.',
-                  isHazard: notice.isHazard,
+                  detail: routeVisible
+                      ? 'Haritadaki kesikli çizgi eski yolun.'
+                      : null,
+                  isHazard: notice.hazardId != null,
                 ),
                 const SizedBox(height: 12),
               ],
               for (final warning in [
                 if (hazardAhead != null) _aheadWarning(hazardAhead),
-                if (isFar)
-                  'Kampüs yollarına uzaktasın. Rota sana en yakın kampüs noktasından başlıyor.',
+                if (isFar) _farWarning,
               ]) ...[_NoticeBox(warning), const SizedBox(height: 12)],
               routeAsync.when(
                 skipLoadingOnReload: routeAsync.valueOrNull != null,
@@ -368,7 +426,7 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
                           )
                         : _NoticeBox(
                             'Seçtiğin koşullara uygun güvenli yol bulunamadı.',
-                            detail: _explainBlockers(blockers),
+                            detail: _explainBlockers(blockers, routeVisible),
                           );
                   }
 
@@ -414,7 +472,8 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
                           ),
                         ],
                       ),
-                      if (route.steps.isNotEmpty) ...[
+                      if (route.steps.isNotEmpty &&
+                          !_arrivesOnlyOnPaper(route, isFar)) ...[
                         const SizedBox(height: 8),
                         Align(
                           alignment: Alignment.centerLeft,

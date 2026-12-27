@@ -341,10 +341,7 @@ void main() {
 
     await tester.tap(find.text('Engelsiz'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('Merdivensiz yol seçildi, 50 m daha uzun.'),
-      findsOneWidget,
-    );
+    expect(find.text('Engelsiz yol seçildi, 50 m daha uzun.'), findsOneWidget);
     expect(c.read(previousRouteProvider)!.edgeIds, ['merdiven']);
 
     await tester.tap(find.text('Sıcak'));
@@ -415,6 +412,59 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('Rota katmanı kapalıyken haritadaki çizgiden söz edilmez', (
+    tester,
+  ) async {
+    final c = await _start(tester);
+    c.read(routeOptionsProvider.notifier).state = const RouteOptions(
+      warm: true,
+    );
+    c.read(destinationProvider.notifier).state = _place(_library);
+    await tester.pumpAndSettle();
+    await _verified(c, 'e1');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('kesikli çizgi'), findsOneWidget);
+    await tester.tap(find.text('Rota'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Rota değiştirildi'), findsOneWidget);
+    expect(find.textContaining('kesikli çizgi'), findsNothing);
+  });
+
+  testWidgets(
+    'seçenek değişince buzlanma suçlanmaz, konum kesilince ses durur',
+    (tester) async {
+      final voice = _SlowVoice();
+      final gps = StreamController<LatLng>();
+      addTearDown(gps.close);
+      final c = await _start(
+        tester,
+        overrides: [
+          voiceGuideProvider.overrideWithValue(voice),
+          positionProvider.overrideWith((ref) => gps.stream),
+        ],
+      );
+      gps.add(const LatLng(39.9, 41.24));
+      c.read(destinationProvider.notifier).state = _place(_library);
+      await _verified(c, 'e1');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sıcak'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Tehlikeden uzak yol seçildi, 10 m daha uzun.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Dikkat'), findsNothing);
+
+      await tester.tap(find.text('Sesli okut'));
+      await tester.pumpAndSettle();
+      expect(voice.speaking, isTrue);
+      gps.addError(Exception('GPS kesildi'));
+      await tester.pumpAndSettle();
+      expect(voice.speaking, isFalse);
+      expect(find.textContaining('Konumuna ulaşılamıyor'), findsOneWidget);
+    },
+  );
 
   testWidgets('geri tuşu önce aramayı, sonra rotayı kapatır', (tester) async {
     final c = await _start(tester);

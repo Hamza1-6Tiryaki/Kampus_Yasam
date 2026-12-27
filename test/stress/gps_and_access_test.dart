@@ -113,6 +113,46 @@ void main() {
     expect(voice.spoken, hasLength(1));
   });
 
+  testWidgets('ilk buzu geçince sıradaki buz söylenir, rota değişti denmez', (
+    tester,
+  ) async {
+    final (c, gps, voice) = await _start(tester);
+    gps.positions.add(const LatLng(39.9000, 41.2400));
+    final db = c.read(fakeBackendProvider);
+    for (final (edge, severity) in const [('e1', 5), ('e2', 2)]) {
+      final id = await FakeReportRepository(db, 'a').submit(
+        ReportDraft(
+          type: ReportType.ice,
+          position: const LatLng(39.9015, 41.2410),
+          severity: severity,
+          nearestEdgeId: edge,
+        ),
+      );
+      await FakeReportRepository(db, 'b').vote(id, stillThere: true);
+    }
+    _goToLibrary(c);
+    await _settle(tester);
+    voice.spoken.clear();
+    gps.positions.add(const LatLng(39.9029, 41.2420));
+    await _settle(tester);
+    expect(voice.spoken.single, startsWith('Dikkat! Bu yolda buzlanma'));
+    expect(find.textContaining('Rota değiştirildi'), findsNothing);
+    expect(c.read(previousRouteProvider), isNull);
+  });
+
+  testWidgets('uzaktaki kullanıcıya "vardınız" denmez', (tester) async {
+    final (c, gps, voice) = await _start(tester);
+    gps.positions.add(const LatLng(39.9100, 41.2600));
+    _goToLibrary(c);
+    await _settle(tester);
+    expect(find.text('Mesafe: 0 m'), findsOneWidget);
+    expect(find.textContaining('vardınız'), findsNothing);
+    await tester.tap(find.text('Sesli okut'));
+    await _settle(tester);
+    expect(voice.spoken.single, isNot(contains('vardınız')));
+    expect(voice.spoken.single, contains('uzaktasın'));
+  });
+
   testWidgets('dokunma alanı, etiket ve kontrast kurallarına uyar', (
     tester,
   ) async {
