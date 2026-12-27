@@ -64,39 +64,34 @@ class DemoPanelSheet extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 16),
-            Text('Demo rolü', style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                _RoleChoiceButton(
-                  label: 'Öğrenci',
-                  icon: Icons.school_rounded,
-                  selected: role == UserRole.student,
-                  onTap: () => ref.read(demoRoleProvider.notifier).state =
-                      UserRole.student,
-                ),
-                _RoleChoiceButton(
-                  label: 'Görevli',
-                  icon: Icons.engineering_rounded,
-                  selected: role == UserRole.staff,
-                  onTap: () => ref.read(demoRoleProvider.notifier).state =
-                      UserRole.staff,
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Görevli rolü ihbarlarda "Tuzlandı / Çözüldü" düğmesini gösterir. '
-              'Yetkiyi sunucu denetler.',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 16),
-            if (ref.watch(liveBackendProvider)?.userId case final id?) ...[
-              SelectableText(
-                'Sunucu kimliğin: $id\nGörevli yetkisi için Supabase panelindeki '
-                'staff tablosuna eklenmeli.',
+            // Sunucu varsa rol, giriş yapılan hesaptan gelir.
+            if (ref.watch(authServiceProvider) == null) ...[
+              Text('Demo rolü', style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  _RoleChoiceButton(
+                    label: 'Öğrenci',
+                    icon: Icons.school_rounded,
+                    selected: role == UserRole.student,
+                    onTap: () => ref.read(demoRoleProvider.notifier).state =
+                        UserRole.student,
+                  ),
+                  _RoleChoiceButton(
+                    label: 'Görevli',
+                    icon: Icons.engineering_rounded,
+                    selected: role == UserRole.staff,
+                    onTap: () => ref.read(demoRoleProvider.notifier).state =
+                        UserRole.staff,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Görevli rolü ihbarlarda "Tuzlandı / Çözüldü" düğmesini gösterir. '
+                'Yetkiyi sunucu denetler.',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 16),

@@ -21,8 +21,17 @@ final installIdProvider = Provider<String>(
 /// mekân kartı bunu açıkça yazar.
 const usesSampleContent = true;
 
-/// Sunum için rol; gerçek yetki sunucuda denetlenmelidir.
+/// Sunucusuz çalışırken denenen rol. Sunucu varsa rol hesaptan gelir.
 final demoRoleProvider = StateProvider((ref) => UserRole.student);
+
+final accountRoleProvider = Provider<UserRole>((ref) {
+  if (ref.watch(authServiceProvider) == null) {
+    return ref.watch(demoRoleProvider);
+  }
+  return ref.watch(accountProvider).valueOrNull?.isStaff ?? false
+      ? UserRole.staff
+      : UserRole.student;
+});
 
 /// Sunum Modu'nda seçilen sabit nokta; null ise gerçek GPS.
 final demoWaypointProvider = StateProvider<DemoWaypoint?>((ref) => null);
@@ -30,9 +39,13 @@ final demoWaypointProvider = StateProvider<DemoWaypoint?>((ref) => null);
 final sessionProvider = Provider<SessionService>((ref) {
   final session = SessionServiceImpl(
     userId: ref.watch(installIdProvider),
-    role: ref.read(demoRoleProvider),
+    // Hesap değişince oturum yenilenir; sunucusuz denemede yerel ihbarlar
+    // kaybolmasın diye yalnızca rol değişir.
+    role: ref.watch(authServiceProvider) == null
+        ? ref.read(accountRoleProvider)
+        : ref.watch(accountRoleProvider),
   );
-  ref.listen(demoRoleProvider, (_, role) => session.setRole(role));
+  ref.listen(accountRoleProvider, (_, role) => session.setRole(role));
   ref.onDispose(session.dispose);
   return session;
 });

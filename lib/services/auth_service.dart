@@ -9,9 +9,12 @@ import 'session_service_impl.dart';
 /// Telefondaki oturum. Profil e-postası olmayan kullanıcı misafirdir: haritaya
 /// bakar, ihbar ve yorum gönderemez.
 class Account {
-  const Account({this.email});
+  const Account({this.email, this.isStaff = false});
 
   final String? email;
+
+  /// Sunucudaki görevli listesinde mi?
+  final bool isStaff;
 
   bool get isMember => email != null;
 }
@@ -34,36 +37,47 @@ abstract interface class AuthService {
   /// Oturum yoksa anonim oturum açar; misafirse mevcut kimliği korur.
   Future<void> saveProfileEmail(String email);
 
+  /// Kurum e-postası ve kişiye özel görevli koduyla giriş.
+  Future<void> signInAsStaff(String email, String code);
+
   Future<void> continueAsGuest();
 
   Future<void> signOut();
 }
 
-/// Son bilinen profil e-postasını telefonda saklar.
-class ProfileEmailStore {
-  const ProfileEmailStore(this._directory);
+/// Son bilinen hesabı telefonda saklar.
+class AccountStore {
+  const AccountStore(this._directory);
 
   final Future<Directory> Function() _directory;
 
   Future<File> _file() async =>
       File('${(await _directory()).path}/profil_epostasi.json');
 
-  Future<String?> read(String userId) async {
+  Future<Account?> read(String userId) async {
     try {
       final json = jsonDecode(await (await _file()).readAsString()) as Map;
-      return json['userId'] == userId ? json['email'] as String? : null;
+      if (json['userId'] != userId) return null;
+      return Account(
+        email: json['email'] as String?,
+        isStaff: json['isStaff'] as bool? ?? false,
+      );
     } catch (_) {
       return null; // Dosya yok ya da bozuk; sunucudan okunur.
     }
   }
 
-  /// [email] null ise kayıt silinir.
-  Future<void> write(String userId, String? email) async {
+  /// [account] null ise kayıt silinir.
+  Future<void> write(String userId, Account? account) async {
     try {
       final file = await _file();
-      if (email != null) {
+      if (account != null) {
         await file.writeAsString(
-          jsonEncode({'userId': userId, 'email': email}),
+          jsonEncode({
+            'userId': userId,
+            'email': account.email,
+            'isStaff': account.isStaff,
+          }),
           flush: true,
         );
       } else if (await file.exists()) {
@@ -79,7 +93,7 @@ class SupabaseAuthService implements AuthService {
   SupabaseAuthService(
     this._auth, {
     SupabaseClient? client,
-    this.emailStore,
+    this.store,
     this.retryDelay = const Duration(seconds: 20),
   }) : _client = client;
 
@@ -87,11 +101,11 @@ class SupabaseAuthService implements AuthService {
 
   final GoTrueClient _auth;
   final SupabaseClient? _client;
-  final ProfileEmailStore? emailStore;
+  final AccountStore? store;
   final Duration retryDelay;
-  final _profileEmails = <String, String?>{};
+  final _accounts = <String, Account>{};
 
-  /// E-postası sunucuyla karşılaştırılan kullanıcılar.
+  /// Hesabı sunucuyla karşılaştırılan kullanıcılar.
   final _checkedUsers = <String>{};
   final _loadingUsers = <String>{};
   final _profileChanges = StreamController<void>.broadcast();
@@ -101,22 +115,27 @@ class SupabaseAuthService implements AuthService {
   Account? get _account {
     final user = _auth.currentUser;
     if (user == null) return null;
-    final profileEmail = _profileEmails[user.id];
+    final known = _accounts[user.id] ?? const Account();
     final authEmail = user.email;
-    final resolved = (profileEmail != null && profileEmail.isNotEmpty)
-        ? profileEmail
-        : (authEmail != null && authEmail.isNotEmpty ? authEmail : null);
-    return Account(email: resolved);
+    return Account(
+      email:
+          known.email ??
+          (authEmail != null && authEmail.isNotEmpty ? authEmail : null),
+      isStaff: known.isStaff,
+    );
   }
 
   Future<void> _ensureProfileLoaded(String userId) async {
     if (_checkedUsers.contains(userId) || !_loadingUsers.add(userId)) return;
     try {
       // İnternetsiz açılışta üye misafir sanılmasın.
-      final saved = await emailStore?.read(userId);
-      if (saved != null && !_profileEmails.containsKey(userId)) {
-        _setProfileEmail(userId, saved);
+      final saved = await store?.read(userId);
+      if (saved != null && !_accounts.containsKey(userId)) {
+        _setAccount(userId, saved);
       }
+      final isStaff = await _supabase
+          .rpc<Object?>('is_staff')
+          .timeout(_timeout);
       final row = await _supabase
           .from('profiles')
           .select('email')
@@ -126,11 +145,12 @@ class SupabaseAuthService implements AuthService {
       // Beklerken kullanıcı e-postasını kaydetmiş olabilir; onu ezme.
       if (!_checkedUsers.add(userId)) return;
       final email = row?['email'] as String?;
-      _setProfileEmail(
-        userId,
-        email != null && email.isNotEmpty ? email : null,
+      final account = Account(
+        email: email != null && email.isNotEmpty ? email : null,
+        isStaff: isStaff == true,
       );
-      await emailStore?.write(userId, _profileEmails[userId]);
+      _setAccount(userId, account);
+      await store?.write(userId, account);
     } catch (_) {
       // Ağ hatasında mevcut oturum bozulmaz.
       Timer(retryDelay, () {
@@ -141,8 +161,8 @@ class SupabaseAuthService implements AuthService {
     }
   }
 
-  void _setProfileEmail(String userId, String? email) {
-    _profileEmails[userId] = email;
+  void _setAccount(String userId, Account account) {
+    _accounts[userId] = account;
     if (!_profileChanges.isClosed) _profileChanges.add(null);
   }
 
@@ -182,12 +202,61 @@ class SupabaseAuthService implements AuthService {
       final saved = result is String && result.isNotEmpty ? result : address;
       final uid = _auth.currentUser?.id;
       if (uid != null) {
-        _checkedUsers.add(uid);
-        _setProfileEmail(uid, saved);
-        await emailStore?.write(uid, saved);
+        await _remember(
+          uid,
+          Account(email: saved, isStaff: _accounts[uid]?.isStaff ?? false),
+        );
       }
     });
   }
+
+  Future<void> _remember(String userId, Account account) async {
+    _checkedUsers.add(userId);
+    _setAccount(userId, account);
+    await store?.write(userId, account);
+  }
+
+  @override
+  Future<void> signInAsStaff(String email, String code) {
+    final address = email.trim().toLowerCase();
+    if (!isStaffEmail(address)) {
+      throw const AuthFailure('Kurum e-postanı yaz: @atauni.edu.tr');
+    }
+    return _run(() async {
+      // Yanlış kodda yeni açılan boş oturum kalmasın.
+      final hadSession = _auth.currentUser != null;
+      if (!hadSession) await _auth.signInAnonymously();
+      final Object? result;
+      try {
+        result = await _supabase.rpc<Object?>(
+          'staff_sign_in',
+          params: {'p_email': address, 'p_code': code},
+        );
+      } on PostgrestException catch (e) {
+        if (!hadSession) await _auth.signOut();
+        if (e.code != 'PGRST202') rethrow;
+        throw const AuthFailure('Görevli girişi sunucuda henüz açılmadı.');
+      }
+      if (result == 'ok') {
+        await _remember(
+          _auth.currentUser!.id,
+          Account(email: address, isStaff: true),
+        );
+        return;
+      }
+      if (!hadSession) await _auth.signOut();
+      throw AuthFailure(
+        result == 'wait'
+            ? 'Çok fazla yanlış kod denendi. 15 dakika sonra tekrar dene.'
+            : 'Görevli kodu yanlış.',
+      );
+    });
+  }
+
+  /// Görevliler öğrenci adresiyle (@ogr.) giremez.
+  static bool isStaffEmail(String email) =>
+      SessionServiceImpl.isValidAtauniEmail(email) &&
+      !email.trim().toLowerCase().endsWith('@ogr.atauni.edu.tr');
 
   @override
   Future<void> continueAsGuest() => _run(_auth.signInAnonymously);
@@ -197,9 +266,9 @@ class SupabaseAuthService implements AuthService {
     final uid = _auth.currentUser?.id;
     await _auth.signOut();
     if (uid != null) {
-      _profileEmails.remove(uid);
+      _accounts.remove(uid);
       _checkedUsers.remove(uid);
-      await emailStore?.write(uid, null);
+      await store?.write(uid, null);
     }
     if (!_profileChanges.isClosed) _profileChanges.add(null);
   });

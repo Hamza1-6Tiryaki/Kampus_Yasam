@@ -25,6 +25,11 @@ void main() {
         return;
       }
       request.response.headers.contentType = ContentType.json;
+      if (request.uri.path.endsWith('/rpc/is_staff')) {
+        request.response.write('true');
+        await request.response.close();
+        return;
+      }
       request.response.write(
         jsonEncode([
           if (serverEmail != null) {'email': serverEmail},
@@ -34,10 +39,16 @@ void main() {
     });
   });
   tearDown(() async {
-    // Telefona kaydetme bitsin.
-    await Future<void>.delayed(const Duration(milliseconds: 200));
     await server.close(force: true);
-    dir.deleteSync(recursive: true);
+    // Kaydetme sürerken Windows klasörü sildirmez.
+    for (var i = 0; dir.existsSync(); i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      try {
+        dir.deleteSync(recursive: true);
+      } on FileSystemException {
+        if (i == 20) rethrow;
+      }
+    }
   });
 
   /// Oturumu açık telefonda uygulamayı yeni açar.
@@ -75,7 +86,7 @@ void main() {
     return SupabaseAuthService(
       client.auth,
       client: client,
-      emailStore: ProfileEmailStore(() async => dir),
+      store: AccountStore(() async => dir),
       retryDelay: const Duration(milliseconds: 100),
     );
   }
@@ -94,6 +105,7 @@ void main() {
         .firstWhere((a) => a!.isMember)
         .timeout(const Duration(seconds: 5));
     expect(account!.email, _mail);
+    expect(account.isStaff, isTrue);
   });
 
   test('e-posta okunamadıysa bağlantı gelince yeniden okunur', () async {
@@ -106,8 +118,8 @@ void main() {
   });
 
   test('sunucuda silinen e-posta telefonda da silinir', () async {
-    final store = ProfileEmailStore(() async => dir);
-    await store.write('u1', _mail);
+    final store = AccountStore(() async => dir);
+    await store.write('u1', const Account(email: _mail));
     serverEmail = null;
     final auth = await open();
     final seen = <bool>[];
@@ -115,7 +127,7 @@ void main() {
     addTearDown(sub.cancel);
     await Future<void>.delayed(const Duration(milliseconds: 500));
     expect(seen.last, isFalse);
-    expect(await store.read('u1'), isNull);
+    expect((await store.read('u1'))!.isMember, isFalse);
     expect(await store.read('baska'), isNull);
   });
 }

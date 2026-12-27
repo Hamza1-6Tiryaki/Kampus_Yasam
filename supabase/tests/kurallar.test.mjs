@@ -229,6 +229,27 @@ await test('fotoğrafı yalnızca üye, kendi klasörüne yükler; dışarıdan 
   await as(phone2, 'delete from storage.objects');
   assert.equal(await list(staff), 2);
 });
+await test('görevli kendi koduyla girer, kod silinince yetkisi düşer', async () => {
+  const user = '00000000-0000-0000-0000-0000000000d9';
+  await db.query('insert into auth.users (id) values ($1)', [user]);
+  const enter = async (email, code) => (await as(user,
+    'select public.staff_sign_in($1, $2) as r', [email, code]))[0].r;
+  const isStaff = async () => (await as(user, 'select public.is_staff() as r'))[0].r;
+  await assert.rejects(as(user, "select public.create_staff_code('ben')"), /permission denied/);
+  await assert.rejects(as(user, 'select * from public.staff_codes'), /permission denied/);
+  const code = (await db.query("select public.create_staff_code('Ali Usta') as c")).rows[0].c;
+  assert.match(code, /^[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/);
+  await assert.rejects(enter('ali@ogr.atauni.edu.tr', code), /Kurum e-postanı/);
+  assert.equal(await enter('ali@atauni.edu.tr', 'AAAA-BBBB-CCCC'), 'wrong');
+  assert.equal(await isStaff(), false);
+  assert.equal(await enter('ali@atauni.edu.tr', ` ${code.toLowerCase().replaceAll('-', ' ')} `), 'ok');
+  assert.equal(await isStaff(), true);
+  await db.exec("delete from public.staff_codes where label = 'Ali Usta'");
+  assert.equal(await isStaff(), false);
+  assert.equal((await db.query('select count(*)::int as n from public.staff')).rows[0].n, 1);
+  for (let i = 0; i < 4; i++) assert.equal(await enter('ali@atauni.edu.tr', 'yanlis'), 'wrong');
+  assert.equal(await enter('ali@atauni.edu.tr', code), 'wait');
+});
 await test('eski oylar geçişte korunur', async () => {
   const old = new PGlite();
   await old.exec(setup);

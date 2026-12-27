@@ -53,7 +53,9 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final email = ref.watch(accountProvider).valueOrNull?.email;
+    final account = ref.watch(accountProvider).valueOrNull;
+    final email = account?.email;
+    final isStaff = account?.isStaff ?? false;
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       child: Column(
@@ -62,6 +64,18 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
         children: [
           Text('Hesabım', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
+          if (isStaff) ...[
+            const Row(
+              children: [
+                Icon(Icons.engineering_rounded),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text('Görevli hesabı: ihbarları çözebilirsin.'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+          ],
           if (email != null) ...[
             Text(
               'Profil e-postası',

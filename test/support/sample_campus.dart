@@ -18,7 +18,7 @@ CampusGraph loadSampleGraph() => CampusGraph.fromJson(
 /// Cihaz servisleri yerine sahteleri, 54 düğümlü harita yerine 4 noktalı örnek.
 final sampleOverrides = <Override>[
   sessionProvider.overrideWith(
-    (ref) => FakeSessionService('bu-telefon', ref.watch(demoRoleProvider)),
+    (ref) => FakeSessionService('bu-telefon', ref.watch(accountRoleProvider)),
   ),
   reportRepositoryProvider.overrideWith(
     (ref) => FakeReportRepository(

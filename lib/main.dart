@@ -22,7 +22,7 @@ Future<void> main() async {
     backend = SupabaseBackend(supabase.client);
     auth = SupabaseAuthService(
       supabase.client.auth,
-      emailStore: const ProfileEmailStore(getApplicationSupportDirectory),
+      store: const AccountStore(getApplicationSupportDirectory),
     );
   }
   runApp(
