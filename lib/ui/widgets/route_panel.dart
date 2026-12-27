@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 import '../../contracts/contracts.dart';
 import '../../core/providers.dart';
 import '../theme/winter_theme.dart';
+import 'travel_modes.dart';
 import 'ui_labels.dart';
 
 class RoutePanel extends ConsumerStatefulWidget {
@@ -253,7 +254,11 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
       if (notice?.hazardId != null) notice!.text,
       if (aheadIsNew) _aheadWarning(ahead),
     ];
-    if (messages.isNotEmpty) _speak(messages.join(' '));
+    // Ring ya da otobüs seçiliyken yürüme rotasının uyarısı okunmaz.
+    if (messages.isNotEmpty &&
+        ref.read(travelModeProvider) == TravelMode.walk) {
+      _speak(messages.join(' '));
+    }
   }
 
   void _close() => ref.read(destinationProvider.notifier).state = null;
@@ -278,6 +283,11 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
       _hazardAheadId = hazardAhead?.id;
     }
     ref.listen(routeResultProvider, (_, next) => _onRouteResult(next));
+    final mode = ref.watch(travelModeProvider);
+    final isWalking = mode == TravelMode.walk;
+    ref.listen(travelModeProvider, (_, next) {
+      if (next != TravelMode.walk) setState(_stopVoice);
+    });
     final maxHeight = MediaQuery.sizeOf(context).height * 0.48;
 
     return ConstrainedBox(
@@ -324,6 +334,8 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
                 ],
               ),
               const SizedBox(height: 8),
+              TravelModeBar(walkMeters: routeAsync.valueOrNull?.route?.meters),
+              const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -349,7 +361,7 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
                 ],
               ),
               const SizedBox(height: 12),
-              if (_rerouteNotice case final notice?) ...[
+              if (_rerouteNotice case final notice? when isWalking) ...[
                 _NoticeBox(
                   notice.text,
                   detail: routeVisible
@@ -360,204 +372,213 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
                 const SizedBox(height: 12),
               ],
               for (final warning in [
-                if (hazardAhead != null) _aheadWarning(hazardAhead),
-                if (isFar) _farWarning,
+                if (hazardAhead != null && isWalking)
+                  _aheadWarning(hazardAhead),
+                if (isFar && isWalking) _farWarning,
               ]) ...[_NoticeBox(warning), const SizedBox(height: 12)],
-              routeAsync.when(
-                skipLoadingOnReload: routeAsync.valueOrNull != null,
-                loading: () => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Row(
-                    children: [
-                      const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(strokeWidth: 2.5),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          position.isLoading
-                              ? 'Konumun bekleniyor...'
-                              : 'Rota hesaplanıyor...',
+              if (!isWalking)
+                TransitPlanView(mode: mode)
+              else
+                routeAsync.when(
+                  skipLoadingOnReload: routeAsync.valueOrNull != null,
+                  loading: () => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Row(
+                      children: [
+                        const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(strokeWidth: 2.5),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-                error: (_, _) => Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: WinterColors.hazardSoft,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: WinterColors.hazard, width: 1.5),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        position.hasError
-                            ? 'Konumuna ulaşılamıyor. Konum iznini ve GPS\'i kontrol et.'
-                            : 'Rota şu an hesaplanamıyor.',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: WinterColors.ink,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      OutlinedButton(
-                        onPressed: () => ref.invalidate(
-                          position.hasError
-                              ? locationSourceProvider
-                              : routeResultProvider,
-                        ),
-                        child: const Text('Tekrar dene'),
-                      ),
-                    ],
-                  ),
-                ),
-                data: (result) {
-                  if (result == null) return const SizedBox.shrink();
-                  if (result.noSafeRoute) {
-                    final blockers = result.blockers;
-                    return blockers.isEmpty
-                        ? const _NoticeBox(
-                            'Buraya giden kayıtlı bir kampüs yolu yok.',
-                          )
-                        : _NoticeBox(
-                            'Seçtiğin koşullara uygun güvenli yol bulunamadı.',
-                            detail: _explainBlockers(blockers, routeVisible),
-                          );
-                  }
-
-                  final route = result.route!;
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        alignment: WrapAlignment.spaceBetween,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: WinterColors.primarySoft,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: WinterColors.primary,
-                                width: 1.5,
-                              ),
-                            ),
-                            child: Text(
-                              'Mesafe: ${formatMeters(route.meters)}',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                                color: WinterColors.ink,
-                              ),
-                            ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            position.isLoading
+                                ? 'Konumun bekleniyor...'
+                                : 'Rota hesaplanıyor...',
                           ),
-                          FilledButton.icon(
-                            onPressed: () => _toggleVoice(route),
-                            icon: Icon(
-                              _speaking
-                                  ? Icons.stop_rounded
-                                  : Icons.volume_up_rounded,
+                        ),
+                      ],
+                    ),
+                  ),
+                  error: (_, _) => Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: WinterColors.hazardSoft,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: WinterColors.hazard,
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          position.hasError
+                              ? 'Konumuna ulaşılamıyor. Konum iznini ve GPS\'i kontrol et.'
+                              : 'Rota şu an hesaplanamıyor.',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: WinterColors.ink,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        OutlinedButton(
+                          onPressed: () => ref.invalidate(
+                            position.hasError
+                                ? locationSourceProvider
+                                : routeResultProvider,
+                          ),
+                          child: const Text('Tekrar dene'),
+                        ),
+                      ],
+                    ),
+                  ),
+                  data: (result) {
+                    if (result == null) return const SizedBox.shrink();
+                    if (result.noSafeRoute) {
+                      final blockers = result.blockers;
+                      return blockers.isEmpty
+                          ? const _NoticeBox(
+                              'Buraya giden kayıtlı bir kampüs yolu yok.',
+                            )
+                          : _NoticeBox(
+                              'Seçtiğin koşullara uygun güvenli yol bulunamadı.',
+                              detail: _explainBlockers(blockers, routeVisible),
+                            );
+                    }
+
+                    final route = result.route!;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          alignment: WrapAlignment.spaceBetween,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: WinterColors.primarySoft,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: WinterColors.primary,
+                                  width: 1.5,
+                                ),
+                              ),
+                              child: Text(
+                                'Mesafe: ${formatMeters(route.meters)}',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  color: WinterColors.ink,
+                                ),
+                              ),
                             ),
-                            label: Text(_speaking ? 'Durdur' : 'Sesli okut'),
+                            FilledButton.icon(
+                              onPressed: () => _toggleVoice(route),
+                              icon: Icon(
+                                _speaking
+                                    ? Icons.stop_rounded
+                                    : Icons.volume_up_rounded,
+                              ),
+                              label: Text(_speaking ? 'Durdur' : 'Sesli okut'),
+                            ),
+                          ],
+                        ),
+                        if (options.accessible) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            'Haritada kayıtlı merdivenlerden geçmez. Bazı '
+                            'merdiven ve bordürler kayıtlı olmayabilir.',
+                            style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],
-                      ),
-                      if (options.accessible) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          'Haritada kayıtlı merdivenlerden geçmez. Bazı '
-                          'merdiven ve bordürler kayıtlı olmayabilir.',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
-                      if (route.steps.isNotEmpty &&
-                          !_arrivesOnlyOnPaper(route, isFar)) ...[
-                        const SizedBox(height: 8),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton.icon(
-                            onPressed: () => setState(
-                              () => _stepsExpanded = !_stepsExpanded,
-                            ),
-                            icon: Icon(
-                              _stepsExpanded
-                                  ? Icons.expand_less_rounded
-                                  : Icons.expand_more_rounded,
-                            ),
-                            label: Text(
-                              _stepsExpanded
-                                  ? 'Adımları gizle (${route.steps.length})'
-                                  : 'Adımları göster (${route.steps.length})',
+                        if (route.steps.isNotEmpty &&
+                            !_arrivesOnlyOnPaper(route, isFar)) ...[
+                          const SizedBox(height: 8),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: TextButton.icon(
+                              onPressed: () => setState(
+                                () => _stepsExpanded = !_stepsExpanded,
+                              ),
+                              icon: Icon(
+                                _stepsExpanded
+                                    ? Icons.expand_less_rounded
+                                    : Icons.expand_more_rounded,
+                              ),
+                              label: Text(
+                                _stepsExpanded
+                                    ? 'Adımları gizle (${route.steps.length})'
+                                    : 'Adımları göster (${route.steps.length})',
+                              ),
                             ),
                           ),
-                        ),
-                        if (_stepsExpanded)
-                          Column(
-                            children: [
-                              for (var i = 0; i < route.steps.length; i++)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 6),
-                                  child: Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Container(
-                                        constraints: const BoxConstraints(
-                                          minWidth: 28,
-                                          minHeight: 28,
-                                        ),
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 6,
-                                          vertical: 2,
-                                        ),
-                                        alignment: Alignment.center,
-                                        decoration: BoxDecoration(
-                                          color: WinterColors.ink,
-                                          borderRadius: BorderRadius.circular(
-                                            6,
+                          if (_stepsExpanded)
+                            Column(
+                              children: [
+                                for (var i = 0; i < route.steps.length; i++)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 6),
+                                    child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Container(
+                                          constraints: const BoxConstraints(
+                                            minWidth: 28,
+                                            minHeight: 28,
+                                          ),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 6,
+                                            vertical: 2,
+                                          ),
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                            color: WinterColors.ink,
+                                            borderRadius: BorderRadius.circular(
+                                              6,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            '${i + 1}',
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w700,
+                                            ),
                                           ),
                                         ),
-                                        child: Text(
-                                          '${i + 1}',
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            route.steps[i].instruction,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          formatMeters(route.steps[i].meters),
                                           style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 12,
                                             fontWeight: FontWeight.w700,
+                                            color: WinterColors.inkMuted,
                                           ),
                                         ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(route.steps[i].instruction),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        formatMeters(route.steps[i].meters),
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.w700,
-                                          color: WinterColors.inkMuted,
-                                        ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
-                                ),
-                            ],
-                          ),
+                              ],
+                            ),
+                        ],
                       ],
-                    ],
-                  );
-                },
-              ),
+                    );
+                  },
+                ),
             ],
           ),
         ),

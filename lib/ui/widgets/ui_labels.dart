@@ -89,3 +89,15 @@ String formatRemainingTime(DateTime expiresAtUtc, DateTime nowUtc) {
   if (mins == 0) return '$hours sa kaldı';
   return '$hours sa $mins dk kaldı';
 }
+
+String travelModeLabel(TravelMode mode) => switch (mode) {
+  TravelMode.walk => 'Yürüme',
+  TravelMode.ring => 'Ring',
+  TravelMode.bus => 'Otobüs',
+};
+
+IconData travelModeIcon(TravelMode mode) => switch (mode) {
+  TravelMode.walk => Icons.directions_walk_rounded,
+  TravelMode.ring => Icons.airport_shuttle_rounded,
+  TravelMode.bus => Icons.directions_bus_rounded,
+};

@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import '../config/app_config.dart';
 import '../contracts/contracts.dart';
 import '../routing/dijkstra_route_planner.dart';
+import '../routing/transit_planner.dart';
 import '../services/services.dart';
 import 'device/device_services.dart';
 
@@ -254,4 +255,86 @@ final routeResultProvider = FutureProvider<RouteResult?>((ref) async {
 final previousRouteProvider = StateProvider<CampusRoute?>((ref) {
   ref.watch(destinationProvider);
   return null;
+});
+
+/// Hedefe nasıl gidileceği; hedef değişince yürümeye döner.
+final travelModeProvider = StateProvider<TravelMode>((ref) {
+  ref.watch(destinationProvider);
+  return TravelMode.walk;
+});
+
+final _transitPlannersProvider = FutureProvider<List<TransitPlanner>>(
+  (ref) async => [
+    TransitPlanner(
+      await ref.watch(ringNetworkProvider.future),
+      TravelMode.ring,
+    ),
+    TransitPlanner(await ref.watch(busNetworkProvider.future), TravelMode.bus),
+  ],
+);
+
+/// Hedefe ring ve otobüsle yolculuklar. Yürünen bölümler, Sıcak ve Engelsiz
+/// seçeneklerine ve onaylı tehlikelere uyar.
+final transitPlansProvider = FutureProvider<Map<TravelMode, TransitPlan>>((
+  ref,
+) async {
+  final destination = ref.watch(destinationProvider);
+  final toNodeId = destination?.nodeId;
+  if (destination == null || toNodeId == null) return const {};
+  final options = ref.watch(routeOptionsProvider);
+  final waypoint = ref.watch(demoWaypointProvider);
+  final (transit, graph, planner, position, reports) = await (
+    ref.watch(_transitPlannersProvider.future),
+    ref.watch(campusGraphProvider.future),
+    ref.watch(routePlannerProvider.future),
+    ref.watch(positionProvider.future),
+    ref.watch(reportsProvider.future),
+  ).wait;
+  final now = DateTime.now().toUtc();
+  // Kampüs yol ağının dışındaki uçta yürüyüş kabaca tahmin edilir.
+  const reach = 150.0;
+  final nodes = {for (final n in graph.nodes) n.id: n};
+
+  WalkLeg? walk((LatLng, String) from, (LatLng, String) to) {
+    const distance = Distance(roundResult: false);
+    final gapFrom = distance(from.$1, nodes[from.$2]!.position);
+    final gapTo = distance(to.$1, nodes[to.$2]!.position);
+    if (gapFrom > reach || gapTo > reach) {
+      return TransitPlanner.estimateWalk(from.$1, to.$1);
+    }
+    final route = planner.plan(
+      fromNodeId: from.$2,
+      toNodeId: to.$2,
+      options: options,
+      reports: reports,
+      now: now,
+    );
+    if (route == null) return null;
+    return WalkLeg(points: route.points, meters: route.meters, route: route);
+  }
+
+  final start = (
+    position,
+    nodes.containsKey(waypoint?.nodeId)
+        ? waypoint!.nodeId
+        : planner.nearestNodeId(position),
+  );
+  final end = (destination.position, toNodeId);
+  (LatLng, String) at(BusStop stop) =>
+      (stop.position, planner.nearestNodeId(stop.position));
+  final direct =
+      walk(start, end) ??
+      TransitPlanner.estimateWalk(position, destination.position);
+  final result = <TravelMode, TransitPlan>{};
+  for (final network in transit) {
+    final plan = network.plan(
+      from: position,
+      to: destination.position,
+      directWalkMeters: direct.meters,
+      walk: (from, to) =>
+          walk(from == null ? start : at(from), to == null ? end : at(to)),
+    );
+    if (plan != null) result[network.mode] = plan;
+  }
+  return result;
 });

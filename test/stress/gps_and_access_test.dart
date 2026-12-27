@@ -150,6 +150,7 @@ void main() {
     await _settle(tester);
     expect(find.text('Mesafe: 0 m'), findsOneWidget);
     expect(find.textContaining('vardınız'), findsNothing);
+    await tester.ensureVisible(find.text('Sesli okut'));
     await tester.tap(find.text('Sesli okut'));
     await _settle(tester);
     expect(voice.spoken.single, isNot(contains('vardınız')));

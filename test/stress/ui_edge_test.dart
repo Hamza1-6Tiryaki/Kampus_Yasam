@@ -209,6 +209,7 @@ void main() {
       );
       c.read(destinationProvider.notifier).state = _place(_library);
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Sesli okut'));
       await tester.tap(find.text('Sesli okut'));
       await tester.pumpAndSettle();
       expect(find.text('Durdur'), findsOneWidget);
@@ -226,8 +227,10 @@ void main() {
       expect(find.text('Sesli okut'), findsOneWidget);
       expect(find.textContaining('Dikkat'), findsNothing);
 
+      await tester.ensureVisible(find.text('Sesli okut'));
       await tester.tap(find.text('Sesli okut'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byTooltip('Kapat'));
       await tester.tap(find.byTooltip('Kapat'));
       await tester.pumpAndSettle();
       expect(voice.speaking, isFalse);
@@ -459,6 +462,7 @@ void main() {
       );
       expect(find.textContaining('Dikkat'), findsNothing);
 
+      await tester.ensureVisible(find.text('Sesli okut'));
       await tester.tap(find.text('Sesli okut'));
       await tester.pumpAndSettle();
       expect(voice.speaking, isTrue);

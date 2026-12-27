@@ -95,6 +95,13 @@ class _CampusMapState extends ConsumerState<CampusMap> {
     ref.listen(selectedBusLineProvider, (_, line) {
       if (line != null && line.path.length > 1) _frame(line.path);
     });
+    ref.listen(travelModeProvider, (_, mode) {
+      final plans = ref.read(transitPlansProvider).valueOrNull ?? const {};
+      final points = mode == TravelMode.walk
+          ? ref.read(routeResultProvider).valueOrNull?.route?.points
+          : plans[mode]?.points;
+      if (points != null && points.length > 1) _frame(points);
+    });
     final graph = ref.watch(campusGraphProvider);
     return graph.when(
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -132,13 +139,16 @@ class _CampusMapState extends ConsumerState<CampusMap> {
     final places = ref.watch(placesProvider);
     final reports = ref.watch(reportsProvider);
     final user = ref.watch(positionProvider);
-    final result = layers.contains(MapLayer.route)
-        ? ref.watch(routeResultProvider)
+    final mode = ref.watch(travelModeProvider);
+    final showsWalk =
+        layers.contains(MapLayer.route) && mode == TravelMode.walk;
+    final plans = layers.contains(MapLayer.route)
+        ? ref.watch(transitPlansProvider).valueOrNull
         : null;
+    final transit = plans == null ? null : plans[mode];
+    final result = showsWalk ? ref.watch(routeResultProvider) : null;
     final route = result?.valueOrNull?.route;
-    final previous = layers.contains(MapLayer.route)
-        ? ref.watch(previousRouteProvider)
-        : null;
+    final previous = showsWalk ? ref.watch(previousRouteProvider) : null;
     final blockers = result?.valueOrNull?.blockers ?? const <RouteBlocker>[];
     final size = style.markerSize;
 
@@ -253,6 +263,25 @@ class _CampusMapState extends ConsumerState<CampusMap> {
         PolylineLayer(
           key: const ValueKey('rota'),
           polylines: [
+            if (transit != null) ...[
+              Polyline(
+                points: transit.ridePoints,
+                color: transit.mode == TravelMode.ring
+                    ? style.ringLineColor
+                    : style.busLineColor,
+                strokeWidth: style.routeWidth,
+                borderColor: style.backgroundColor,
+                borderStrokeWidth: 2,
+              ),
+              for (final leg in [transit.walkTo, transit.walkFrom])
+                if (leg.points.length > 1)
+                  Polyline(
+                    points: leg.points,
+                    color: style.routeColor,
+                    strokeWidth: style.routeWidth,
+                    pattern: const StrokePattern.dotted(spacingFactor: 1.6),
+                  ),
+            ],
             if (previous != null && previous.points.length > 1)
               Polyline(
                 points: previous.points,
