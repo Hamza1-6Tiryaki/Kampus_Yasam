@@ -1,0 +1,1042 @@
+{
+  "source": "OpenStreetMap Overpass API — Atatürk Üniversitesi Erzurum Merkez Yerleşkesi (54 düğüm, 79 kenar)",
+  "nodes": [
+    {
+      "id": "n_fuat_sezgin",
+      "name": "Prof. Dr. Fuat Sezgin Merkez Kütüphanesi",
+      "lat": 39.901188,
+      "lng": 41.2457
+    },
+    {
+      "id": "n_garaj_okuma",
+      "name": "Garaj / Atatürk Üniversitesi Çalışma Salonu",
+      "lat": 39.897456,
+      "lng": 41.24557
+    },
+    {
+      "id": "n_merkezi_yemekhane",
+      "name": "Merkezi Yemekhane (Mediko Sosyal)",
+      "lat": 39.898068,
+      "lng": 41.246658
+    },
+    {
+      "id": "n_kyk_yurtlar",
+      "name": "KYK Kız/Erkek Yurtları Bölgesi",
+      "lat": 39.894605,
+      "lng": 41.248609
+    },
+    {
+      "id": "n_muhendislik",
+      "name": "Mühendislik Fakültesi",
+      "lat": 39.900924,
+      "lng": 41.243549
+    },
+    {
+      "id": "n_milli_teknoloji",
+      "name": "Milli Teknoloji Atölyesi / ATA Teknokent",
+      "lat": 39.89285,
+      "lng": 41.239408
+    },
+    {
+      "id": "n_rektorluk",
+      "name": "Atatürk Üniversitesi Rektörlüğü",
+      "lat": 39.901561,
+      "lng": 41.247698
+    },
+    {
+      "id": "n_edebiyat",
+      "name": "Edebiyat Fakültesi",
+      "lat": 39.899622,
+      "lng": 41.246191
+    },
+    {
+      "id": "n_edebiyat_ek",
+      "name": "Edebiyat Fakültesi Ek Bina",
+      "lat": 39.898132,
+      "lng": 41.244707
+    },
+    {
+      "id": "n_iibf",
+      "name": "İktisadi ve İdari Bilimler Fakültesi",
+      "lat": 39.899632,
+      "lng": 41.245333
+    },
+    {
+      "id": "n_kazim_karabekir",
+      "name": "Kazım Karabekir Eğitim Fakültesi",
+      "lat": 39.899739,
+      "lng": 41.243737
+    },
+    {
+      "id": "n_bilgisayar_bilimleri",
+      "name": "Bilgisayar Bilimleri Araştırma ve Uygulama Merkezi",
+      "lat": 39.899352,
+      "lng": 41.247597
+    },
+    {
+      "id": "n_tip_fakultesi",
+      "name": "Tıp Fakültesi",
+      "lat": 39.901239,
+      "lng": 41.241136
+    },
+    {
+      "id": "n_tip_amfiler",
+      "name": "Tıp Fakültesi Amfiler",
+      "lat": 39.902708,
+      "lng": 41.24105
+    },
+    {
+      "id": "n_arastirma_hastanesi",
+      "name": "Atatürk Üniversitesi Araştırma Hastanesi",
+      "lat": 39.896758,
+      "lng": 41.241
+    },
+    {
+      "id": "n_dis_hekimligi",
+      "name": "Diş Hekimliği Fakültesi",
+      "lat": 39.898373,
+      "lng": 41.242433
+    },
+    {
+      "id": "n_fen_bilimleri",
+      "name": "Fen Bilimleri Enstitüsü",
+      "lat": 39.900611,
+      "lng": 41.241374
+    },
+    {
+      "id": "n_saglik_bilimleri",
+      "name": "Sağlık Bilimleri Fakültesi",
+      "lat": 39.899478,
+      "lng": 41.24009
+    },
+    {
+      "id": "n_yabanci_diller",
+      "name": "Yabancı Diller Yüksekokulu",
+      "lat": 39.900027,
+      "lng": 41.242101
+    },
+    {
+      "id": "n_ilahiyat",
+      "name": "İlahiyat Fakültesi",
+      "lat": 39.899718,
+      "lng": 41.247964
+    },
+    {
+      "id": "n_ogrenci_isleri",
+      "name": "Öğrenci İşleri Daire Başkanlığı",
+      "lat": 39.896961,
+      "lng": 41.244548
+    },
+    {
+      "id": "n_nenehatun_km",
+      "name": "Nenehatun Kültür Merkezi",
+      "lat": 39.898125,
+      "lng": 41.250422
+    },
+    {
+      "id": "n_kampus_kafe",
+      "name": "Kampüs Kafe",
+      "lat": 39.898369,
+      "lng": 41.247043
+    },
+    {
+      "id": "n_kyk_il_mudurlugu",
+      "name": "KYK İl Müdürlüğü",
+      "lat": 39.896748,
+      "lng": 41.247847
+    },
+    {
+      "id": "n_universite_camii",
+      "name": "Üniversite Camii",
+      "lat": 39.897638,
+      "lng": 41.252137
+    },
+    {
+      "id": "n_besyo",
+      "name": "ATAÜNİ Spor Bilimleri Fakültesi (BESYO)",
+      "lat": 39.898271,
+      "lng": 41.254251
+    },
+    {
+      "id": "n_eczacilik",
+      "name": "Eczacılık Fakültesi",
+      "lat": 39.896448,
+      "lng": 41.236717
+    },
+    {
+      "id": "n_hukuk",
+      "name": "Hukuk Fakültesi",
+      "lat": 39.895739,
+      "lng": 41.233896
+    },
+    {
+      "id": "n_mimarlik",
+      "name": "Mimarlık ve Tasarım Fakültesi",
+      "lat": 39.893207,
+      "lng": 41.231099
+    },
+    {
+      "id": "n_daytam",
+      "name": "Doğu Anadolu Yüksek Teknoloji Uygulama Merkezi (DAYTAM)",
+      "lat": 39.901385,
+      "lng": 41.234835
+    },
+    {
+      "id": "n_iletisim",
+      "name": "İletişim Fakültesi",
+      "lat": 39.902719,
+      "lng": 41.234563
+    },
+    {
+      "id": "n_ziraat",
+      "name": "Ziraat Fakültesi Gıda Mühendisliği",
+      "lat": 39.902759,
+      "lng": 41.236958
+    },
+    {
+      "id": "n_ata50",
+      "name": "ATA50 Kuzey Giriş Kapısı",
+      "lat": 39.905185,
+      "lng": 41.251838
+    },
+    {
+      "id": "n_muhendislik_yemek",
+      "name": "Mühendislik Yemek Salonu",
+      "lat": 39.90045,
+      "lng": 41.2432
+    },
+    {
+      "id": "n_ring_kutuphane",
+      "name": "Kampüs Ring Durağı — Kütüphane Önü",
+      "lat": 39.90142,
+      "lng": 41.24615
+    },
+    {
+      "id": "n_ring_yemekhane",
+      "name": "Kampüs Ring Durağı — Yemekhane / Mediko",
+      "lat": 39.8979,
+      "lng": 41.24695
+    },
+    {
+      "id": "n_ring_muhendislik",
+      "name": "Kampüs Ring Durağı — Mühendislik / Tıp",
+      "lat": 39.90115,
+      "lng": 41.24235
+    },
+    {
+      "id": "n_ring_kyk",
+      "name": "Kampüs Ring Durağı — KYK Yurtlar",
+      "lat": 39.89495,
+      "lng": 41.2484
+    },
+    {
+      "id": "n_ring_rektorluk",
+      "name": "Kampüs Ring Durağı — Rektörlük / Ana Giriş",
+      "lat": 39.90185,
+      "lng": 41.24835
+    },
+    {
+      "id": "n_doa_kutuphane",
+      "name": "DOA Geri Dönüşüm Makinesi (Kütüphane Önü)",
+      "lat": 39.90105,
+      "lng": 41.24598
+    },
+    {
+      "id": "n_doa_yemekhane",
+      "name": "DOA Geri Dönüşüm Makinesi (Yemekhane Önü)",
+      "lat": 39.89818,
+      "lng": 41.24642
+    },
+    {
+      "id": "j_kutuphane_meydan",
+      "name": "Kütüphane Güney Meydan Kavşağı",
+      "lat": 39.90045,
+      "lng": 41.2456
+    },
+    {
+      "id": "j_kutuphane_bati",
+      "name": "Kütüphane–Mühendislik Kuzey Yaya Yolu",
+      "lat": 39.90105,
+      "lng": 41.2446
+    },
+    {
+      "id": "j_muhendislik_guney_gecit",
+      "name": "Mühendislik–İİBF Kapalı Alt Geçit",
+      "lat": 39.90035,
+      "lng": 41.24455
+    },
+    {
+      "id": "j_rektorluk_kavsak",
+      "name": "Rektörlük–İlahiyat Bulvar Kavşağı",
+      "lat": 39.9007,
+      "lng": 41.24715
+    },
+    {
+      "id": "j_mediko_kuzey",
+      "name": "Mediko–Edebiyat Kapalı Yürüyüş Koridoru",
+      "lat": 39.89885,
+      "lng": 41.24655
+    },
+    {
+      "id": "j_iibf_guney",
+      "name": "İİBF–Garaj Açık Meydan Merdivenleri",
+      "lat": 39.89855,
+      "lng": 41.24545
+    },
+    {
+      "id": "j_mediko_batigecit",
+      "name": "Mediko–Garaj Kapalı Rampa Geçidi",
+      "lat": 39.89775,
+      "lng": 41.2461
+    },
+    {
+      "id": "j_kyk_kuzey_yokus",
+      "name": "KYK–Mediko Açık Yokuş Merdiveni",
+      "lat": 39.89575,
+      "lng": 41.24815
+    },
+    {
+      "id": "j_kyk_dogu_bulvar",
+      "name": "KYK–Nenehatun Doğu Rampa Yolu",
+      "lat": 39.8962,
+      "lng": 41.2495
+    },
+    {
+      "id": "j_ogrenci_bati",
+      "name": "Öğrenci İşleri–Diş Hekimliği Kavşağı",
+      "lat": 39.89765,
+      "lng": 41.24355
+    },
+    {
+      "id": "j_tip_bulvar",
+      "name": "Tıp–Fen–Yabancı Diller Kavşağı",
+      "lat": 39.9002,
+      "lng": 41.2412
+    },
+    {
+      "id": "j_bati_kampus",
+      "name": "Batı Kampüs (Eczacılık–Teknokent) Kavşağı",
+      "lat": 39.8983,
+      "lng": 41.2382
+    },
+    {
+      "id": "j_kuzeybati_bulvar",
+      "name": "Kuzeybatı Bulvarı (Tıp–Ziraat–DAYTAM)",
+      "lat": 39.9016,
+      "lng": 41.2378
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_01",
+      "from": "n_fuat_sezgin",
+      "to": "j_kutuphane_meydan",
+      "meters": 84.2,
+      "exposure": 0.05,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_02",
+      "from": "j_kutuphane_meydan",
+      "to": "n_iibf",
+      "meters": 94.7,
+      "exposure": 0.8,
+      "stairs": true,
+      "ramp": false
+    },
+    {
+      "id": "e_03",
+      "from": "n_iibf",
+      "to": "j_iibf_guney",
+      "meters": 121.9,
+      "exposure": 0.8,
+      "stairs": true,
+      "ramp": false
+    },
+    {
+      "id": "e_04",
+      "from": "j_iibf_guney",
+      "to": "n_garaj_okuma",
+      "meters": 123.3,
+      "exposure": 0.8,
+      "stairs": true,
+      "ramp": false
+    },
+    {
+      "id": "e_05",
+      "from": "n_fuat_sezgin",
+      "to": "n_doa_kutuphane",
+      "meters": 32.6,
+      "exposure": 0.05,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_06",
+      "from": "n_doa_kutuphane",
+      "to": "n_edebiyat",
+      "meters": 191.8,
+      "exposure": 0.05,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_07",
+      "from": "n_edebiyat",
+      "to": "j_mediko_kuzey",
+      "meters": 111.2,
+      "exposure": 0.05,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_08",
+      "from": "j_mediko_kuzey",
+      "to": "n_doa_yemekhane",
+      "meters": 91.9,
+      "exposure": 0.05,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_09",
+      "from": "n_doa_yemekhane",
+      "to": "n_merkezi_yemekhane",
+      "meters": 27.4,
+      "exposure": 0.05,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_10",
+      "from": "n_doa_yemekhane",
+      "to": "j_mediko_batigecit",
+      "meters": 65.0,
+      "exposure": 0.05,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_11",
+      "from": "n_merkezi_yemekhane",
+      "to": "j_mediko_batigecit",
+      "meters": 68.2,
+      "exposure": 0.05,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_12",
+      "from": "j_mediko_batigecit",
+      "to": "n_garaj_okuma",
+      "meters": 64.2,
+      "exposure": 0.05,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_13",
+      "from": "j_kutuphane_meydan",
+      "to": "j_muhendislik_guney_gecit",
+      "meters": 95.7,
+      "exposure": 0.05,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_14",
+      "from": "j_muhendislik_guney_gecit",
+      "to": "n_kazim_karabekir",
+      "meters": 104.9,
+      "exposure": 0.05,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_15",
+      "from": "n_kazim_karabekir",
+      "to": "n_edebiyat_ek",
+      "meters": 212.7,
+      "exposure": 0.2,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_16",
+      "from": "n_edebiyat_ek",
+      "to": "n_ogrenci_isleri",
+      "meters": 138.8,
+      "exposure": 0.25,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_17",
+      "from": "n_ogrenci_isleri",
+      "to": "n_garaj_okuma",
+      "meters": 109.3,
+      "exposure": 0.2,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_18",
+      "from": "n_edebiyat_ek",
+      "to": "n_garaj_okuma",
+      "meters": 117.8,
+      "exposure": 0.2,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_19",
+      "from": "n_iibf",
+      "to": "n_edebiyat",
+      "meters": 84.2,
+      "exposure": 0.55,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_20",
+      "from": "n_fuat_sezgin",
+      "to": "n_muhendislik",
+      "meters": 187.7,
+      "exposure": 0.9,
+      "stairs": true,
+      "ramp": false
+    },
+    {
+      "id": "e_21",
+      "from": "n_fuat_sezgin",
+      "to": "j_kutuphane_bati",
+      "meters": 102.7,
+      "exposure": 0.65,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_22",
+      "from": "j_kutuphane_bati",
+      "to": "n_muhendislik",
+      "meters": 98.0,
+      "exposure": 0.65,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_23",
+      "from": "j_muhendislik_guney_gecit",
+      "to": "n_muhendislik",
+      "meters": 115.1,
+      "exposure": 0.05,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_24",
+      "from": "n_kazim_karabekir",
+      "to": "n_muhendislik_yemek",
+      "meters": 98.7,
+      "exposure": 0.3,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_25",
+      "from": "n_muhendislik_yemek",
+      "to": "n_muhendislik",
+      "meters": 65.4,
+      "exposure": 0.25,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_26",
+      "from": "n_kyk_yurtlar",
+      "to": "j_kyk_kuzey_yokus",
+      "meters": 135.9,
+      "exposure": 0.85,
+      "stairs": true,
+      "ramp": false
+    },
+    {
+      "id": "e_27",
+      "from": "j_kyk_kuzey_yokus",
+      "to": "n_kyk_il_mudurlugu",
+      "meters": 116.2,
+      "exposure": 0.85,
+      "stairs": true,
+      "ramp": false
+    },
+    {
+      "id": "e_28",
+      "from": "n_kyk_il_mudurlugu",
+      "to": "j_iibf_guney",
+      "meters": 292.0,
+      "exposure": 0.85,
+      "stairs": true,
+      "ramp": false
+    },
+    {
+      "id": "e_29",
+      "from": "n_kyk_il_mudurlugu",
+      "to": "n_merkezi_yemekhane",
+      "meters": 192.7,
+      "exposure": 0.7,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_30",
+      "from": "n_kyk_yurtlar",
+      "to": "n_ring_kyk",
+      "meters": 47.4,
+      "exposure": 0.05,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_31",
+      "from": "n_ring_kyk",
+      "to": "n_ring_yemekhane",
+      "meters": 438.2,
+      "exposure": 0.05,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_32",
+      "from": "n_ring_yemekhane",
+      "to": "n_merkezi_yemekhane",
+      "meters": 35.8,
+      "exposure": 0.05,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_33",
+      "from": "n_ring_yemekhane",
+      "to": "n_kampus_kafe",
+      "meters": 60.7,
+      "exposure": 0.05,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_34",
+      "from": "n_kampus_kafe",
+      "to": "j_mediko_kuzey",
+      "meters": 80.3,
+      "exposure": 0.05,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_35",
+      "from": "n_kyk_yurtlar",
+      "to": "j_kyk_dogu_bulvar",
+      "meters": 216.1,
+      "exposure": 0.25,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_36",
+      "from": "j_kyk_dogu_bulvar",
+      "to": "n_nenehatun_km",
+      "meters": 250.8,
+      "exposure": 0.25,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_37",
+      "from": "n_nenehatun_km",
+      "to": "n_kampus_kafe",
+      "meters": 318.5,
+      "exposure": 0.3,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_38",
+      "from": "n_nenehatun_km",
+      "to": "n_bilgisayar_bilimleri",
+      "meters": 304.6,
+      "exposure": 0.25,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_39",
+      "from": "n_kampus_kafe",
+      "to": "n_bilgisayar_bilimleri",
+      "meters": 131.0,
+      "exposure": 0.25,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_40",
+      "from": "n_bilgisayar_bilimleri",
+      "to": "n_ilahiyat",
+      "meters": 56.5,
+      "exposure": 0.25,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_41",
+      "from": "n_bilgisayar_bilimleri",
+      "to": "j_rektorluk_kavsak",
+      "meters": 167.0,
+      "exposure": 0.05,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_42",
+      "from": "n_ilahiyat",
+      "to": "j_rektorluk_kavsak",
+      "meters": 139.8,
+      "exposure": 0.3,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_43",
+      "from": "j_rektorluk_kavsak",
+      "to": "n_ring_kutuphane",
+      "meters": 126.3,
+      "exposure": 0.05,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_44",
+      "from": "n_ring_kutuphane",
+      "to": "n_fuat_sezgin",
+      "meters": 49.9,
+      "exposure": 0.05,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_45",
+      "from": "j_rektorluk_kavsak",
+      "to": "n_rektorluk",
+      "meters": 115.1,
+      "exposure": 0.35,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_46",
+      "from": "n_rektorluk",
+      "to": "n_ring_rektorluk",
+      "meters": 70.7,
+      "exposure": 0.45,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_47",
+      "from": "n_ring_rektorluk",
+      "to": "n_ring_kutuphane",
+      "meters": 209.2,
+      "exposure": 0.45,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_48",
+      "from": "n_nenehatun_km",
+      "to": "n_universite_camii",
+      "meters": 171.6,
+      "exposure": 0.5,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_49",
+      "from": "n_universite_camii",
+      "to": "n_besyo",
+      "meters": 216.8,
+      "exposure": 0.6,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_50",
+      "from": "n_ring_rektorluk",
+      "to": "n_ata50",
+      "meters": 546.8,
+      "exposure": 0.65,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_51",
+      "from": "n_muhendislik",
+      "to": "n_ring_muhendislik",
+      "meters": 113.7,
+      "exposure": 0.45,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_52",
+      "from": "n_ring_muhendislik",
+      "to": "n_tip_fakultesi",
+      "meters": 112.4,
+      "exposure": 0.4,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_53",
+      "from": "n_tip_fakultesi",
+      "to": "n_tip_amfiler",
+      "meters": 176.6,
+      "exposure": 0.5,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_54",
+      "from": "n_tip_fakultesi",
+      "to": "n_fen_bilimleri",
+      "meters": 78.5,
+      "exposure": 0.3,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_55",
+      "from": "n_fen_bilimleri",
+      "to": "j_tip_bulvar",
+      "meters": 51.9,
+      "exposure": 0.35,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_56",
+      "from": "j_tip_bulvar",
+      "to": "n_yabanci_diller",
+      "meters": 85.6,
+      "exposure": 0.35,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_57",
+      "from": "n_yabanci_diller",
+      "to": "n_muhendislik_yemek",
+      "meters": 113.3,
+      "exposure": 0.35,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_58",
+      "from": "n_yabanci_diller",
+      "to": "n_kazim_karabekir",
+      "meters": 154.6,
+      "exposure": 0.4,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_59",
+      "from": "j_tip_bulvar",
+      "to": "n_saglik_bilimleri",
+      "meters": 134.1,
+      "exposure": 0.4,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_60",
+      "from": "n_yabanci_diller",
+      "to": "n_dis_hekimligi",
+      "meters": 201.0,
+      "exposure": 0.4,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_61",
+      "from": "n_dis_hekimligi",
+      "to": "j_ogrenci_bati",
+      "meters": 134.6,
+      "exposure": 0.35,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_62",
+      "from": "j_ogrenci_bati",
+      "to": "n_ogrenci_isleri",
+      "meters": 123.7,
+      "exposure": 0.3,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_63",
+      "from": "j_ogrenci_bati",
+      "to": "n_edebiyat_ek",
+      "meters": 121.3,
+      "exposure": 0.3,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_64",
+      "from": "j_ogrenci_bati",
+      "to": "n_arastirma_hastanesi",
+      "meters": 263.0,
+      "exposure": 0.45,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_65",
+      "from": "n_dis_hekimligi",
+      "to": "n_arastirma_hastanesi",
+      "meters": 239.0,
+      "exposure": 0.45,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_66",
+      "from": "n_arastirma_hastanesi",
+      "to": "n_milli_teknoloji",
+      "meters": 519.0,
+      "exposure": 0.65,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_67",
+      "from": "n_ogrenci_isleri",
+      "to": "n_milli_teknoloji",
+      "meters": 728.5,
+      "exposure": 0.6,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_68",
+      "from": "n_saglik_bilimleri",
+      "to": "j_bati_kampus",
+      "meters": 228.5,
+      "exposure": 0.55,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_69",
+      "from": "n_arastirma_hastanesi",
+      "to": "j_bati_kampus",
+      "meters": 323.4,
+      "exposure": 0.55,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_70",
+      "from": "j_bati_kampus",
+      "to": "n_eczacilik",
+      "meters": 265.9,
+      "exposure": 0.55,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_71",
+      "from": "n_eczacilik",
+      "to": "n_milli_teknoloji",
+      "meters": 525.8,
+      "exposure": 0.65,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_72",
+      "from": "n_eczacilik",
+      "to": "n_hukuk",
+      "meters": 283.6,
+      "exposure": 0.6,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_73",
+      "from": "n_hukuk",
+      "to": "n_mimarlik",
+      "meters": 420.7,
+      "exposure": 0.7,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_74",
+      "from": "n_tip_fakultesi",
+      "to": "j_kuzeybati_bulvar",
+      "meters": 316.1,
+      "exposure": 0.55,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_75",
+      "from": "j_bati_kampus",
+      "to": "j_kuzeybati_bulvar",
+      "meters": 405.4,
+      "exposure": 0.6,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_76",
+      "from": "j_kuzeybati_bulvar",
+      "to": "n_ziraat",
+      "meters": 162.3,
+      "exposure": 0.55,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_77",
+      "from": "j_kuzeybati_bulvar",
+      "to": "n_daytam",
+      "meters": 279.5,
+      "exposure": 0.55,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_78",
+      "from": "n_ziraat",
+      "to": "n_iletisim",
+      "meters": 224.8,
+      "exposure": 0.55,
+      "stairs": false,
+      "ramp": true
+    },
+    {
+      "id": "e_79",
+      "from": "n_daytam",
+      "to": "n_iletisim",
+      "meters": 165.2,
+      "exposure": 0.5,
+      "stairs": false,
+      "ramp": true
+    }
+  ]
+}
