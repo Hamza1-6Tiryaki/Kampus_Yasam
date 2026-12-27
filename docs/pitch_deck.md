@@ -39,10 +39,10 @@
 ### Slayt 2 — Sorun
 - **Başlık:** Erzurum Kışında Kampüste Kör Yürüyüş
 - **Maddeler:**
-  - Buzlanan yollar, merdivenler ve kapalı geçitler anlık bilinmiyor
-  - Kütüphane ve yemekhane yoğunluğu tek yerde görünmüyor
-  - Mevcut araçlar yetersiz (`tr.atauni.mobil` `2,6★` / `336 yorum`, Şikayetvar `19/100` `[DOĞRULANACAK]`)
-- **Görsel Kutusu:** `Buraya: Doğrulanmış dış kaynak ekran görüntüleri (Google Play, Şikayetvar, ulaşım sayfası)`
+  - **Kış engelleri:** Buzlanan yollar, merdivenler ve kapalı geçitler anlık bilinmiyor
+  - **Mekân belirsizliği:** Kütüphane ve yemekhane yoğunluğu tek yerde görünmüyor
+  - **Mevcut araçlar:** Memnuniyet düşük, ulaşım bilgisi eksik (`2,6★`, `19/100` `[DOĞRULANACAK]`)
+- **Görsel Kutusu:** `Buraya: Doğrulanmış Google Play, Şikayetvar ve ulaşım sayfası ekran görüntüleri`
 
 ### Slayt 3 — Çözüm
 - **Başlık:** Tek Haritada Canlı Kampüs Ağı
@@ -69,12 +69,12 @@
 - **Görsel Kutusu:** `Buraya: 455 m ana rota ve 571 m alternatif rota karşılaştırması`
 
 ### Slayt 6 — Güven ve Gizlilik
-- **Başlık:** Kötüye Kullanıma Karşı 4 Katmanlı Koruma
+- **Başlık:** Güven ve Gizlilik
 - **Maddeler:**
-  - **Cihaz içi ML Kit:** alakasız fotoğrafları (yüz, yiyecek, ekran) telefonda eler; **reddedilen fotoğraf telefondan çıkmaz**
-  - **2 farklı kişi kalkanı:** üniversite e-postası biçimi ve kişi başına tek oy sunucuda denetlenir; gerçek kullanımda e-posta onayı eklenecek
-  - **Supabase ücretsiz katman:** **31,7 MB** arm64 APK, **117 uygulama + 15 veritabanı kuralı testi**
-- **Görsel Kutusu:** `Buraya: "İhbar göndermeden dene" fotoğraf filtresi ve 2 kişi onay akışı`
+  - **Cihaz içi filtre:** Alakasız fotoğrafı telefonda eler; **reddedilen dışarı çıkmaz**
+  - **Tek oy kalkanı:** Üniversite e-posta biçimi ve kişi başı tek oy sunucuda denetlenir (gerçek kullanımda e-posta onayı eklenecek)
+  - **Ölçülü altyapı:** Supabase ücretsiz katman; **31,7 MB** arm64 APK, **117 + 15 test**
+- **Görsel Kutusu:** `Buraya: "İhbar göndermeden dene" fotoğraf filtresi ekran görüntüsü`
 
 ### Slayt 7 — Yapay Zekâ Beyanı
 - **Başlık:** ATADEV27 Şeffaf Yapay Zekâ Beyanı
@@ -124,27 +124,28 @@
 
 ## 4. 60 Saniyelik Yedek Demo Video Çekim Senaryosu
 
-> **Amaç:** Sahne interneti kesilirse veya ekran yansıtma arızalanırsa tek tıkla oynatılacak, **60 saniyelik**, gerçek iki telefonla çekilmiş yedek demo videosu. *(Not: Video çekimi insan tarafından yapılacaktır; henüz çekilmedi.)*
+> **Amaç:** Sahne interneti kesilirse, fotoğraf sahne ışığında reddedilirse veya ekran yansıtma arızalanırsa tek tıkla oynatılacak, **60 saniyelik**, iki gerçek telefonda (**Samsung A71** + **OPPO A3**) çekilmiş yedek demo videosu. *(Durum: Henüz çekilmedi — çekim insan tarafından yapılacaktır. Ayrıntılı sahne provası ve acil durum planı için bkz. `docs/prova_plani.md`.)*
 
 ### Çekim Öncesi Kontrol Listesi
-- **Telefon 1 (Samsung A71)** ve **Telefon 2 (OPPO A3)** yan yana; parlaklık %100, **Rahatsız Etme (DND)** açık.
-- İki telefonda farklı üniversite e-postası girili; OPPO A3'te `staff` görevli yetkisi tanımlı.
-- Samsung A71'de **Merkezi Yemekhane → Prof. Dr. Fuat Sezgin Merkez Kütüphanesi**, **Sıcak + Engelsiz** açık (**455 m**), medya sesi %100.
-- Önceki test ihbarları görevli telefondan **"Tuzlandı / Çözüldü"** ile temizlenmiş.
-- Kullanılacak buz fotoğrafı önceden **"İhbar göndermeden dene"** ile kontrol edilmiş.
+- **Telefon 1 (Samsung A71 — Öğrenci)** ve **Telefon 2 (OPPO A3 — İhbar / Görevli)** yan yana; parlaklık %100, **Rahatsız Etme (DND)** açık, ekran zaman aşımı en az 5 dk.
+- İki telefonda birbirinden **farklı üniversite e-postası** girili; OPPO A3'te Sunum Paneli'nden **Görevli** açık ve sunucu kimliği Supabase `staff` tablosunda kayıtlı (`kullanicilar` tablosu kesinlikle ekranda görünmez).
+- Samsung A71'de konum **Merkezi Yemekhane**, hedef **Prof. Dr. Fuat Sezgin Merkez Kütüphanesi**, **Sıcak + Engelsiz** açık (**455 m**: `e_09 → e_08 → e_07 → e_06 → e_05`), medya sesi **%100**.
+- Önceki test ihbarları OPPO A3 (Görevli) üzerinden **"Tuzlandı / Çözüldü"** ile kapatılmış (`resetDemoReports()` canlı ihbarları silmez).
+- **Uygulama kapatılmayacak** (seçimler sıfırlanır) ve **OPPO A3'te çıkış yapılmayacak** (`staff` yetkisi kaybolur).
+- Kullanılacak buz fotoğrafı önceden Sunum Paneli'ndeki **"İhbar göndermeden dene"** düğmesiyle doğrulanmış; alakasız test nesnesi (yüz/yiyecek/ekran) masada hazır.
 
-### Saniye Saniye Çekim Planı
+### Saniye Saniye Çekim Planı (0:00 – 0:60)
 
 | Zaman | Ekran / Kamera Planı | Ekranda Ne Oluyor? | Ses / Dış Ses & TTS Kayıt İpucu |
 |---|---|---|---|
-| **0:00 – 0:08** *(8 sn)* | **Giriş + Harita** | Kampüs Yaşam haritası açılır: **54 nokta, 79 yol, 37 mekân**. | **Dış Ses:** *"-20 °C Erzurum kışında Atatürk Üniversitesi öğrencileri için canlı kampüs haritası: Kampüs Yaşam."* |
-| **0:08 – 0:18** *(10 sn)* | **Samsung A71 Tam Ekran** | **Merkezi Yemekhane → Fuat Sezgin** rotası, **Sıcak + Engelsiz** açık: kapalı ve rampalı koridordan **455 m** rota görünür. | **Dış Ses:** *"Sıcak ve Engelsiz birlikte açık. Merdivensiz, kapalı koridordan 455 metrelik güvenli rota hazır."* |
-| **0:18 – 0:26** *(8 sn)* | **OPPO A3 Yakın Plan** | Canlı kamera açılır (galeri yok), alakasız bir nesne (yüz/yiyecek/ekran) çekilir → cihaz içi ML Kit telefonda reddeder. | **Dış Ses:** *"Alakasız fotoğrafları cihaz içi ML Kit telefonda eliyor; reddedilen fotoğraf telefondan çıkmıyor."* |
-| **0:26 – 0:42** *(16 sn)* | **Yan Yana: OPPO A3 (Sol) + Samsung A71 (Sağ)** | 1) OPPO A3, **Edebiyat Fakültesi – Mediko–Edebiyat Kapalı Yürüyüş Koridoru (`e_07`)** için buzlanma ihbarı açar; pin iki ekrana düşer, **rota henüz değişmez**.<br>2) Samsung A71 ikinci onayı verir → yol baştan sona değişir (**571 m**, **116 m daha uzun**). | **Dış Ses (0:26–0:34):** *"Tek kişinin ihbarı rotayı değiştirmez. İkinci farklı kişi onayladığı an..."*<br>**[0:35–0:42 Dış Ses Susar — Net TTS]:** *"Dikkat! Yolunda buzlanma var. Rota değiştirildi, 116 m daha uzun."* |
-| **0:42 – 0:52** *(10 sn)* | **Yan Yana: OPPO A3 (Görevli) + Samsung A71** | OPPO A3 Görevli rolüyle ihbara **"Tuzlandı / Çözüldü"** basar → Samsung A71'de pin kapanır, rota tekrar **455 m**'ye döner. | **Dış Ses:** *"Görevli 'Tuzlandı / Çözüldü' dediğinde tehlike kapanır, rota tekrar 455 metreye döner."* |
-| **0:52 – 0:60** *(8 sn)* | **Çevrimdışı Kısa Gösterim + Kapanış Kartı** | Uçak modunda sade harita (`campus_graph.json`) ve rota görünür → Kapanış kartı: **31,7 MB APK · 117 + 15 Test · Supabase · ATADEV27**. | **Dış Ses:** *"İnternet kopsa bile rota, sade harita ve ses çalışır. Kampüs Yaşam, teşekkürler."* |
+| **0:00 – 0:08** *(8 sn)* | **Giriş + Harita (Samsung A71)** | Kampüs Yaşam haritası görünür: OpenStreetMap tabanlı **54 nokta, 79 yol, 7 merdivenli yol, 37 mekân**. Bir mekân kartında **"Tahmini"** etiketi kısaca görünür. | **Dış Ses:** *"-20 °C Erzurum kışında Atatürk Üniversitesi öğrencileri için canlı kampüs haritası: Kampüs Yaşam."* |
+| **0:08 – 0:18** *(10 sn)* | **Samsung A71 Tam Ekran** | **Merkezi Yemekhane → Prof. Dr. Fuat Sezgin Merkez Kütüphanesi**, **Sıcak + Engelsiz** birlikte açık: merdivensiz, kapalı ve rampalı koridordan **455 m** rota (`e_09–e_05`) görünür. | **Dış Ses:** *"Sıcak ve Engelsiz birlikte açık. 7 merdivenli yolu atlayıp kapalı koridordan 455 metrelik güvenli rota hazır."* |
+| **0:18 – 0:26** *(8 sn)* | **OPPO A3 Yakın Plan** | `İhbar et` ile canlı kamera açılır (galeri yok), alakasız bir nesne (yüz, yiyecek veya ekran) çekilir → cihaz içi ML Kit telefonda reddeder. | **Dış Ses:** *"Alakasız fotoğrafları cihaz içi ML Kit telefonda eliyor; reddedilen fotoğraf telefondan çıkmıyor."* |
+| **0:26 – 0:42** *(16 sn)* | **Yan Yana: OPPO A3 (Sol) + Samsung A71 (Sağ)** | 1) OPPO A3, **Edebiyat Fakültesi – Mediko–Edebiyat Kapalı Yürüyüş Koridoru (`e_07`)** için buzlanma fotoğrafı çekip ihbar gönderir; pin iki telefona düşer, **Samsung A71'deki 455 m rota değişmez**.<br>2) Samsung A71 ihbara dokunup **"Hâlâ var"** basar → 2 farklı kişi onayıyla yol baştan sona değişir (**571 m**: `e_32–e_44`, **116 m daha uzun**, eski yol kesikli). | **Dış Ses (0:26–0:34):** *"Tek kişinin ihbarı rotayı değiştirmez. İkinci farklı kişi onayladığı an..."*<br>**[0:35–0:42 Dış Ses Susar — Net TTS]:** *"Dikkat! Yolunda buzlanma var. Rota değiştirildi, 116 m daha uzun."* |
+| **0:42 – 0:52** *(10 sn)* | **Yan Yana: OPPO A3 (Görevli) + Samsung A71** | OPPO A3 Görevli rolüyle `e_07` ihbarına dokunup **"Tuzlandı / Çözüldü"** basar → Samsung A71'de pin kalkar, rota tekrar **455 m**'ye döner. *(Görevli çözümü için sesli anons yoktur.)* | **Dış Ses:** *"Görevli 'Tuzlandı / Çözüldü' dediğinde tehlike kapanır, rota tekrar 455 metreye döner."* |
+| **0:52 – 0:60** *(8 sn)* | **Çevrimdışı Kısa Gösterim + Kapanış Kartı** | Uçak modunda `campus_graph.json` tabanlı sade harita ve rota görünür → Kapanış kartı: **31,7 MB APK · 117 + 15 Test · Supabase · ATADEV27**. | **Dış Ses:** *"İnternet kesilse bile rota, sade harita ve ses çalışır. Kampüs Yaşam, teşekkürler."* |
 
-### Kayıt İpuçları
-1. **TTS Netliği:** Samsung A71 hoparlörü mikrofona 15–20 cm mesafede olmalı; **0:35–0:42** arasında dış ses tamamen susarak gerçek uyarı cümlesini temiz kaydetmelidir.
-2. **Altyazı:** Salon sesi kısık kalırsa diye uyarı cümlesi (*"Dikkat! Yolunda buzlanma var. Rota değiştirildi, 116 m daha uzun."*) ekrana altyazı olarak eklenir.
-3. **Format:** `1080p / 30fps / MP4 (H.264 + AAC)`, hem sunum bilgisayarına hem USB belleğe yedeklenir.
+### Kayıt & Yedekleme İpuçları
+1. **TTS Netliği:** Samsung A71 hoparlörü mikrofona 15–20 cm mesafede olmalı; **0:35–0:42** arasında dış ses tamamen susarak gerçek Türkçe uyarı cümlesini temiz kaydetmelidir.
+2. **Altyazı:** Salon hoparlörü kısık kalırsa diye uyarı cümlesi (*"Dikkat! Yolunda buzlanma var. Rota değiştirildi, 116 m daha uzun."*) ve kilit geçişler ekrana net altyazı olarak eklenir.
+3. **Çift Yedek:** `1080p / 30fps / MP4 (H.264 + AAC)` olarak hem sunum bilgisayarı masaüstüne (`Kampus_Yasam_Yedek_60sn.mp4`) hem USB belleğe kaydedilir; sunum öncesi sesli olarak 1 kez oynatılıp denenir.
