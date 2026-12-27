@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'ui/screens/home_screen.dart';
+import 'ui/theme/winter_theme.dart';
 
 class KampusYasamApp extends StatelessWidget {
   const KampusYasamApp({super.key});
@@ -9,7 +10,7 @@ class KampusYasamApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: 'Kampüs Yaşam',
     debugShowCheckedModeBanner: false,
-    theme: ThemeData(colorSchemeSeed: const Color(0xFF0B5C8A)),
+    theme: winterTheme(),
     home: const HomeScreen(),
   );
 }

@@ -50,7 +50,7 @@ class CampusMap extends ConsumerWidget {
     final result = layers.contains(MapLayer.route)
         ? ref.watch(routeResultProvider)
         : null;
-    final route = result?.asData?.value?.route;
+    final route = result?.valueOrNull?.route;
     final size = style.markerSize;
 
     Marker marker(LatLng point, Widget child, VoidCallback? onTap) => Marker(
@@ -127,19 +127,17 @@ class CampusMap extends ConsumerWidget {
               marker(position, style.userMarker(context), null),
           ],
         ),
-        if (result?.asData?.value?.noSafeRoute ?? false)
-          const _Notice('Seçilen koşullara uygun yol yok.')
-        else if (result?.hasError ?? false)
-          const _Notice('Rota hesaplanamadı.')
-        else if (places.hasError || reports.hasError || user.hasError)
+        if (places.hasError || reports.hasError || user.hasError)
           const _Notice('Bazı harita bilgileri yüklenemedi.'),
-        const Align(
-          alignment: Alignment.bottomRight,
-          child: ColoredBox(
-            color: Colors.white,
-            child: Text(
-              '© OpenStreetMap katkıcıları',
-              style: TextStyle(color: Colors.black, fontSize: 12),
+        const SafeArea(
+          child: Align(
+            alignment: Alignment.bottomRight,
+            child: ColoredBox(
+              color: Colors.white,
+              child: Text(
+                '© OpenStreetMap katkıcıları',
+                style: TextStyle(color: Colors.black, fontSize: 12),
+              ),
             ),
           ),
         ),
@@ -154,10 +152,12 @@ class _Notice extends StatelessWidget {
   final String message;
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: Alignment.topCenter,
-    child: Material(
-      child: Padding(padding: const EdgeInsets.all(8), child: Text(message)),
+  Widget build(BuildContext context) => Center(
+    child: Semantics(
+      liveRegion: true,
+      child: Material(
+        child: Padding(padding: const EdgeInsets.all(8), child: Text(message)),
+      ),
     ),
   );
 }

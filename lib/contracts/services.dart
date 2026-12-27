@@ -7,7 +7,7 @@ import 'models.dart';
 
 abstract interface class ReportRepository {
   /// Dinleyen herkese önce güncel listeyi verir. Süresi dolan ve çözülen
-  /// ihbarları içermez.
+  /// ihbarları içermez; bir ihbarın süresi dolunca listeyi yeniden yayınlar.
   Stream<List<Report>> watchActive();
 
   /// Yeni ihbarın kimliğini döndürür. Aynı noktada ihbar var mı kontrolünü
@@ -46,6 +46,7 @@ abstract interface class PhotoCapture {
 }
 
 abstract interface class VoiceGuide {
+  /// Önceki okumayı keser. Okuma bitince ya da [stop] çağrılınca tamamlanır.
   Future<void> speak(String text);
   Future<void> stop();
 }

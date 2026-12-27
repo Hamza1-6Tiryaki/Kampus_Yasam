@@ -24,7 +24,10 @@ class FakeBackend {
   Stream<T> _watch<T>(T Function() read) => Stream.multi((out) {
     out.add(read());
     final sub = _changes.stream.listen((_) => out.add(read()));
-    out.onCancel = sub.cancel;
+    // Future döndürmek widget testlerinde `.first` çağrısını kilitler.
+    out.onCancel = () {
+      sub.cancel();
+    };
   });
 }
 
