@@ -40,7 +40,7 @@ void main() {
       final places = await repository.watchPlaces().firstWhere(
         (p) => p.isNotEmpty,
       );
-      expect(places, hasLength(13));
+      expect(places.length, greaterThanOrEqualTo(35));
       phone1.read(destinationProvider.notifier).state = places.firstWhere(
         (p) => p.nodeId == 'n_fuat_sezgin',
       );

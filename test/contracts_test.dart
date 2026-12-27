@@ -77,7 +77,7 @@ void main() {
     final places =
         (jsonDecode(File(AppConfig.seedPlacesAsset).readAsStringSync()) as List)
             .cast<Map<String, dynamic>>();
-    expect(places, hasLength(13));
+    expect(places.length, greaterThanOrEqualTo(35));
     for (final p in places) {
       expect(ids, contains(p['nodeId']), reason: '${p['name']}');
     }

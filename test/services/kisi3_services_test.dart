@@ -639,7 +639,7 @@ void main() {
 
   group('CampusPlaceRepository', () {
     test(
-      'gerçek seed_places.json (13 mekân) ve seed_reviews.json (19 yorum) yüklenir',
+      'gerçek seed_places.json (37 mekân) ve seed_reviews.json (19 yorum) yüklenir',
       () async {
         final now = DateTime.utc(2026, 12, 27, 12, 10);
         final repo = CampusPlaceRepository(clock: () => now);
@@ -650,7 +650,21 @@ void main() {
         repo.loadFromJsonStrings(placesJson, reviewsJson);
 
         final places = await repo.watchPlaces().first;
-        expect(places, hasLength(13));
+        expect(places, hasLength(37));
+        final ids = {for (final p in places) p.id};
+        expect(
+          ids,
+          containsAll([
+            'p_fuat_sezgin',
+            'p_garaj_okuma',
+            'p_merkezi_yemekhane',
+            'p_tip_fakultesi',
+            'p_iibf',
+            'p_hukuk',
+            'p_ogrenci_isleri',
+            'p_arastirma_hastanesi',
+          ]),
+        );
 
         var totalReviews = 0;
         for (final place in places) {
