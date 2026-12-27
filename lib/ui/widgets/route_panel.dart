@@ -22,7 +22,8 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
   int _speechId = 0;
   bool _stepsExpanded = true;
   CampusRoute? _shownRoute;
-  String? _hazardNotice;
+  String? _rerouteNotice;
+  String? _hazardAheadId;
 
   @override
   void didUpdateWidget(covariant RoutePanel oldWidget) {
@@ -30,7 +31,8 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
     if (oldWidget.destination.id != widget.destination.id) {
       _stopVoice();
       _shownRoute = null;
-      _hazardNotice = null;
+      _rerouteNotice = null;
+      _hazardAheadId = null;
     }
   }
 
@@ -64,44 +66,69 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
       setState(_stopVoice);
       return;
     }
+    final hazard = _hazardOn(route);
     _speak(
       [
         '${widget.destination.name} için rota, toplam ${formatMeters(route.meters)}.',
+        if (hazard != null) _aheadWarning(hazard),
         for (final step in route.steps) step.instruction,
       ].join(' '),
     );
   }
 
-  /// Rota değişince eski anlatımı keser; sebep yoldaki onaylı bir tehlikeyse
-  /// hem ekranda hem sesli uyarır.
+  /// Rotanın üzerindeki en şiddetli onaylı buzlanma ya da sarkıt.
+  Report? _hazardOn(CampusRoute? route) {
+    if (route == null) return null;
+    final now = DateTime.now().toUtc();
+    Report? worst;
+    for (final r in ref.read(reportsProvider).valueOrNull ?? const <Report>[]) {
+      if (r.type.affectsRoute &&
+          r.verified &&
+          r.isActiveAt(now) &&
+          route.edgeIds.contains(r.nearestEdgeId) &&
+          r.severity > (worst?.severity ?? 0)) {
+        worst = r;
+      }
+    }
+    return worst;
+  }
+
+  String _hazardName(Report r) =>
+      r.type == ReportType.ice ? 'buzlanma' : 'buz sarkıtı';
+
+  String _aheadWarning(Report hazard) =>
+      'Dikkat! Bu yolda ${_hazardName(hazard)} var.'
+      '${ref.read(routeOptionsProvider).warm ? '' : ' Daha güvenli bir yol aramak için Sıcak seçeneğini aç.'}';
+
+  /// Rota değişince eski anlatımı keser. Tehlike yüzünden değiştiyse ya da
+  /// yeni rotanın üzerinde tehlike varsa ekranda ve sesli uyarır.
   void _onRouteResult(AsyncValue<RouteResult?> next) {
     final result = next.valueOrNull;
     if (next.isLoading || result == null) return;
     final old = _shownRoute;
     final route = result.route;
+    final changed = !listEquals(old?.edgeIds, route?.edgeIds);
+    final ahead = _hazardOn(route);
+    final aheadIsNew = ahead != null && ahead.id != _hazardAheadId;
     _shownRoute = route;
-    if (old == null || listEquals(old.edgeIds, route?.edgeIds)) return;
+    _hazardAheadId = ahead?.id;
+    if (!changed && !aheadIsNew) return;
 
-    setState(_stopVoice);
-    final now = DateTime.now().toUtc();
-    final hazard = (ref.read(reportsProvider).valueOrNull ?? const <Report>[])
-        .where(
-          (r) =>
-              r.type.affectsRoute &&
-              r.verified &&
-              r.isActiveAt(now) &&
-              old.edgeIds.contains(r.nearestEdgeId),
-        )
-        .firstOrNull;
-    if (hazard == null) {
-      setState(() => _hazardNotice = null);
-      return;
-    }
-    final notice =
-        'Dikkat! Yolunda ${hazard.type == ReportType.ice ? 'buzlanma' : 'buz sarkıtı'} var. '
-        '${route == null ? 'Uygun başka yol bulunamadı.' : 'Rota değiştirildi.'}';
-    setState(() => _hazardNotice = notice);
-    _speak(notice);
+    final avoided = changed ? _hazardOn(old) : null;
+    setState(() {
+      _stopVoice();
+      if (changed) {
+        _rerouteNotice = avoided == null
+            ? null
+            : 'Dikkat! Yolunda ${_hazardName(avoided)} var. '
+                  '${route == null ? 'Uygun başka yol bulunamadı.' : 'Rota değiştirildi.'}';
+      }
+    });
+    final messages = [
+      if (changed) ?_rerouteNotice,
+      if (aheadIsNew) _aheadWarning(ahead),
+    ];
+    if (messages.isNotEmpty) _speak(messages.join(' '));
   }
 
   void _close() => ref.read(destinationProvider.notifier).state = null;
@@ -110,7 +137,12 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
   Widget build(BuildContext context) {
     final options = ref.watch(routeOptionsProvider);
     final routeAsync = ref.watch(routeResultProvider);
-    if (!routeAsync.isLoading) _shownRoute ??= routeAsync.valueOrNull?.route;
+    ref.watch(reportsProvider);
+    final hazardAhead = _hazardOn(routeAsync.valueOrNull?.route);
+    if (!routeAsync.isLoading && _shownRoute == null) {
+      _shownRoute = routeAsync.valueOrNull?.route;
+      _hazardAheadId = hazardAhead?.id;
+    }
     ref.listen(routeResultProvider, (_, next) => _onRouteResult(next));
     final maxHeight = MediaQuery.sizeOf(context).height * 0.48;
 
@@ -183,30 +215,10 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
                 ],
               ),
               const SizedBox(height: 12),
-              if (_hazardNotice case final notice?) ...[
-                Semantics(
-                  liveRegion: true,
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: WinterColors.hazardSoft,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: WinterColors.hazard,
-                        width: 1.5,
-                      ),
-                    ),
-                    child: Text(
-                      notice,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: WinterColors.ink,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-              ],
+              for (final warning in [
+                ?_rerouteNotice,
+                if (hazardAhead != null) _aheadWarning(hazardAhead),
+              ]) ...[_WarningBox(warning), const SizedBox(height: 12)],
               routeAsync.when(
                 skipLoadingOnReload: true,
                 loading: () => const Padding(
@@ -464,6 +476,32 @@ class _RouteOptionToggle extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _WarningBox extends StatelessWidget {
+  const _WarningBox(this.message);
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: WinterColors.hazardSoft,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: WinterColors.hazard, width: 1.5),
+      ),
+      child: Text(
+        message,
+        style: const TextStyle(
+          fontWeight: FontWeight.w700,
+          color: WinterColors.ink,
         ),
       ),
     ),
