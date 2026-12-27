@@ -241,6 +241,13 @@ class _ReportDetailSheetState extends ConsumerState<ReportDetailSheet> {
         ],
         const SizedBox(height: 14),
         Text('Hâlâ var mı?', style: Theme.of(context).textTheme.titleMedium),
+        if (report.type != ReportType.ringSighting) ...[
+          const SizedBox(height: 4),
+          Text(
+            'Kimse doğrulamazsa süresi dolunca haritadan kalkar.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
         const SizedBox(height: 8),
         Wrap(
           spacing: 10,

@@ -200,27 +200,6 @@ class AppVisuals {
         return 'KYK / Yurt';
     }
   }
-
-  /// Yüzde cinsinden doluluk rengi (0–40 yeşil, 41–75 amber, 76–100 kırmızı).
-  static Color occupancyPercentColor(
-    int percent, {
-    Brightness brightness = Brightness.light,
-  }) {
-    final isDark = brightness == Brightness.dark;
-    if (percent <= 40) {
-      return isDark ? AppColors.safeGreenDark : AppColors.safeGreen;
-    }
-    if (percent <= 75) {
-      return isDark ? AppColors.warningAmberDark : AppColors.warningAmber;
-    }
-    return isDark ? AppColors.hazardRedDark : AppColors.hazardRed;
-  }
-
-  static String occupancyPercentLabel(int percent) {
-    if (percent <= 40) return 'Sakin (%$percent)';
-    if (percent <= 75) return 'Orta (%$percent)';
-    return 'Dolu (%$percent)';
-  }
 }
 
 class AppTheme {

@@ -103,6 +103,9 @@ class _CampusMapState extends ConsumerState<CampusMap> {
     );
   }
 
+  bool _isRing(BusLine line) =>
+      ref.watch(ringNetworkProvider).valueOrNull?.lines.contains(line) ?? false;
+
   Widget _buildMap(CampusGraph data) {
     final CampusMap(:style, :layers, :onPlaceTap, :onReportTap, :onLongPress) =
         widget;
@@ -219,21 +222,34 @@ class _CampusMapState extends ConsumerState<CampusMap> {
             // Bağlantı gelince, ekrandan çıkıp dönen eksik karo yeniden denenir.
             evictErrorTileStrategy: EvictErrorTileStrategy.notVisible,
           ),
-        if (layers.contains(MapLayer.bus)) ...[
-          if (ref.watch(selectedBusLineProvider) case final line?)
-            PolylineLayer(
-              polylines: [
-                Polyline(
-                  points: line.path,
-                  color: style.busLineColor,
-                  strokeWidth: 5,
-                  borderColor: style.backgroundColor,
-                  borderStrokeWidth: 2,
-                ),
-              ],
-            ),
-          _BusStops(style: style, onTap: widget.onStopTap),
-        ],
+        if (ref.watch(selectedBusLineProvider) case final line?)
+          PolylineLayer(
+            polylines: [
+              Polyline(
+                points: line.path,
+                color: _isRing(line) ? style.ringLineColor : style.busLineColor,
+                strokeWidth: 5,
+                borderColor: style.backgroundColor,
+                borderStrokeWidth: 2,
+              ),
+            ],
+          ),
+        if (layers.contains(MapLayer.bus))
+          _BusStops(
+            network: ref.watch(busNetworkProvider).valueOrNull,
+            color: style.busLineColor,
+            icon: Icons.directions_bus_rounded,
+            label: 'Otobüs durağı',
+            onTap: widget.onStopTap,
+          ),
+        if (layers.contains(MapLayer.ring))
+          _BusStops(
+            network: ref.watch(ringNetworkProvider).valueOrNull,
+            color: style.ringLineColor,
+            icon: Icons.airport_shuttle_rounded,
+            label: 'Ring durağı',
+            onTap: widget.onStopTap,
+          ),
         PolylineLayer(
           key: const ValueKey('rota'),
           polylines: [
@@ -284,18 +300,21 @@ class _CampusMapState extends ConsumerState<CampusMap> {
                 ),
             if (user.valueOrNull case final position?)
               marker(position, style.userMarker(context), null),
+          ],
+        ),
+        _ReportMarkers(
+          reports: [
             for (final report in reports.valueOrNull ?? const <Report>[])
               if (layers.contains(
                 report.type == ReportType.ringSighting
                     ? MapLayer.ring
                     : MapLayer.hazards,
               ))
-                marker(
-                  report.position,
-                  style.reportMarker(context, report),
-                  () => onReportTap(report),
-                ),
+                report,
           ],
+          style: style,
+          onTap: onReportTap,
+          onGroupTap: _frame,
         ),
         if (places.hasError || reports.hasError)
           const _Notice('Bazı harita bilgileri yüklenemedi.')
@@ -318,27 +337,130 @@ class _CampusMapState extends ConsumerState<CampusMap> {
   }
 }
 
+/// Uzaktan bakınca üst üste binen ihbarlar tek balonda sayılır; dokununca o
+/// bölgeye yaklaşılır. Böylece çok ihbar olsa da harita okunur kalır.
+class _ReportMarkers extends StatelessWidget {
+  const _ReportMarkers({
+    required this.reports,
+    required this.style,
+    required this.onTap,
+    required this.onGroupTap,
+  });
+
+  /// Bundan yakın pinler (piksel) üst üste biner.
+  static const _overlap = 40.0;
+
+  final List<Report> reports;
+  final MapStyle style;
+  final ValueChanged<Report> onTap;
+  final ValueChanged<List<LatLng>> onGroupTap;
+
+  /// Onaylı ve şiddetli olan önde; grubun rengini ve yerini o belirler.
+  static int _byImportance(Report a, Report b) {
+    if (a.verified != b.verified) return a.verified ? -1 : 1;
+    return b.severity.compareTo(a.severity);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final camera = MapCamera.of(context);
+    final groups = <(Offset, List<Report>)>[];
+    for (final report in [...reports]..sort(_byImportance)) {
+      final at = camera.projectAtZoom(report.position);
+      final group = camera.zoom >= 18
+          ? null
+          : groups.where((g) => (g.$1 - at).distance < _overlap).firstOrNull;
+      if (group == null) {
+        groups.add((at, [report]));
+      } else {
+        group.$2.add(report);
+      }
+    }
+    return MarkerLayer(
+      markers: [
+        for (final (_, group) in groups.reversed)
+          Marker(
+            point: group.first.position,
+            width: style.markerSize.width,
+            height: style.markerSize.height,
+            child: group.length == 1
+                ? GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onTap(group.single),
+                    child: style.reportMarker(context, group.single),
+                  )
+                : Semantics(
+                    button: true,
+                    label: '${group.length} ihbar, yaklaşmak için dokun',
+                    excludeSemantics: true,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () =>
+                          onGroupTap([for (final r in group) r.position]),
+                      child: Center(
+                        child: Container(
+                          width: 42,
+                          height: 42,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: group.first.verified
+                                ? style.blockedColor
+                                : style.pendingColor,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 3),
+                          ),
+                          child: Text(
+                            '${group.length}',
+                            textScaler: TextScaler.noScaling,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+          ),
+      ],
+    );
+  }
+}
+
 /// Duraklar yakınlaşınca görünür; hat seçiliyse yalnızca o hattınkiler.
 class _BusStops extends ConsumerWidget {
-  const _BusStops({required this.style, required this.onTap});
+  const _BusStops({
+    required this.network,
+    required this.color,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
   static const _minZoom = 15.0;
 
-  final MapStyle style;
+  final BusNetwork? network;
+  final Color color;
+  final IconData icon;
+  final String label;
   final ValueChanged<BusStop>? onTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final network = ref.watch(busNetworkProvider).valueOrNull;
+    final network = this.network;
     if (network == null) return const SizedBox.shrink();
     final line = ref.watch(selectedBusLineProvider);
-    final zoom = MapCamera.of(context).zoom;
-    if (line == null && zoom < _minZoom) return const SizedBox.shrink();
+    final isMine = line != null && network.lines.contains(line);
+    if (line != null && !isMine) return const SizedBox.shrink();
+    final isFar = MapCamera.of(context).zoom < _minZoom;
+    if (line == null && isFar) return const SizedBox.shrink();
     final stops = line == null
         ? network.stops.values
         : [for (final id in line.stopIds.toSet()) ?network.stops[id]];
     // Uzaktan bakınca parmak alanları üst üste binmesin.
-    final side = zoom < _minZoom ? 14.0 : style.markerSize.width;
+    final side = isFar ? 14.0 : 48.0;
+    final dot = isFar ? 10.0 : 22.0;
     return MarkerLayer(
       markers: [
         for (final stop in stops)
@@ -348,26 +470,20 @@ class _BusStops extends ConsumerWidget {
             height: side,
             child: Semantics(
               button: true,
-              label: 'Otobüs durağı: ${stop.name}',
+              label: '$label: ${stop.name}',
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () => onTap?.call(stop),
                 child: Center(
                   child: Container(
-                    width: zoom < _minZoom ? 10 : 22,
-                    height: zoom < _minZoom ? 10 : 22,
+                    width: dot,
+                    height: dot,
                     decoration: BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
-                      border: Border.all(color: style.busLineColor, width: 3),
+                      border: Border.all(color: color, width: 3),
                     ),
-                    child: zoom < _minZoom
-                        ? null
-                        : Icon(
-                            Icons.directions_bus_rounded,
-                            size: 13,
-                            color: style.busLineColor,
-                          ),
+                    child: isFar ? null : Icon(icon, size: 13, color: color),
                   ),
                 ),
               ),

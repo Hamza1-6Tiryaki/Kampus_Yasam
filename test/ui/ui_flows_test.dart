@@ -320,71 +320,70 @@ void main() {
     },
   );
 
-  testWidgets(
-    'bayat mekân durumu canlı gösterilmez, varsa saatlik tahmin gösterilir',
-    (tester) async {
-      final stalePulse = PlacePulse(
-        updatedAt: DateTime.now().toUtc().subtract(const Duration(hours: 2)),
-        occupancyPercent: 88,
-        hasFreeOutlets: true,
-        isQuiet: true,
-        queueMinutes: 12,
-      );
-      final staleWithEstimate = Place(
-        id: 'kutuphane-test',
-        name: 'Test Kütüphane',
-        category: PlaceCategory.library,
-        position: const LatLng(39.9030, 41.2460),
-        nodeId: 'n4',
-        hourlyEstimate: List<int>.filled(24, 42),
-        pulse: stalePulse,
-      );
+  testWidgets('bayat mekân durumu canlı gösterilmez, doluluk hiç gösterilmez', (
+    tester,
+  ) async {
+    final stalePulse = PlacePulse(
+      updatedAt: DateTime.now().toUtc().subtract(const Duration(hours: 2)),
+      occupancyPercent: 88,
+      hasFreeOutlets: true,
+      isQuiet: true,
+      queueMinutes: 12,
+    );
+    final staleWithEstimate = Place(
+      id: 'kutuphane-test',
+      name: 'Test Kütüphane',
+      category: PlaceCategory.library,
+      position: const LatLng(39.9030, 41.2460),
+      nodeId: 'n4',
+      hourlyEstimate: List<int>.filled(24, 42),
+      pulse: stalePulse,
+    );
 
-      await tester.pumpWidget(
-        _wrapApp(
-          overrides: [
-            placesProvider.overrideWith(
-              (ref) => Stream.value([staleWithEstimate]),
-            ),
-          ],
-          home: Scaffold(body: PlaceSheet(place: staleWithEstimate)),
-        ),
-      );
-      await tester.pumpAndSettle();
+    await tester.pumpWidget(
+      _wrapApp(
+        overrides: [
+          placesProvider.overrideWith(
+            (ref) => Stream.value([staleWithEstimate]),
+          ),
+        ],
+        home: Scaffold(body: PlaceSheet(place: staleWithEstimate)),
+      ),
+    );
+    await tester.pumpAndSettle();
 
-      expect(find.textContaining('Canlı'), findsNothing);
-      expect(find.text('%88'), findsNothing);
-      expect(find.text('12 dk'), findsNothing);
-      expect(find.text('%42'), findsOneWidget);
-      expect(find.text('Tahmini'), findsOneWidget);
-      expect(find.text('Bilgi yok'), findsNWidgets(3));
+    expect(find.textContaining('Canlı'), findsNothing);
+    expect(find.text('%88'), findsNothing);
+    expect(find.text('12 dk'), findsNothing);
+    expect(find.text('%42'), findsNothing);
+    expect(find.text('Doluluk'), findsNothing);
+    expect(find.text('Bilgi yok'), findsNWidgets(3));
 
-      final staleWithoutEstimate = Place(
-        id: 'yurt-test',
-        name: 'Test Yurt',
-        category: PlaceCategory.dormitory,
-        position: const LatLng(39.9000, 41.2400),
-        nodeId: 'n1',
-        pulse: stalePulse,
-      );
+    final staleWithoutEstimate = Place(
+      id: 'yurt-test',
+      name: 'Test Yurt',
+      category: PlaceCategory.dormitory,
+      position: const LatLng(39.9000, 41.2400),
+      nodeId: 'n1',
+      pulse: stalePulse,
+    );
 
-      await tester.pumpWidget(
-        _wrapApp(
-          overrides: [
-            placesProvider.overrideWith(
-              (ref) => Stream.value([staleWithoutEstimate]),
-            ),
-          ],
-          home: Scaffold(body: PlaceSheet(place: staleWithoutEstimate)),
-        ),
-      );
-      await tester.pumpAndSettle();
+    await tester.pumpWidget(
+      _wrapApp(
+        overrides: [
+          placesProvider.overrideWith(
+            (ref) => Stream.value([staleWithoutEstimate]),
+          ),
+        ],
+        home: Scaffold(body: PlaceSheet(place: staleWithoutEstimate)),
+      ),
+    );
+    await tester.pumpAndSettle();
 
-      expect(find.textContaining('Canlı'), findsNothing);
-      expect(find.text('Tahmini'), findsNothing);
-      expect(find.text('Bilgi yok'), findsNWidgets(4));
-    },
-  );
+    expect(find.textContaining('Canlı'), findsNothing);
+    expect(find.text('Tahmini'), findsNothing);
+    expect(find.text('Bilgi yok'), findsNWidgets(3));
+  });
 
   testWidgets(
     'uygun yol yoksa noSafeRoute mesajı görünür ve Sıcak ile Engelsiz bağımsızdır',

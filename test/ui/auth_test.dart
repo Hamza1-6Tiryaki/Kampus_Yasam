@@ -218,8 +218,11 @@ void main() {
     await tester.enterText(code, 'DOGR-UKOD');
     await _tap(tester, _button);
     expect(auth.calls, ['gorevli $_mail2']);
-    final container = ProviderScope.containerOf(tester.element(_reportButton));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byTooltip('Hesabım')),
+    );
     expect(await container.read(userRoleProvider.future), UserRole.staff);
+    expect(_reportButton, findsNothing, reason: 'görevli ihbar açmaz');
     await _tap(tester, find.byTooltip('Hesabım'));
     expect(find.textContaining('Görevli hesabı'), findsOneWidget);
     await _tap(tester, find.text('Çıkış yap'));

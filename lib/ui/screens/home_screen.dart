@@ -151,7 +151,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (needle.isEmpty) return const [];
     final exact = <BusLine>[], others = <BusLine>[];
     for (final line in lines) {
-      final code = line.code.toLowerCase();
+      final code = _foldTurkish(line.code);
       if (code == needle) {
         exact.add(line);
       } else if (code.startsWith(needle) ||
@@ -169,8 +169,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final places = ref.watch(placesProvider).valueOrNull ?? const <Place>[];
     final searchResults = _filterPlaces(places);
     final network = ref.watch(busNetworkProvider).valueOrNull;
-    final lineResults = _filterLines(network?.lines ?? const []);
+    final ring = ref.watch(ringNetworkProvider).valueOrNull;
+    final lineResults = _filterLines([...?ring?.lines, ...?network?.lines]);
     final selectedLine = ref.watch(selectedBusLineProvider);
+    // Görevli ihbar açmaz; gelenleri doğrular ve çözer.
+    final canReport = ref.watch(userRoleProvider).valueOrNull != UserRole.staff;
     final hasQuery = _query.trim().isNotEmpty;
     final offline = ref.watch(connectedProvider).valueOrNull == false;
     final queued = ref.watch(queuedReportCountProvider).valueOrNull ?? 0;
@@ -206,7 +209,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         layers: visibleLayers,
                         onPlaceTap: _openPlaceSheet,
                         onReportTap: _openReportDetailSheet,
-                        onLongPress: _openReportSheet,
+                        onLongPress: canReport ? _openReportSheet : (_) {},
                         onStopTap: _openStopSheet,
                       ),
                     ),
@@ -418,8 +421,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   ],
                                 ),
                               ),
-                              if (selectedLine != null &&
-                                  visibleLayers.contains(MapLayer.bus))
+                              if (selectedLine != null)
                                 SelectedBusLineBar(line: selectedLine),
                               if (offline || queued > 0)
                                 Semantics(
@@ -456,42 +458,43 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ),
                       ),
                     ),
-                    Positioned(
-                      right: 0,
-                      bottom: 0,
-                      child: SafeArea(
-                        top: false,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 0, 12, 32),
-                          child: Semantics(
-                            button: true,
-                            label: 'Yeni tehlike veya ring ihbarı ver',
-                            child: FilledButton.icon(
-                              style: FilledButton.styleFrom(
-                                backgroundColor: WinterColors.hazard,
-                                foregroundColor: Colors.white,
-                                minimumSize: const Size(48, 52),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 18,
-                                  vertical: 12,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                  side: const BorderSide(
-                                    color: Colors.white,
-                                    width: 2,
+                    if (canReport)
+                      Positioned(
+                        right: 0,
+                        bottom: 0,
+                        child: SafeArea(
+                          top: false,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(12, 0, 12, 32),
+                            child: Semantics(
+                              button: true,
+                              label: 'Yeni tehlike veya ring ihbarı ver',
+                              child: FilledButton.icon(
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: WinterColors.hazard,
+                                  foregroundColor: Colors.white,
+                                  minimumSize: const Size(48, 52),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 18,
+                                    vertical: 12,
                                   ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                    side: const BorderSide(
+                                      color: Colors.white,
+                                      width: 2,
+                                    ),
+                                  ),
+                                  elevation: 4,
                                 ),
-                                elevation: 4,
+                                onPressed: _startReportAtUserLocation,
+                                icon: const Icon(Icons.add_alert_rounded),
+                                label: const Text('İhbar et'),
                               ),
-                              onPressed: _startReportAtUserLocation,
-                              icon: const Icon(Icons.add_alert_rounded),
-                              label: const Text('İhbar et'),
                             ),
                           ),
                         ),
                       ),
-                    ),
                   ],
                 ),
               ),

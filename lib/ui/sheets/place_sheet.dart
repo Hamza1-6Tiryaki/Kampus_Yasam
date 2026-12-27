@@ -21,7 +21,6 @@ class PlaceSheet extends ConsumerStatefulWidget {
 class _PlaceSheetState extends ConsumerState<PlaceSheet> {
   final _reviewController = TextEditingController();
   int _rating = 5;
-  int? _occupancy;
   bool? _hasFreeOutlets;
   bool? _isQuiet;
   int? _queueMinutes;
@@ -49,10 +48,7 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
   }
 
   bool get _hasPulseSelection =>
-      _occupancy != null ||
-      _hasFreeOutlets != null ||
-      _isQuiet != null ||
-      _queueMinutes != null;
+      _hasFreeOutlets != null || _isQuiet != null || _queueMinutes != null;
 
   Future<void> _submitPulse(String placeId) async {
     if (!_hasPulseSelection || _submittingPulse) return;
@@ -68,7 +64,6 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
             placeId,
             PlacePulse(
               updatedAt: DateTime.now().toUtc(),
-              occupancyPercent: _occupancy,
               hasFreeOutlets: _hasFreeOutlets,
               isQuiet: _isQuiet,
               queueMinutes: _queueMinutes,
@@ -76,7 +71,6 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
           );
       if (mounted) {
         setState(() {
-          _occupancy = null;
           _hasFreeOutlets = null;
           _isQuiet = null;
           _queueMinutes = null;
@@ -134,28 +128,14 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
     final reviews = reviewsAsync.valueOrNull ?? const <Review>[];
 
     final nowUtc = DateTime.now().toUtc();
-    final localHour = DateTime.now().hour;
     final pulse = place.pulse;
     final isFresh = pulse != null && pulse.isFreshAt(nowUtc);
-    final hourlyEstimate = place.hourlyEstimate.length == 24
-        ? place.hourlyEstimate[localHour]
-        : null;
-
     final double? displayRating =
         place.avgRating ??
         (reviews.isEmpty
             ? null
             : reviews.map((r) => r.rating).reduce((a, b) => a + b) /
                   reviews.length);
-
-    final (String occupancyText, String? occupancyTag) = switch ((
-      isFresh ? pulse.occupancyPercent : null,
-      hourlyEstimate,
-    )) {
-      (final int live, _) => ('%$live', 'Canlı'),
-      (null, final int est) => ('%$est', 'Tahmini'),
-      (null, null) => ('Bilgi yok', null),
-    };
 
     final outletsText = isFresh && pulse.hasFreeOutlets != null
         ? (pulse.hasFreeOutlets! ? 'Var' : 'Yok')
@@ -250,7 +230,7 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
                   border: Border.all(color: WinterColors.pending, width: 1.5),
                 ),
                 child: const Text(
-                  'Örnek içerik: puan, menü, doluluk tahmini ve hazır yorumlar '
+                  'Örnek içerik: puan, menü ve hazır yorumlar '
                   'gerçek değildir.',
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
@@ -285,12 +265,6 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                _MetricTile(
-                  label: 'Doluluk',
-                  value: occupancyText,
-                  badge: occupancyTag,
-                  icon: Icons.groups_rounded,
-                ),
                 _MetricTile(
                   label: 'Priz',
                   value: outletsText,
@@ -328,24 +302,6 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                _QuickChip(
-                  label: 'Sakin (%25)',
-                  selected: _occupancy == 25,
-                  onTap: () =>
-                      setState(() => _occupancy = _occupancy == 25 ? null : 25),
-                ),
-                _QuickChip(
-                  label: 'Orta (%55)',
-                  selected: _occupancy == 55,
-                  onTap: () =>
-                      setState(() => _occupancy = _occupancy == 55 ? null : 55),
-                ),
-                _QuickChip(
-                  label: 'Kalabalık (%90)',
-                  selected: _occupancy == 90,
-                  onTap: () =>
-                      setState(() => _occupancy = _occupancy == 90 ? null : 90),
-                ),
                 _QuickChip(
                   label: 'Priz var',
                   selected: _hasFreeOutlets == true,

@@ -541,7 +541,7 @@ void main() {
     );
 
     test(
-      'TTL süresi dolunca ringSighting 10 dk, tehlikeler 12 saatte düşer',
+      'TTL süresi dolunca ringSighting 10 dk, doğrulanmayan tehlikeler 4 saatte düşer',
       () async {
         var now = DateTime.utc(2026, 12, 27, 10, 0);
         final store = SharedCampusStore(clock: () => now);
@@ -596,13 +596,13 @@ void main() {
         expect(activeIds, isNot(contains(ringId)));
         expect(activeIds, containsAll([iceId, icicleId, faultId]));
 
-        // 11 saat 59 dk 59 sn: ice, icicle, fault hâlâ etkin
-        now = DateTime.utc(2026, 12, 27, 21, 59, 59);
+        // 3 saat 59 dk 59 sn: ice, icicle, fault hâlâ etkin
+        now = DateTime.utc(2026, 12, 27, 13, 59, 59);
         activeIds = (await repo.watchActive().first).map((r) => r.id).toSet();
         expect(activeIds, containsAll([iceId, icicleId, faultId]));
 
-        // 12 saat: tüm tehlike ve arıza ihbarları da düşer
-        now = DateTime.utc(2026, 12, 27, 22, 0, 0);
+        // 4 saat: tüm tehlike ve arıza ihbarları da düşer
+        now = DateTime.utc(2026, 12, 27, 14, 0, 0);
         expect(await repo.watchActive().first, isEmpty);
 
         store.purgeExpired();
@@ -639,7 +639,7 @@ void main() {
 
   group('CampusPlaceRepository', () {
     test(
-      'gerçek seed_places.json (57 mekân) ve seed_reviews.json (19 yorum) yüklenir',
+      'gerçek seed_places.json (52 mekân) ve seed_reviews.json (14 yorum) yüklenir',
       () async {
         final now = DateTime.utc(2026, 12, 27, 12, 10);
         final repo = CampusPlaceRepository(clock: () => now);
@@ -650,7 +650,7 @@ void main() {
         repo.loadFromJsonStrings(placesJson, reviewsJson);
 
         final places = await repo.watchPlaces().first;
-        expect(places, hasLength(57));
+        expect(places, hasLength(52));
         final ids = {for (final p in places) p.id};
         expect(
           ids,
@@ -671,15 +671,10 @@ void main() {
           final reviews = await repo.watchReviews(place.id).first;
           totalReviews += reviews.length;
         }
-        expect(totalReviews, 19);
+        expect(totalReviews, 14);
 
-        final fuatSezgin = places.firstWhere((p) => p.id == 'p_fuat_sezgin');
-        expect(fuatSezgin.pulse?.occupancyPercent, 95);
-        expect(fuatSezgin.pulse?.hasFreeOutlets, isFalse);
-
-        final garaj = places.firstWhere((p) => p.id == 'p_garaj_okuma');
-        expect(garaj.pulse?.occupancyPercent, 30);
-        expect(garaj.pulse?.hasFreeOutlets, isTrue);
+        // Ölçülmemiş durum uydurulmaz.
+        expect(places.every((p) => p.pulse == null), isTrue);
       },
     );
 

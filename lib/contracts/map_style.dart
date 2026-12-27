@@ -21,6 +21,8 @@ class MapStyle {
     this.roadColor = const Color(0xFFFFFFFF),
     this.greenColor = const Color(0xFFCFE6CC),
     this.busLineColor = const Color(0xFF6D28D9),
+    this.ringLineColor = const Color(0xFFBE185D),
+    this.pendingColor = const Color(0xFFB45309),
   });
 
   final Color routeColor;
@@ -49,4 +51,8 @@ class MapStyle {
   final Color greenColor;
 
   final Color busLineColor;
+  final Color ringLineColor;
+
+  /// Onay bekleyen ihbarların toplu balonu.
+  final Color pendingColor;
 }

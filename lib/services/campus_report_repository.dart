@@ -19,6 +19,7 @@ class SharedCampusStore {
   );
   final Map<String, Report> _reports = {};
   final Map<String, Map<String, bool>> _votes = {};
+  final _lastConfirmer = <String, String>{};
   final Map<String, Set<String>> _creditedConfirmVoters = {};
 
   int _nextId = 1;
@@ -200,13 +201,14 @@ class CampusReportRepository implements ReportRepository {
       photoUrl: draft.photoPath,
       createdBy: uid,
       createdAt: now,
-      expiresAt: now.add(draft.type.ttl),
+      expiresAt: now.add(draft.type.pendingTtl),
       confirmCount: 1,
       dismissCount: 0,
       status: ReportStatus.active,
     );
 
     _store._votes[id] = initialVotes;
+    _store._lastConfirmer[id] = uid;
     _store._reports[id] = report;
     _store._notify();
 
@@ -235,10 +237,22 @@ class CampusReportRepository implements ReportRepository {
         ? ReportStatus.resolved
         : ReportStatus.active;
 
+    // Onaylandıkça süresi tazelenir; aynı kişi art arda uzatamaz.
+    final refreshes =
+        stillThere &&
+        confirms >= Report.verifyThreshold &&
+        existing.type != ReportType.ringSighting &&
+        _store._lastConfirmer[reportId] != uid;
+    if (stillThere) _store._lastConfirmer[reportId] = uid;
+    final refreshed = _store.nowUtc().add(existing.type.ttl);
+
     final updated = existing.copyWith(
       confirmCount: confirms,
       dismissCount: dismisses,
       status: nextStatus,
+      expiresAt: refreshes && refreshed.isAfter(existing.expiresAt)
+          ? refreshed
+          : existing.expiresAt,
     );
 
     _store._reports[reportId] = updated;

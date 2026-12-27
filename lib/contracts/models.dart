@@ -13,7 +13,13 @@ enum ReportType {
 
   const ReportType({required this.ttl});
 
+  /// Doğrulanmış ihbarın son onaydan sonra haritada kaldığı süre.
   final Duration ttl;
+
+  /// Henüz ikinci kişinin doğrulamadığı ihbarın süresi. Kimsenin
+  /// ilgilenmediği ihbar haritayı doldurmasın.
+  Duration get pendingTtl =>
+      this == ringSighting ? ttl : const Duration(hours: 4);
 
   /// Yalnızca buzlanma ve sarkıt rotayı etkiler.
   bool get affectsRoute => this == ice || this == icicle;
@@ -71,6 +77,7 @@ class Report {
     int? confirmCount,
     int? dismissCount,
     ReportStatus? status,
+    DateTime? expiresAt,
   }) => Report(
     id: id,
     type: type,
@@ -78,7 +85,7 @@ class Report {
     severity: severity,
     createdBy: createdBy,
     createdAt: createdAt,
-    expiresAt: expiresAt,
+    expiresAt: expiresAt ?? this.expiresAt,
     nearestEdgeId: nearestEdgeId,
     photoUrl: photoUrl,
     confirmCount: confirmCount ?? this.confirmCount,

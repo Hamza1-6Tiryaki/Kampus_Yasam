@@ -15,7 +15,9 @@ class BusStopSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
-    final network = ref.watch(busNetworkProvider).valueOrNull;
+    final ring = ref.watch(ringNetworkProvider).valueOrNull;
+    final isRing = ring?.stops[stop.id] == stop;
+    final network = isRing ? ring : ref.watch(busNetworkProvider).valueOrNull;
     final lines = network?.linesAt(stop.id) ?? const <BusLine>[];
     final planner = ref.watch(routePlannerProvider).valueOrNull;
     final canWalk = planner?.nearestEdgeId(stop.position) != null;
@@ -27,8 +29,10 @@ class BusStopSheet extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const Icon(
-                Icons.directions_bus_rounded,
+              Icon(
+                isRing
+                    ? Icons.airport_shuttle_rounded
+                    : Icons.directions_bus_rounded,
                 color: WinterColors.ring,
               ),
               const SizedBox(width: 8),
@@ -40,7 +44,10 @@ class BusStopSheet extends ConsumerWidget {
               ),
             ],
           ),
-          Text('Durak no: ${stop.id}', style: text.bodySmall),
+          Text(
+            isRing ? 'Ring durağı (yeri yaklaşık)' : 'Durak no: ${stop.id}',
+            style: text.bodySmall,
+          ),
           if (canWalk) ...[
             const SizedBox(height: 12),
             FilledButton.icon(
@@ -71,12 +78,16 @@ class BusStopSheet extends ConsumerWidget {
                 Navigator.of(context).pop();
               },
             ),
-          const SizedBox(height: 8),
-          Text(
-            'Güzergâhlar bilgi amaçlıdır; kalkış saatleri için Erzurum Kart '
-            'uygulamasına bak.',
-            style: text.bodySmall,
-          ),
+          for (final line in lines)
+            if (line.departures.isNotEmpty) DepartureTimes(line: line),
+          if (!isRing) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Güzergâhlar bilgi amaçlıdır; kalkış saatleri için Erzurum Kart '
+              'uygulamasına bak.',
+              style: text.bodySmall,
+            ),
+          ],
         ],
       ),
     );
@@ -86,9 +97,80 @@ class BusStopSheet extends ConsumerWidget {
 /// Hattı haritada açar; yürüme rotası varsa kapatır.
 void showBusLine(WidgetRef ref, BusLine line) {
   ref.read(destinationProvider.notifier).state = null;
+  final isRing =
+      ref.read(ringNetworkProvider).valueOrNull?.lines.contains(line) ?? false;
   final layers = ref.read(visibleLayersProvider);
-  ref.read(visibleLayersProvider.notifier).state = {...layers, MapLayer.bus};
+  ref.read(visibleLayersProvider.notifier).state = {
+    ...layers,
+    isRing ? MapLayer.ring : MapLayer.bus,
+  };
   ref.read(selectedBusLineProvider.notifier).state = line;
+}
+
+class DepartureTimes extends StatelessWidget {
+  const DepartureTimes({super.key, required this.line});
+
+  final BusLine line;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 12),
+        Text('Sefer saatleri', style: text.titleMedium),
+        const SizedBox(height: 4),
+        Text(line.departures.join(' · '), style: text.bodyLarge),
+        if (line.note case final note?) ...[
+          const SizedBox(height: 4),
+          Text(note, style: text.bodySmall),
+        ],
+      ],
+    );
+  }
+}
+
+/// Hattın durakları ve varsa saatleri.
+class BusLineSheet extends StatelessWidget {
+  const BusLineSheet({super.key, required this.line, required this.stops});
+
+  final BusLine line;
+  final List<BusStop> stops;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              BusLineBadge(code: line.code),
+              const SizedBox(width: 10),
+              Expanded(child: Text(line.name, style: text.titleLarge)),
+              IconButton(
+                onPressed: () => Navigator.of(context).maybePop(),
+                tooltip: 'Kapat',
+                icon: const Icon(Icons.close_rounded),
+              ),
+            ],
+          ),
+          if (line.departures.isNotEmpty) DepartureTimes(line: line),
+          const SizedBox(height: 16),
+          Text('Duraklar', style: text.titleMedium),
+          const SizedBox(height: 8),
+          for (final (index, stop) in stops.indexed)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Text('${index + 1}. ${stop.name}'),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 class BusLineTile extends StatelessWidget {
@@ -147,14 +229,52 @@ class SelectedBusLineBar extends ConsumerWidget {
     ),
     child: Row(
       children: [
-        BusLineBadge(code: line.code),
-        const SizedBox(width: 10),
         Expanded(
-          child: Text(
-            line.name,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontWeight: FontWeight.w700),
+          child: InkWell(
+            onTap: () {
+              final stops = {
+                ...?ref.read(busNetworkProvider).valueOrNull?.stops,
+                ...?ref.read(ringNetworkProvider).valueOrNull?.stops,
+              };
+              showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                useSafeArea: true,
+                builder: (_) => BusLineSheet(
+                  line: line,
+                  stops: [for (final id in line.stopIds) ?stops[id]],
+                ),
+              );
+            },
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Row(
+                children: [
+                  BusLineBadge(code: line.code),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          line.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        Text(
+                          line.departures.isEmpty
+                              ? 'Durakları gör'
+                              : 'Saatleri ve durakları gör',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
         IconButton(

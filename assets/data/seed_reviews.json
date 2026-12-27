@@ -123,66 +123,6 @@
     "photoUrl": null
   },
   {
-    "id": "rev_11",
-    "placeId": "p_ring_kutuphane",
-    "text": "Az önce hem kampüs ringi hem K6 arka arkaya geçti, yaklaşık 4 dk oldu. Durakta kalabalık azaldı.",
-    "rating": 4,
-    "tags": [
-      "Ring Teyitli",
-      "K6 Geçti"
-    ],
-    "createdAt": "2026-12-27T11:52:00Z",
-    "photoUrl": null
-  },
-  {
-    "id": "rev_12",
-    "placeId": "p_ring_yemekhane",
-    "text": "Öğle çıkışı durak çok yoğun, KYK yönü ringi dolu geçti. 10 dk sonraki ek seferi beklemek daha mantıklı.",
-    "rating": 3,
-    "tags": [
-      "Yoğun",
-      "Ring Teyitli"
-    ],
-    "createdAt": "2026-12-27T11:49:00Z",
-    "photoUrl": null
-  },
-  {
-    "id": "rev_13",
-    "placeId": "p_ring_kyk",
-    "text": "KYK önünden ring 3 dk önce kalktı, kapalı kabin soğuk rüzgârı iyi kesiyor. Sabah 08:10 çok kalabalık.",
-    "rating": 4,
-    "tags": [
-      "Ring Teyitli",
-      "Kapalı Durak"
-    ],
-    "createdAt": "2026-12-27T11:53:00Z",
-    "photoUrl": null
-  },
-  {
-    "id": "rev_14",
-    "placeId": "p_ring_muhendislik",
-    "text": "Batı kampüs ringi 9 dk önce geçti, Hukuk ve Ziraat yönüne gidecekler biraz erken çıksın.",
-    "rating": 4,
-    "tags": [
-      "Ring Teyitli",
-      "Batı Kampüs"
-    ],
-    "createdAt": "2026-12-27T11:47:00Z",
-    "photoUrl": null
-  },
-  {
-    "id": "rev_15",
-    "placeId": "p_ring_rektorluk",
-    "text": "K6 ve kampüs ringi 5 dk önce duraktan ayrıldı. Meydan çok rüzgârlı, Kütüphane'ye kapalı geçitten yürüyün.",
-    "rating": 4,
-    "tags": [
-      "Ring Teyitli",
-      "Rüzgârlı"
-    ],
-    "createdAt": "2026-12-27T11:51:00Z",
-    "photoUrl": null
-  },
-  {
     "id": "rev_16",
     "placeId": "p_muhendislik",
     "text": "Güney kapalı alt geçit donmuyor, merdiven yerine burayı kullanın. Zemin katta prizli oturma alanı açık.",

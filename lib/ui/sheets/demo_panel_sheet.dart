@@ -55,8 +55,8 @@ class DemoPanelSheet extends ConsumerWidget {
               ),
               child: const Text(
                 'Demo modu: Bu ayarlar yalnızca sunum ve test amaçlıdır. '
-                'Harita ve yollar OpenStreetMap verisidir; puan, yorum, menü ve '
-                'doluluk tahminleri örnektir.',
+                'Harita ve yollar OpenStreetMap verisidir; puan, yorum '
+                've menü örnektir.',
                 style: TextStyle(
                   fontWeight: FontWeight.w700,
                   color: WinterColors.ink,

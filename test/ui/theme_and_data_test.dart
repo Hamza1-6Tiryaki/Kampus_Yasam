@@ -102,7 +102,7 @@ void main() {
       final reviews =
           jsonDecode(File('assets/data/seed_reviews.json').readAsStringSync())
               as List<dynamic>;
-      expect(reviews.length, greaterThanOrEqualTo(16));
+      expect(reviews.length, greaterThanOrEqualTo(14));
       for (final item in reviews) {
         final map = item as Map<String, dynamic>;
         expect(placeIds, contains(map['placeId']));

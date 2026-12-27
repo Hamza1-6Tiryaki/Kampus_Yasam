@@ -17,7 +17,7 @@ final installIdProvider = Provider<String>(
   (ref) => throw StateError('Kurulum kimliği yüklenmedi.'),
 );
 
-/// Puan, menü, doluluk tahmini ve hazır yorumlar örnek olduğu sürece true;
+/// Puan, menü ve hazır yorumlar örnek olduğu sürece true;
 /// mekân kartı bunu açıkça yazar.
 const usesSampleContent = true;
 
@@ -166,6 +166,11 @@ final campusBaseProvider = FutureProvider<CampusBase>((ref) async {
 
 final busNetworkProvider = FutureProvider<BusNetwork>((ref) async {
   final text = await rootBundle.loadString(AppConfig.busLinesAsset);
+  return BusNetwork.fromJson(jsonDecode(text) as Map<String, dynamic>);
+});
+
+final ringNetworkProvider = FutureProvider<BusNetwork>((ref) async {
+  final text = await rootBundle.loadString(AppConfig.ringLinesAsset);
   return BusNetwork.fromJson(jsonDecode(text) as Map<String, dynamic>);
 });
 

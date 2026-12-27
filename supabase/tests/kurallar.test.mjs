@@ -82,7 +82,7 @@ await test('süreler sunucuda belirlenir, dolan ihbar oy almaz', async () => {
   const minutes = async (r) => { const x = await read(r); return Math.round((x.expires_at - x.created_at) / 60000); };
   const ring = await report(phone3, 'ringSighting');
   assert.equal(await minutes(ring), 10);
-  assert.equal(await minutes(await report(phone3)), 720);
+  assert.equal(await minutes(await report(phone3)), 240);
   await db.query(`update public.reports set expires_at = now() - interval '1 second' where id = $1`, [ring]);
   await assert.rejects(vote(phone1, ring, true), /kapandı/);
 });
@@ -249,6 +249,29 @@ await test('görevli kendi koduyla girer, kod silinince yetkisi düşer', async 
   assert.equal((await db.query('select count(*)::int as n from public.staff')).rows[0].n, 1);
   for (let i = 0; i < 4; i++) assert.equal(await enter('ali@atauni.edu.tr', 'yanlis'), 'wrong');
   assert.equal(await enter('ali@atauni.edu.tr', code), 'wait');
+});
+await test('ihbar doğrulandıkça yaşar, tek kişi uzatamaz, ilgisiz kalan düşer', async () => {
+  const hours = async (r) => Number((await db.query(
+    'select extract(epoch from expires_at - now()) / 3600 as h from public.reports where id = $1', [r])).rows[0].h);
+  const age = (r) => db.query("update public.reports set expires_at = now() + interval '1 hour' where id = $1", [r]);
+  await db.exec("update public.reports set created_at = created_at - interval '1 hour'");
+  const r = await report(phone1);
+  assert.ok(Math.abs(await hours(r) - 4) < 0.1);
+  await vote(phone1, r, true);
+  assert.ok(await hours(r) < 4.1, 'ihbarı açan kendi süresini uzatamaz');
+  await vote(phone2, r, true);
+  assert.ok(Math.abs(await hours(r) - 12) < 0.1);
+  await age(r);
+  await vote(phone2, r, true);
+  assert.ok(await hours(r) < 1.1, 'aynı kişi art arda uzatamaz');
+  await vote(phone3, r, true);
+  assert.ok(Math.abs(await hours(r) - 12) < 0.1);
+  await age(r);
+  await vote(phone1, r, false);
+  assert.ok(await hours(r) < 1.1, 'Temizlendi oyu süreyi uzatmaz');
+  const ring = await report(phone1, 'ringSighting');
+  await vote(phone2, ring, true);
+  assert.ok(await hours(ring) < 0.2);
 });
 await test('eski oylar geçişte korunur', async () => {
   const old = new PGlite();
