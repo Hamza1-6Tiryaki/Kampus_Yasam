@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -198,6 +200,13 @@ class _ReportDetailSheetState extends ConsumerState<ReportDetailSheet> {
           ),
         ),
         const SizedBox(height: 12),
+        if (report.photoUrl case final photo? when photo.trim().isNotEmpty) ...[
+          _ReportPhotoPreview(
+            photoUrl: photo.trim(),
+            semanticLabel: '${reportTypeLabel(report.type)} ihbar fotoğrafı',
+          ),
+          const SizedBox(height: 12),
+        ],
         Wrap(
           spacing: 12,
           runSpacing: 6,
@@ -276,4 +285,125 @@ class _ReportDetailSheetState extends ConsumerState<ReportDetailSheet> {
       ],
     );
   }
+}
+
+class _ReportPhotoPreview extends StatelessWidget {
+  const _ReportPhotoPreview({
+    required this.photoUrl,
+    required this.semanticLabel,
+  });
+
+  final String photoUrl;
+  final String semanticLabel;
+
+  bool get _isNetwork =>
+      photoUrl.startsWith('https://') || photoUrl.startsWith('http://');
+
+  void _openFullScreen(BuildContext context, Widget image) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => Dialog(
+        insetPadding: const EdgeInsets.all(16),
+        backgroundColor: Colors.black,
+        child: Stack(
+          children: [
+            InteractiveViewer(
+              minScale: 1,
+              maxScale: 4,
+              child: Center(child: image),
+            ),
+            Positioned(
+              top: 8,
+              right: 8,
+              child: IconButton.filled(
+                style: IconButton.styleFrom(
+                  backgroundColor: Colors.black.withValues(alpha: 0.7),
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () => Navigator.of(context).maybePop(),
+                tooltip: 'Kapat',
+                icon: const Icon(Icons.close_rounded),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildImage({required BoxFit fit}) {
+    if (_isNetwork) {
+      return Image.network(
+        photoUrl,
+        fit: fit,
+        width: double.infinity,
+        loadingBuilder: (context, child, progress) {
+          if (progress == null) return child;
+          return const SizedBox(
+            height: 168,
+            child: Center(child: CircularProgressIndicator()),
+          );
+        },
+        errorBuilder: (_, _, _) => const _PhotoUnavailableBox(),
+      );
+    }
+    final file = File(photoUrl);
+    if (!file.existsSync()) return const _PhotoUnavailableBox();
+    return Image.file(
+      file,
+      fit: fit,
+      width: double.infinity,
+      errorBuilder: (_, _, _) => const _PhotoUnavailableBox(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final preview = _buildImage(fit: BoxFit.cover);
+    return Semantics(
+      button: true,
+      image: true,
+      label: '$semanticLabel. Büyütmek için dokun.',
+      child: Material(
+        color: WinterColors.snowSurface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: WinterColors.border, width: 1.5),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () =>
+              _openFullScreen(context, _buildImage(fit: BoxFit.contain)),
+          child: SizedBox(height: 168, width: double.infinity, child: preview),
+        ),
+      ),
+    );
+  }
+}
+
+class _PhotoUnavailableBox extends StatelessWidget {
+  const _PhotoUnavailableBox();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 112,
+    padding: const EdgeInsets.all(12),
+    color: WinterColors.snowSurface,
+    child: const Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(Icons.broken_image_outlined, color: WinterColors.inkMuted),
+        SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            'Fotoğraf şu an yüklenemedi.',
+            style: TextStyle(
+              color: WinterColors.inkMuted,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }

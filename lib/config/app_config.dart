@@ -31,6 +31,8 @@ class AppConfig {
   static bool get isSupabaseConfigured =>
       supabaseUrl.isNotEmpty && supabasePublishableKey.isNotEmpty;
 
+  static const String supabasePhotoBucket = 'report-photos';
+
   // --- Cloudinary (0 TL, kartsız unsigned upload) ---
   static const String cloudinaryCloudName = String.fromEnvironment(
     'CLOUDINARY_CLOUD_NAME',
