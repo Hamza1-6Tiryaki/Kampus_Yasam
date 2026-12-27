@@ -37,6 +37,7 @@ class CampusLocationSource implements LocationSource {
     LatLng? initialPosition,
     DemoWaypoint? initialWaypoint,
     Stream<LatLng>? realGpsStream,
+    this.waitForGps = false,
   }) : _fallbackPosition = initialPosition ?? AppConfig.campusCenter,
        _activeWaypoint = initialWaypoint,
        _simulatedPosition = initialWaypoint?.position {
@@ -44,6 +45,11 @@ class CampusLocationSource implements LocationSource {
       attachRealGpsStream(realGpsStream);
     }
   }
+
+  /// `true` ise ilk gerçek ölçüme kadar konum yayınlanmaz ve GPS hatası
+  /// dinleyiciye iletilir; kullanıcıya kampüs merkezi kendi konumu gibi
+  /// gösterilmez.
+  final bool waitForGps;
 
   final LatLng _fallbackPosition;
   final StreamController<LatLng> _positionController =
@@ -53,6 +59,7 @@ class CampusLocationSource implements LocationSource {
 
   StreamSubscription<LatLng>? _realGpsSub;
   LatLng? _lastRealPosition;
+  Object? _gpsError;
   LatLng? _simulatedPosition;
   DemoWaypoint? _activeWaypoint;
   bool _disposed = false;
@@ -64,6 +71,9 @@ class CampusLocationSource implements LocationSource {
   /// başlangıç kampüs konumu.
   LatLng get currentPosition =>
       _simulatedPosition ?? _lastRealPosition ?? _fallbackPosition;
+
+  bool get _hasPosition =>
+      !waitForGps || _simulatedPosition != null || _lastRealPosition != null;
 
   /// Sunum Modu (simüle edilmiş konum) etkinse `true`.
   bool get isPresentationMode => _simulatedPosition != null;
@@ -77,7 +87,11 @@ class CampusLocationSource implements LocationSource {
 
   @override
   Stream<LatLng> watchPosition() => Stream.multi((controller) {
-    controller.add(currentPosition);
+    if (_hasPosition) {
+      controller.add(currentPosition);
+    } else if (_gpsError case final error?) {
+      controller.addError(error);
+    }
     if (_disposed) {
       controller.close();
       return;
@@ -117,12 +131,16 @@ class CampusLocationSource implements LocationSource {
       (position) {
         if (_disposed) return;
         _lastRealPosition = position;
+        _gpsError = null;
         if (!isPresentationMode) {
           _positionController.add(position);
         }
       },
-      onError: (_) {
+      onError: (Object error) {
         // GPS sinyali kesilirse son bilinen konumla devam et.
+        if (_disposed || !waitForGps || _lastRealPosition != null) return;
+        _gpsError = error;
+        if (!isPresentationMode) _positionController.addError(error);
       },
     );
   }
@@ -134,7 +152,7 @@ class CampusLocationSource implements LocationSource {
     _activeWaypoint = waypoint;
     _simulatedPosition = waypoint?.position;
     _waypointController.add(_activeWaypoint);
-    _positionController.add(currentPosition);
+    if (_hasPosition) _positionController.add(currentPosition);
   }
 
   /// `AppConfig.demoWaypoints` içindeki kimlikle Sunum Modu noktası seçer.
@@ -156,7 +174,7 @@ class CampusLocationSource implements LocationSource {
     _simulatedPosition = position;
     _activeWaypoint = position == null ? null : _matchWaypoint(position);
     _waypointController.add(_activeWaypoint);
-    _positionController.add(currentPosition);
+    if (_hasPosition) _positionController.add(currentPosition);
   }
 
   /// Verilen konumun Atatürk Üniversitesi Erzurum kampüs geofence sınırları

@@ -63,9 +63,12 @@ final placeRepositoryProvider = Provider<PlaceRepository>((ref) {
 });
 
 final photoCaptureProvider = Provider<PhotoCapture>(
-  (ref) => MlPhotoCapture(
-    captureLivePhoto: captureLivePhoto,
-    labelImage: labelImageOnDevice,
+  (ref) => UploadingPhotoCapture(
+    MlPhotoCapture(
+      captureLivePhoto: captureLivePhoto,
+      labelImage: labelImageOnDevice,
+    ),
+    CloudinaryMediaService(compressor: compressPhoto),
   ),
 );
 
@@ -73,9 +76,14 @@ final voiceGuideProvider = Provider<VoiceGuide>(
   (ref) => TurkishVoiceGuide(backend: FlutterTtsBackend()),
 );
 
-final locationSourceProvider = Provider<LocationSource>(
-  (ref) => const GpsLocationSource(),
-);
+final locationSourceProvider = Provider<LocationSource>((ref) {
+  final source = CampusLocationSource(
+    realGpsStream: gpsPositions(),
+    waitForGps: true,
+  );
+  ref.onDispose(source.dispose);
+  return source;
+});
 
 final campusGraphProvider = FutureProvider<CampusGraph>((ref) async {
   final text = await rootBundle.loadString(AppConfig.campusGraphAsset);
@@ -95,10 +103,10 @@ final reviewsProvider = StreamProvider.family<List<Review>, String>(
 );
 
 final positionProvider = StreamProvider<LatLng>((ref) {
+  final source = ref.watch(locationSourceProvider);
   final waypoint = ref.watch(demoWaypointProvider);
-  return waypoint == null
-      ? ref.watch(locationSourceProvider).watchPosition()
-      : Stream.value(waypoint.position);
+  if (source is CampusLocationSource) source.setSimulatedWaypoint(waypoint);
+  return source.watchPosition();
 });
 
 final visibleLayersProvider = StateProvider<Set<MapLayer>>(

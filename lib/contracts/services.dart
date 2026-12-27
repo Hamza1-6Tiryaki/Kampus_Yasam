@@ -3,7 +3,7 @@ import 'package:latlong2/latlong.dart';
 import 'models.dart';
 
 /// Bu dosyadaki arayüzlerin gerçek uygulaması Kişi 3'e aittir.
-/// Sahte karşılıkları: lib/core/fakes/fake_services.dart
+/// Sahte karşılıkları: test/support/fake_services.dart
 
 abstract interface class ReportRepository {
   /// Dinleyen herkese önce güncel listeyi verir. Süresi dolan ve çözülen

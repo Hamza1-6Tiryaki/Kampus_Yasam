@@ -109,8 +109,8 @@ class AppConfig {
   ];
 
   // --- Asset Yolları ---
-  /// Kişi 4'ün gerçek 54 düğümlü OSM grafiği (place'ler değişince campus_graph.json ile yer değiştirir).
-  static const String campusGraphAsset = 'assets/data/campus_graph_atauni.json';
+  /// Kişi 4'ün gerçek 54 düğümlü OSM grafiği.
+  static const String campusGraphAsset = 'assets/data/campus_graph.json';
   static const String seedPlacesAsset = 'assets/data/seed_places.json';
   static const String seedReviewsAsset = 'assets/data/seed_reviews.json';
 }

@@ -2,9 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kampus_yasam/config/app_config.dart';
 import 'package:kampus_yasam/contracts/contracts.dart';
-import 'package:kampus_yasam/core/fakes/fake_services.dart';
 import 'package:latlong2/latlong.dart';
+
+import 'support/fake_services.dart';
 
 const _draft = ReportDraft(
   type: ReportType.ice,
@@ -60,19 +62,24 @@ void main() {
     expect(await phone1.watchActive().first, isEmpty);
   });
 
-  test('örnek harita şemaya uyar ve mekânlar düğümlere bağlıdır', () {
+  test('gerçek harita şemaya uyar ve mekânlar düğümlere bağlıdır', () {
     final graph = CampusGraph.fromJson(
-      jsonDecode(File('test/support/ornek_harita.json').readAsStringSync())
+      jsonDecode(File(AppConfig.campusGraphAsset).readAsStringSync())
           as Map<String, dynamic>,
     );
     final ids = graph.nodes.map((n) => n.id).toSet();
     expect(ids, hasLength(graph.nodes.length));
+    expect(ids, containsAll(['n_fuat_sezgin', 'n_garaj_okuma']));
     expect(graph.edges.map((e) => e.id).toSet(), hasLength(graph.edges.length));
     for (final e in graph.edges) {
-      expect(ids, containsAll([e.from, e.to]));
+      expect(ids, containsAll([e.from, e.to]), reason: e.id);
     }
-    for (final p in samplePlaces) {
-      expect(ids, contains(p.nodeId));
+    final places =
+        (jsonDecode(File(AppConfig.seedPlacesAsset).readAsStringSync()) as List)
+            .cast<Map<String, dynamic>>();
+    expect(places, hasLength(13));
+    for (final p in places) {
+      expect(ids, contains(p['nodeId']), reason: '${p['name']}');
     }
   });
 }

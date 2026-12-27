@@ -3,7 +3,7 @@
 > **Proje:** Kampüs Yaşam (Atatürk Üniversitesi Canlı Kampüs Haritası — Flutter / Android)  
 > **Etkinlik:** ATADEV27 Hackathon — Erzurum  
 > **Sunum Süresi:** 4 Dakika Canlı Sahne Akışı + Soru-Cevap (Jüriye 2. Test Cihazı Teslimi)  
-> **Teknik Tutarlılık:** Bu dokümandaki tüm sayılar, eşikler, puanlar ve mimari detaylar depodaki gerçek kod tabanıyla (`campus_graph_atauni.json`, `seed_places.json`, `seed_reviews.json`, `lib/contracts/`, `lib/routing/`, `lib/services/`, `firestore.rules`, `AGENTS.md`, `docs/SOZLESME.md`) birebir uyumludur.
+> **Teknik Tutarlılık:** Bu dokümandaki tüm sayılar, eşikler, puanlar ve mimari detaylar depodaki gerçek kod tabanıyla (`campus_graph.json`, `seed_places.json`, `seed_reviews.json`, `lib/contracts/`, `lib/routing/`, `lib/services/`, `firestore.rules`, `AGENTS.md`, `docs/SOZLESME.md`) birebir uyumludur.
 
 ---
 

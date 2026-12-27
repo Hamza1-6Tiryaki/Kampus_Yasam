@@ -134,6 +134,7 @@ class _CampusMapState extends ConsumerState<CampusMap> {
           TileLayer(
             urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
             userAgentPackageName: 'com.kampusyasam.kampus_yasam',
+            tileProvider: ref.watch(tileProviderProvider),
             panBuffer: 0,
             // Bağlantı gelince, ekrandan çıkıp dönen eksik karo yeniden denenir.
             evictErrorTileStrategy: EvictErrorTileStrategy.notVisible,

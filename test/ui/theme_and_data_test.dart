@@ -15,9 +15,7 @@ void main() {
     'gerçek Atatürk Üniversitesi grafiği DijkstraRoutePlanner ile rota kaymasını doğrular',
     () {
       final raw =
-          jsonDecode(
-                File('assets/data/campus_graph_atauni.json').readAsStringSync(),
-              )
+          jsonDecode(File('assets/data/campus_graph.json').readAsStringSync())
               as Map<String, dynamic>;
       final graph = CampusGraph.fromJson(raw);
       expect(graph.nodes.length, greaterThanOrEqualTo(45));
@@ -78,9 +76,7 @@ void main() {
     'seed_places.json ve seed_reviews.json şemaya ve grafiğe tam uyumludur',
     () {
       final graph = CampusGraph.fromJson(
-        jsonDecode(
-              File('assets/data/campus_graph_atauni.json').readAsStringSync(),
-            )
+        jsonDecode(File('assets/data/campus_graph.json').readAsStringSync())
             as Map<String, dynamic>,
       );
       final nodeIds = {for (final n in graph.nodes) n.id};

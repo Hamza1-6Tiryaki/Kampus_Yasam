@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:latlong2/latlong.dart';
 
-import '../../contracts/contracts.dart';
+import 'package:kampus_yasam/contracts/contracts.dart';
 
 /// Bellekteki ortak veri. Aynı nesneye bağlı iki kullanıcı, iki telefonu
 /// taklit eder: `FakeReportRepository(backend, 'telefon1')`.
@@ -200,8 +200,7 @@ class FakeSessionService implements SessionService {
   Stream<UserRole> watchRole() => Stream.value(role);
 }
 
-/// Yer tutucu mekânlar; konumlar gerçek değildir. Kişi 4'ün verisi gelince
-/// kaldırılacak. nodeId'ler campus_graph.json örneğiyle eşleşir.
+/// Testlerin 4 noktalı küçük haritası (ornek_harita.json) için mekânlar.
 const samplePlaces = [
   Place(
     id: 'ornek-yurt',

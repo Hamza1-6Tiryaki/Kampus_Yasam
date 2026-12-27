@@ -5,7 +5,7 @@ Bu belge, ATADEV27 Atatürk Üniversitesi canlı kampüs haritası (`kampus_yasa
 > **Değişmez Ürün Kuralları (`AGENTS.md`)**
 > - Rota **yalnızca 2 farklı kullanıcının** doğruladığı ihbarla değişir (ihbarı açan dahil). Demoda da eşik düşürülmez.
 > - **Sıcak** ve **Engelsiz** birlikte açılabilen iki bağımsız seçenektir. Uygun yol yoksa güvensiz yol önerilmez, kullanıcı açıkça uyarılır.
-> - OSM harita karoları pakete gömülmez; çevrimdışı zemin `campus_graph.json` / `campus_graph_atauni.json` üzerinden çizilir.
+> - OSM harita karoları pakete gömülmez; çevrimdışı zemin `campus_graph.json` üzerinden çizilir.
 > - Haritada OpenStreetMap atfı görünür; `userAgentPackageName` değeri `com.kampusyasam.kampus_yasam` olur.
 > - Örnek veriler gerçek veriymiş gibi sunulmaz.
 
@@ -27,7 +27,7 @@ Bu belge, ATADEV27 Atatürk Üniversitesi canlı kampüs haritası (`kampus_yasa
 
 Her iki test telefonunda Wi-Fi ve mobil veri kapatılarak (**Uçak Modu AÇIK**) aşağıdakiler tek tek doğrulanır:
 
-- [ ] **Çevrimdışı Zemin Çizimi:** Karo indirme başarısız olduğunda harita beyaz/boş kalmaz; `campus_graph_atauni.json` / `campus_graph.json` tabanlı kampüs yol ağı ve düğümler okunaklı biçimde çizilir.
+- [ ] **Çevrimdışı Zemin Çizimi:** Karo indirme başarısız olduğunda harita beyaz/boş kalmaz; `campus_graph.json` / `campus_graph.json` tabanlı kampüs yol ağı ve düğümler okunaklı biçimde çizilir.
 - [ ] **OSM Atıf & User-Agent:** Harita köşesinde OpenStreetMap atfı görünür; ağ açıkken karo istekleri `com.kampusyasam.kampus_yasam` kimliği ile gider, önceden gömülü OSM karosu bulunmaz.
 - [ ] **Dijkstra Performansı (`~5 ms`):** 54 düğüm / 79 kenar üzerinde `Sıcak`, `Engelsiz`, `Sıcak + Engelsiz` ve `En Kısa` geçişleri takılmadan (`< 5 ms`) yeniden hesaplanır.
 - [ ] **Güvensiz Yol Önermeme Kuralı:** `Engelsiz` açıkken merdivenli veya tehlikeli rampalı tüm alternatifler kapandığında rota çizilmez; kullanıcıya güvenli yol bulunamadığı açıkça söylenir.

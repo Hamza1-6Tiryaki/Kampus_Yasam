@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:math';
 
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_mlkit_image_labeling/google_mlkit_image_labeling.dart';
@@ -30,28 +31,30 @@ Future<String> loadInstallId() async {
   return id;
 }
 
-/// Cihazın konumu. İzin yoksa ya da konum kapalıysa akış hata verir; uydurma
-/// bir konum göstermez.
-class GpsLocationSource implements LocationSource {
-  const GpsLocationSource();
+const _lastPositionMaxAge = Duration(minutes: 10);
 
-  @override
-  Stream<LatLng> watchPosition() async* {
-    if (!await Geolocator.isLocationServiceEnabled()) {
-      throw const LocationServiceDisabledException();
-    }
-    var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-    }
-    if (permission == LocationPermission.denied ||
-        permission == LocationPermission.deniedForever) {
-      throw const PermissionDeniedException('Konum izni verilmedi.');
-    }
-    yield* Geolocator.getPositionStream(
-      locationSettings: const LocationSettings(distanceFilter: 5),
-    ).map((p) => LatLng(p.latitude, p.longitude));
+/// Cihazın konumu. İzin yoksa ya da konum kapalıysa akış hata verir.
+Stream<LatLng> gpsPositions() async* {
+  if (!await Geolocator.isLocationServiceEnabled()) {
+    throw const LocationServiceDisabledException();
   }
+  var permission = await Geolocator.checkPermission();
+  if (permission == LocationPermission.denied) {
+    permission = await Geolocator.requestPermission();
+  }
+  if (permission == LocationPermission.denied ||
+      permission == LocationPermission.deniedForever) {
+    throw const PermissionDeniedException('Konum izni verilmedi.');
+  }
+  // Bina içinde ilk ölçüm uzun sürebilir; yakın zamandaki konumla başla.
+  final last = await Geolocator.getLastKnownPosition();
+  if (last != null &&
+      DateTime.now().difference(last.timestamp) < _lastPositionMaxAge) {
+    yield LatLng(last.latitude, last.longitude);
+  }
+  yield* Geolocator.getPositionStream(
+    locationSettings: const LocationSettings(distanceFilter: 5),
+  ).map((p) => LatLng(p.latitude, p.longitude));
 }
 
 /// Okuma bitene kadar bekler; böylece "Durdur" düğmesi doğru görünür.
@@ -80,14 +83,44 @@ class FlutterTtsBackend implements TtsBackend {
 }
 
 /// Yalnızca kamera; galeriden seçim yoktur.
-Future<String?> captureLivePhoto() async {
-  final photo = await ImagePicker().pickImage(
-    source: ImageSource.camera,
-    maxWidth: AppConfig.maxPhotoDimensionPx.toDouble(),
-    maxHeight: AppConfig.maxPhotoDimensionPx.toDouble(),
-    imageQuality: AppConfig.photoCompressQuality,
+Future<String?> captureLivePhoto() async =>
+    (await ImagePicker().pickImage(source: ImageSource.camera))?.path;
+
+Future<String> compressPhoto(
+  String inputPath, {
+  required int maxDimensionPx,
+  required int quality,
+}) async {
+  final output = await FlutterImageCompress.compressAndGetFile(
+    inputPath,
+    '$inputPath.kucuk.jpg',
+    minWidth: maxDimensionPx,
+    minHeight: maxDimensionPx,
+    quality: quality,
   );
-  return photo?.path;
+  return output?.path ?? inputPath;
+}
+
+/// Ön filtreden geçen fotoğrafı küçültür; Cloudinary ayarlıysa yükler ve
+/// bağlantısını, değilse telefondaki dosyayı verir.
+class UploadingPhotoCapture implements PhotoCapture {
+  const UploadingPhotoCapture(this._capture, this._media);
+
+  final PhotoCapture _capture;
+  final MediaService _media;
+
+  @override
+  Future<PhotoResult> captureAndCheck() async {
+    final result = await _capture.captureAndCheck();
+    final path = result.path;
+    if (result.check != PhotoCheck.accepted || path == null) return result;
+    final upload = await _media.uploadPhoto(path);
+    return PhotoResult(
+      result.check,
+      path: upload.urlOrLocalPath,
+      labels: result.labels,
+    );
+  }
 }
 
 Future<List<DetectedImageLabel>> labelImageOnDevice(String path) async {

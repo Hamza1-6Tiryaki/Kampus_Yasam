@@ -1,56 +1,104 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kampus_yasam/config/app_config.dart';
 import 'package:kampus_yasam/contracts/contracts.dart';
-import 'package:kampus_yasam/core/fakes/fake_services.dart';
 import 'package:kampus_yasam/core/providers.dart';
-import 'package:latlong2/latlong.dart';
+import 'package:kampus_yasam/services/services.dart';
 
-import 'support/sample_campus.dart';
+import 'support/fake_services.dart';
 
-/// Jüri demosu: ihbar, ikinci onay, rota kayması, görevlinin çözmesi.
+/// Jüri demosu, uygulamanın gerçek servisleri ve gerçek kampüs verisiyle:
+/// ihbar, ikinci onay, rota kayması, görevlinin çözmesi.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('rota ikinci onayla kayar, görevli çözünce geri döner', () async {
-    final phone1 = ProviderContainer(overrides: sampleOverrides);
-    addTearDown(phone1.dispose);
-    phone1.listen(routeResultProvider, (_, _) {});
-    phone1.read(routeOptionsProvider.notifier).state = const RouteOptions(
-      warm: true,
-      accessible: true,
-    );
-    phone1.read(destinationProvider.notifier).state = samplePlaces.firstWhere(
-      (p) => p.id == 'ornek-kutuphane',
-    );
+  test(
+    'KYK - Fuat Sezgin rotası ikinci onayla kayar, çözülünce döner',
+    () async {
+      // Yalnızca telefonun donanımı taklit edilir.
+      final phone1 = ProviderContainer(
+        overrides: [
+          installIdProvider.overrideWithValue('telefon1'),
+          locationSourceProvider.overrideWith((ref) {
+            final source = CampusLocationSource(waitForGps: true);
+            ref.onDispose(source.dispose);
+            return source;
+          }),
+          voiceGuideProvider.overrideWithValue(FakeVoiceGuide()),
+        ],
+      );
+      addTearDown(phone1.dispose);
+      phone1.listen(routeResultProvider, (_, _) {});
+      phone1.read(demoWaypointProvider.notifier).state = AppConfig.demoWaypoints
+          .firstWhere((w) => w.nodeId == 'n_kyk_yurtlar');
+      phone1.read(routeOptionsProvider.notifier).state = const RouteOptions(
+        warm: true,
+        accessible: true,
+      );
+      final repository =
+          phone1.read(placeRepositoryProvider) as CampusPlaceRepository;
+      final places = await repository.watchPlaces().firstWhere(
+        (p) => p.isNotEmpty,
+      );
+      expect(places, hasLength(13));
+      phone1.read(destinationProvider.notifier).state = places.firstWhere(
+        (p) => p.nodeId == 'n_fuat_sezgin',
+      );
 
-    Future<List<String>> route() async {
+      Future<CampusRoute> route() async {
+        await pumpEventQueue();
+        return (await phone1.read(routeResultProvider.future))!.route!;
+      }
+
+      final original = await route();
+      expect(original.nodeIds.first, 'n_kyk_yurtlar');
+      expect(original.nodeIds.last, 'n_fuat_sezgin');
+
+      final reports1 =
+          phone1.read(reportRepositoryProvider) as CampusReportRepository;
+      CampusReportRepository other(
+        String id, [
+        UserRole r = UserRole.student,
+      ]) => CampusReportRepository(
+        session: SessionServiceImpl(userId: id, role: r),
+        store: reports1.store,
+      );
+      final icy = original.edgeIds[original.edgeIds.length ~/ 2];
+      final id = await other('telefon2').submit(
+        ReportDraft(
+          type: ReportType.ice,
+          position: original.points[original.points.length ~/ 2],
+          severity: 5,
+          nearestEdgeId: icy,
+        ),
+      );
+      expect((await route()).edgeIds, original.edgeIds, reason: 'tek ihbar');
+
+      await reports1.vote(id, stillThere: true);
+      expect((await route()).edgeIds, isNot(contains(icy)));
+
+      await other('gorevli', UserRole.staff).resolve(id);
+      expect((await route()).edgeIds, original.edgeIds);
+    },
+  );
+
+  test(
+    'GPS yokken konum uydurulmaz; Sunum Modu kapanınca eskiye dönülmez',
+    () async {
+      final source = CampusLocationSource(
+        realGpsStream: Stream.error(Exception('izin yok')),
+        waitForGps: true,
+      );
+      addTearDown(source.dispose);
       await pumpEventQueue();
-      return (await phone1.read(routeResultProvider.future))!.route!.edgeIds;
-    }
-
-    expect(await route(), ['e1', 'e2']);
-
-    final backend = phone1.read(fakeBackendProvider);
-    final planner = await phone1.read(routePlannerProvider.future);
-    const spot = LatLng(39.9015, 41.2410);
-    final id = await FakeReportRepository(backend, 'telefon2').submit(
-      ReportDraft(
-        type: ReportType.ice,
-        position: spot,
-        severity: 4,
-        nearestEdgeId: planner.nearestEdgeId(spot),
-      ),
-    );
-    expect(await route(), ['e1', 'e2'], reason: 'tek ihbar rotayı değiştirmez');
-
-    await phone1.read(reportRepositoryProvider).vote(id, stillThere: true);
-    expect(await route(), ['e3', 'e4']);
-
-    await FakeReportRepository(
-      backend,
-      'gorevli',
-      role: UserRole.staff,
-    ).resolve(id);
-    expect(await route(), ['e1', 'e2']);
-  });
+      await expectLater(source.watchPosition().first, throwsException);
+      source.setSimulatedWaypoint(AppConfig.demoWaypoints.first);
+      expect(
+        await source.watchPosition().first,
+        AppConfig.demoWaypoints.first.position,
+      );
+      source.setSimulatedWaypoint(null);
+      await expectLater(source.watchPosition().first, throwsException);
+    },
+  );
 }

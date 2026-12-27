@@ -6,7 +6,7 @@ Kesin tanımlar `lib/contracts/` içindedir; burada kimin neyi sağlayacağı ya
 
 `lib/contracts/services.dart` içindeki arayüzleri uygula: `ReportRepository`, `PlaceRepository`,
 `PhotoCapture`, `VoiceGuide`, `LocationSource`, `SessionService`.
-Beklenen davranışın örneği `lib/core/fakes/fake_services.dart`, testi `test/contracts_test.dart`.
+Beklenen davranışın örneği `test/support/fake_services.dart`, testi `test/contracts_test.dart`.
 
 - `confirmCount` farklı kullanıcı sayısıdır ve ihbarı açan kişiyle 1'den başlar. 2 olunca ihbar doğrulanır.
 - 2 farklı kullanıcı "Temizlendi" derse ihbar kapanır.
@@ -29,7 +29,7 @@ Kalan iş, iki telefon senkronu:
 
 ## Kişi 4: veri
 
-`assets/data/campus_graph_atauni.json` OpenStreetMap'ten alınmış gerçek haritadır; `test/campus_data_test.dart`
+`assets/data/campus_graph.json` OpenStreetMap'ten alınmış gerçek haritadır; `test/campus_data_test.dart`
 ve `test/real_campus_test.dart` her değişiklikte denetler. Merdiven, rampa ve `exposure` değerleri yerinde
 doğrulanmalıdır.
 

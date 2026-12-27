@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kampus_yasam/contracts/contracts.dart';
-import 'package:kampus_yasam/core/fakes/fake_services.dart';
 import 'package:kampus_yasam/core/providers.dart';
 import 'package:kampus_yasam/map/map_tiles.dart';
 import 'package:kampus_yasam/ui/screens/home_screen.dart';
@@ -13,6 +12,7 @@ import 'package:kampus_yasam/ui/sheets/report_sheet.dart';
 import 'package:kampus_yasam/ui/theme/winter_theme.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../support/fake_services.dart';
 import '../support/sample_campus.dart';
 
 const _testGraph = CampusGraph(
