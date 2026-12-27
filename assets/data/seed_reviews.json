@@ -1,0 +1,234 @@
+[
+  {
+    "id": "rev_01",
+    "placeId": "p_fuat_sezgin",
+    "text": "2. kat tamamen dolu, prizli tek masa kalmamış. Giriş koridorunda da ses çok fazla, Garaj'a geçiyorum.",
+    "rating": 2,
+    "tags": [
+      "Dolu",
+      "Priz Yok",
+      "Gürültülü"
+    ],
+    "createdAt": "2026-12-27T11:32:00Z",
+    "photoUrl": null
+  },
+  {
+    "id": "rev_02",
+    "placeId": "p_fuat_sezgin",
+    "text": "Sabah 09:30'da geldim ama boş sandalye yok. Eduroam da 3. katta sürekli kopuyor, mobil veriye geçtim.",
+    "rating": 2,
+    "tags": [
+      "Dolu",
+      "Eduroam Yavaş"
+    ],
+    "createdAt": "2026-12-27T10:45:00Z",
+    "photoUrl": null
+  },
+  {
+    "id": "rev_03",
+    "placeId": "p_fuat_sezgin",
+    "text": "Kışın içi çok sıcak ve ferah ama final haftasında yer bulmak imkânsız, çanta bırakıp gidenler fazla.",
+    "rating": 3,
+    "tags": [
+      "Sıcak",
+      "Dolu"
+    ],
+    "createdAt": "2026-12-27T09:50:00Z",
+    "photoUrl": null
+  },
+  {
+    "id": "rev_04",
+    "placeId": "p_garaj_okuma",
+    "text": "Arka taraftaki masalar bomboş ve neredeyse her sırada priz var! Fuat Sezgin'den geldim, çıt çıkmıyor.",
+    "rating": 5,
+    "tags": [
+      "Sakin",
+      "Priz Var",
+      "Sessiz"
+    ],
+    "createdAt": "2026-12-27T11:44:00Z",
+    "photoUrl": null
+  },
+  {
+    "id": "rev_05",
+    "placeId": "p_garaj_okuma",
+    "text": "1000 kişilik alan hakkını veriyor. Eduroam burada çok hızlı çekiyor, akşam 20:00'ye kadar rahat çalışılır.",
+    "rating": 5,
+    "tags": [
+      "Eduroam Hızlı",
+      "Sakin",
+      "Priz Var"
+    ],
+    "createdAt": "2026-12-27T11:15:00Z",
+    "photoUrl": null
+  },
+  {
+    "id": "rev_06",
+    "placeId": "p_garaj_okuma",
+    "text": "Mediko kapalı rampasından rüzgâr yemeden geldim. Giriş biraz serin ama orta bloklar gayet sıcak ve sessiz.",
+    "rating": 4,
+    "tags": [
+      "Sessiz",
+      "Korunaklı Ulaşım"
+    ],
+    "createdAt": "2026-12-27T10:20:00Z",
+    "photoUrl": null
+  },
+  {
+    "id": "rev_07",
+    "placeId": "p_merkezi_yemekhane",
+    "text": "12:15 itibarıyla sıra dış kapıya kadar uzadı, en az 18 dk beklenir. Girişteki DOA makinesi de arızalı.",
+    "rating": 2,
+    "tags": [
+      "Sıra Uzun",
+      "DOA Bozuk"
+    ],
+    "createdAt": "2026-12-27T11:50:00Z",
+    "photoUrl": null
+  },
+  {
+    "id": "rev_08",
+    "placeId": "p_merkezi_yemekhane",
+    "text": "Bugünkü etli güveç ve ezogelin çok sıcak çıktı. 11:40 gibi gelirseniz hiç beklemeden geçiyorsunuz.",
+    "rating": 4,
+    "tags": [
+      "Yemek Sıcak",
+      "Erken Gel"
+    ],
+    "createdAt": "2026-12-27T11:38:00Z",
+    "photoUrl": null
+  },
+  {
+    "id": "rev_09",
+    "placeId": "p_merkezi_yemekhane",
+    "text": "Vejetaryen tabak isteyenler sağdaki 2. turnikeden geçsin, hızlı ilerliyor. Kadayıf dolması güzeldi.",
+    "rating": 3,
+    "tags": [
+      "Vejetaryen Var",
+      "Yoğun"
+    ],
+    "createdAt": "2026-12-27T11:25:00Z",
+    "photoUrl": null
+  },
+  {
+    "id": "rev_10",
+    "placeId": "p_muhendislik_yemek",
+    "text": "Merkezi Yemekhane kuyruğunu görünce buraya geçtim, 5 dakikada yemeğimi aldım. Menü birebir aynı.",
+    "rating": 4,
+    "tags": [
+      "Sıra Kısa",
+      "Sakin"
+    ],
+    "createdAt": "2026-12-27T11:46:00Z",
+    "photoUrl": null
+  },
+  {
+    "id": "rev_11",
+    "placeId": "p_ring_kutuphane",
+    "text": "Az önce hem kampüs ringi hem K6 arka arkaya geçti, yaklaşık 4 dk oldu. Durakta kalabalık azaldı.",
+    "rating": 4,
+    "tags": [
+      "Ring Teyitli",
+      "K6 Geçti"
+    ],
+    "createdAt": "2026-12-27T11:52:00Z",
+    "photoUrl": null
+  },
+  {
+    "id": "rev_12",
+    "placeId": "p_ring_yemekhane",
+    "text": "Öğle çıkışı durak çok yoğun, KYK yönü ringi dolu geçti. 10 dk sonraki ek seferi beklemek daha mantıklı.",
+    "rating": 3,
+    "tags": [
+      "Yoğun",
+      "Ring Teyitli"
+    ],
+    "createdAt": "2026-12-27T11:49:00Z",
+    "photoUrl": null
+  },
+  {
+    "id": "rev_13",
+    "placeId": "p_ring_kyk",
+    "text": "KYK önünden ring 3 dk önce kalktı, kapalı kabin soğuk rüzgârı iyi kesiyor. Sabah 08:10 çok kalabalık.",
+    "rating": 4,
+    "tags": [
+      "Ring Teyitli",
+      "Kapalı Durak"
+    ],
+    "createdAt": "2026-12-27T11:53:00Z",
+    "photoUrl": null
+  },
+  {
+    "id": "rev_14",
+    "placeId": "p_ring_muhendislik",
+    "text": "Batı kampüs ringi 9 dk önce geçti, Hukuk ve Ziraat yönüne gidecekler biraz erken çıksın.",
+    "rating": 4,
+    "tags": [
+      "Ring Teyitli",
+      "Batı Kampüs"
+    ],
+    "createdAt": "2026-12-27T11:47:00Z",
+    "photoUrl": null
+  },
+  {
+    "id": "rev_15",
+    "placeId": "p_ring_rektorluk",
+    "text": "K6 ve kampüs ringi 5 dk önce duraktan ayrıldı. Meydan çok rüzgârlı, Kütüphane'ye kapalı geçitten yürüyün.",
+    "rating": 4,
+    "tags": [
+      "Ring Teyitli",
+      "Rüzgârlı"
+    ],
+    "createdAt": "2026-12-27T11:51:00Z",
+    "photoUrl": null
+  },
+  {
+    "id": "rev_16",
+    "placeId": "p_muhendislik",
+    "text": "Güney kapalı alt geçit donmuyor, merdiven yerine burayı kullanın. Zemin katta prizli oturma alanı açık.",
+    "rating": 4,
+    "tags": [
+      "Priz Var",
+      "Korunaklı Geçit"
+    ],
+    "createdAt": "2026-12-27T11:30:00Z",
+    "photoUrl": null
+  },
+  {
+    "id": "rev_17",
+    "placeId": "p_kyk_yurtlar",
+    "text": "Akşamları yurt bloklarında Eduroam hızı düşüyor. Sabah kuzey yokuşu buzlu oluyor, ring koridoru daha güvenli.",
+    "rating": 3,
+    "tags": [
+      "Eduroam Yavaş",
+      "Buzlanma Uyarısı"
+    ],
+    "createdAt": "2026-12-27T11:10:00Z",
+    "photoUrl": null
+  },
+  {
+    "id": "rev_18",
+    "placeId": "p_milli_teknoloji",
+    "text": "Hackathon ve proje çalışmaları için mükemmel! Fiber internet, bol priz ve sessiz ekip masaları hazır.",
+    "rating": 5,
+    "tags": [
+      "Priz Var",
+      "Eduroam Hızlı",
+      "Sessiz"
+    ],
+    "createdAt": "2026-12-27T11:55:00Z",
+    "photoUrl": null
+  },
+  {
+    "id": "rev_19",
+    "placeId": "p_kampus_kafe",
+    "text": "Mediko kapalı koridorundan çıkmadan sıcak çay alabilirsiniz. Öğle arası biraz kalabalık ama prizler çalışıyor.",
+    "rating": 4,
+    "tags": [
+      "Sıcak",
+      "Priz Var"
+    ],
+    "createdAt": "2026-12-27T11:40:00Z",
+    "photoUrl": null
+  }
+]
