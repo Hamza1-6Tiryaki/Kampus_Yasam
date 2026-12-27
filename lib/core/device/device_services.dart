@@ -68,10 +68,37 @@ class FlutterTtsBackend implements TtsBackend {
     required double volume,
   }) async {
     await _tts.awaitSpeakCompletion(true);
+    await _selectEngineFor(language);
     await _tts.setLanguage(language);
     await _tts.setSpeechRate(speechRate);
     await _tts.setPitch(pitch);
     await _tts.setVolume(volume);
+  }
+
+  /// Telefonun seçili ses motoru [language] dilini bilmiyorsa (ör. Samsung'un
+  /// motorunda Türkçe yok) bilen başka bir motora geçer. Hiçbiri bilmiyorsa
+  /// seçili motora döner.
+  Future<void> _selectEngineFor(String language) async {
+    if (await _tts.isLanguageAvailable(language) == true) return;
+    final Object? selected = await _tts.getDefaultEngine;
+    final engines = (await _tts.getEngines as List<Object?>? ?? const [])
+        .whereType<String>();
+    for (final engine in engines.where((e) => e != selected)) {
+      if (await _tryEngine(engine) &&
+          await _tts.isLanguageAvailable(language) == true) {
+        return;
+      }
+    }
+    if (selected is String) await _tryEngine(selected);
+  }
+
+  Future<bool> _tryEngine(String engine) async {
+    try {
+      await _tts.setEngine(engine).timeout(const Duration(seconds: 5));
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   @override
