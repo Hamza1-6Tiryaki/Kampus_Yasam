@@ -41,6 +41,13 @@ class _ReportDetailSheetState extends ConsumerState<ReportDetailSheet> {
           _busy = false;
         });
       }
+    } on NotAllowedException catch (e) {
+      if (mounted) {
+        setState(() {
+          _message = e.message;
+          _busy = false;
+        });
+      }
     } catch (_) {
       if (mounted) {
         setState(() {

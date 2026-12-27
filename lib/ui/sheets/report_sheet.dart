@@ -97,6 +97,14 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
             );
           }
       }
+    } on NotAllowedException catch (e) {
+      if (mounted) {
+        setState(() {
+          _message = e.message;
+          _isError = true;
+          _busy = false;
+        });
+      }
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -122,6 +130,14 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
           .vote(duplicate.id, stillThere: stillThere);
       if (mounted) {
         Navigator.of(context).maybePop('Oyun kaydedildi.');
+      }
+    } on NotAllowedException catch (e) {
+      if (mounted) {
+        setState(() {
+          _message = e.message;
+          _isError = true;
+          _busy = false;
+        });
       }
     } catch (_) {
       if (mounted) {
@@ -189,7 +205,9 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
                         _TypeButton(
                           type: type,
                           selected: _type == type,
-                          onTap: () => setState(() => _type = type),
+                          onTap: () {
+                            if (!_busy) setState(() => _type = type);
+                          },
                         ),
                     ],
                   ),
@@ -223,7 +241,9 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
                             ),
                             child: InkWell(
                               borderRadius: BorderRadius.circular(12),
-                              onTap: () => setState(() => _severity = level),
+                              onTap: () {
+                                if (!_busy) setState(() => _severity = level);
+                              },
                               child: ConstrainedBox(
                                 constraints: const BoxConstraints(
                                   minWidth: 48,

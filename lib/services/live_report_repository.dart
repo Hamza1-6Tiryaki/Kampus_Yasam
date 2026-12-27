@@ -25,6 +25,7 @@ class LiveReportRepository implements ReportRepository {
   /// İlk okuma sonuçlanana kadar null.
   List<Report>? _reports;
   int _latestRequest = 0;
+  int _latestSuccess = 0;
 
   Future<void> _refresh() async {
     final request = ++_latestRequest;
@@ -37,9 +38,17 @@ class LiveReportRepository implements ReportRepository {
     } catch (_) {
       // Durum watchConnected ile ekranda gösterilir.
     }
-    // Geç gelen eski cevap yenisini ezmesin.
-    if (request != _latestRequest || _updates.isClosed) return;
-    _reports = fresh ?? _reports ?? const [];
+    if (_updates.isClosed) return;
+    if (fresh != null) {
+      // Geç gelen eski cevap yenisini ezmesin.
+      if (request < _latestSuccess) return;
+      _latestSuccess = request;
+      _reports = fresh;
+    } else if (_reports == null && request == _latestRequest) {
+      _reports = const [];
+    } else {
+      return;
+    }
     _updates.add(null);
   }
 

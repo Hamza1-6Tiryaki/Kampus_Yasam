@@ -89,7 +89,7 @@ class DemoPanelSheet extends ConsumerWidget {
             const SizedBox(height: 6),
             Text(
               'Görevli rolü ihbarlarda "Tuzlandı / Çözüldü" düğmesini gösterir. '
-              'Gerçek yetki sunucuda denetlenmelidir.',
+              'Yetkiyi sunucu denetler.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 16),

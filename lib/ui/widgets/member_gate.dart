@@ -36,8 +36,8 @@ Future<bool> ensureMember(BuildContext context, WidgetRef ref) async {
     ),
   );
   if (wantsToAddEmail != true || !context.mounted) return false;
-  await Navigator.of(
+  final saved = await Navigator.of(
     context,
-  ).push(MaterialPageRoute<void>(builder: (_) => const AuthScreen()));
-  return allowed();
+  ).push(MaterialPageRoute<bool>(builder: (_) => const AuthScreen()));
+  return saved ?? allowed();
 }

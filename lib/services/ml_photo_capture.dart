@@ -152,6 +152,7 @@ class MlLabelFilter {
     'sled',
     'sledding',
     'snowboarding',
+    'bus',
   };
 
   /// Tek başına tehlike göstermeyen ama dış mekânda çekildiğini gösterenler.
@@ -189,7 +190,6 @@ class MlLabelFilter {
     'bridge',
     'track',
     'bench',
-    'bus',
     'car',
     'van',
     'vehicle',

@@ -14,7 +14,8 @@ abstract interface class LiveBackend {
 
   Future<List<Map<String, dynamic>>> fetch(LiveTable table);
 
-  /// Sunucu fonksiyonunu çağırır. Yetki yoksa [NotAllowedException].
+  /// Sunucu fonksiyonunu çağırır. Kural izin vermiyorsa nedenini yazan
+  /// [NotAllowedException].
   Future<Object?> call(String function, Map<String, Object?> params);
 
   /// Yeniden okunması gereken tablolar.
@@ -97,7 +98,10 @@ class SupabaseBackend implements LiveBackend {
     } on PostgrestException catch (e) {
       // Sunucu cevap verdi ama isteği reddetti.
       _setConnected(true);
-      if (e.code == '42501') throw NotAllowedException(e.message);
+      // P0001 ve P0002: SQL fonksiyonlarının kullanıcıya yazdığı mesajlar.
+      if (const ['42501', 'P0001', 'P0002'].contains(e.code)) {
+        throw NotAllowedException(e.message);
+      }
       rethrow;
     } catch (_) {
       _setConnected(false);
@@ -120,7 +124,7 @@ class SupabaseBackend implements LiveBackend {
             .select()
             .eq('status', 'active')
             .gt('expires_at', DateTime.now().toUtc().toIso8601String())
-            .order('created_at')
+            .order('created_at', ascending: false)
             .limit(500),
       LiveTable.pulses => _client.from('place_pulses').select(),
       LiveTable.reviews =>

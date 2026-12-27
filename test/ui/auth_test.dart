@@ -48,6 +48,25 @@ class _FakeAuth implements AuthService {
   Future<void> signOut() async => _set('cikis', null);
 }
 
+/// Hesap değişikliğini ve çıkışı geç bildiren yavaş bağlantı.
+class _SlowAuth extends _FakeAuth {
+  _SlowAuth({super.account});
+
+  static const _delay = Duration(milliseconds: 300);
+
+  @override
+  Stream<Account?> watchAccount() => super.watchAccount().asyncMap((a) async {
+    if (a?.isMember ?? false) await Future<void>.delayed(_delay);
+    return a;
+  });
+
+  @override
+  Future<void> signOut() async {
+    await Future<void>.delayed(_delay);
+    await super.signOut();
+  }
+}
+
 const _mail = 'ayse@ogr.atauni.edu.tr';
 const _mail2 = 'mehmet@atauni.edu.tr';
 
@@ -140,6 +159,30 @@ void main() {
     await tester.enterText(find.byKey(const Key('eposta')), _mail);
     await _tap(tester, _button);
     expect(find.text('Yeni ihbar'), findsOneWidget);
+  });
+
+  testWidgets('hesap bilgisi geç gelse de ihbar yarıda kalmaz', (tester) async {
+    await _open(tester, _SlowAuth(account: const Account()));
+    await _tap(tester, _reportButton);
+    await _tap(tester, find.text('E-posta ekle'));
+    await tester.enterText(find.byKey(const Key('eposta')), _mail);
+    await _tap(tester, _button);
+    expect(find.text('Yeni ihbar'), findsOneWidget);
+  });
+
+  testWidgets('çıkışa iki kez basmak tek çıkış yapar', (tester) async {
+    final auth = _SlowAuth(account: const Account(email: _mail));
+    await _open(tester, auth);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    await _tap(tester, find.byTooltip('Hesabım'));
+    final at = tester.getCenter(find.text('Çıkış yap'));
+    await tester.tapAt(at);
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tapAt(at);
+    await tester.pumpAndSettle(const Duration(milliseconds: 400));
+    expect(auth.calls, ['cikis']);
+    expect(find.text('Misafir olarak haritaya bak'), findsOneWidget);
   });
 
   testWidgets('oturumu açık olan doğrudan haritaya girer', (tester) async {

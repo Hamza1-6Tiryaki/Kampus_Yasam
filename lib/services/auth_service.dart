@@ -73,6 +73,8 @@ class SupabaseAuthService implements AuthService {
           .eq('user_id', userId)
           .maybeSingle()
           .timeout(_timeout);
+      // Beklerken kullanıcı e-postasını kaydetmiş olabilir; onu ezme.
+      if (_profileEmails.containsKey(userId)) return;
       final email = row?['email'] as String?;
       _profileEmails[userId] = (email != null && email.isNotEmpty)
           ? email

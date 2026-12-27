@@ -15,18 +15,23 @@ class LivePlaceRepository implements PlaceRepository {
   final LiveBackend _backend;
   final _updates = StreamController<void>.broadcast();
   late final StreamSubscription<LiveTable> _changes;
+  final _latestRequest = <LiveTable, int>{};
+  final _latestSuccess = <LiveTable, int>{};
   Map<String, PlacePulse> _pulses = const {};
   Map<String, List<Review>> _reviews = const {};
 
   Future<void> _refresh(LiveTable table) async {
     if (table == LiveTable.reports) return;
+    final request = _latestRequest[table] = (_latestRequest[table] ?? 0) + 1;
     final List<Map<String, dynamic>> rows;
     try {
       rows = await _backend.fetch(table);
     } catch (_) {
       return; // Son bilinen değerler kalır.
     }
-    if (_updates.isClosed) return;
+    // Geç gelen eski cevap yenisini ezmesin.
+    if (_updates.isClosed || request < (_latestSuccess[table] ?? 0)) return;
+    _latestSuccess[table] = request;
     if (table == LiveTable.pulses) {
       _pulses = {
         for (final row in rows) row['place_id'] as String: _parsePulse(row),

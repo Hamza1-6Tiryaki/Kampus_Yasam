@@ -52,8 +52,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     }
   }
 
+  /// Ayrı sayfa olarak açıldıysa başarıyı çağırana bildirerek kapanır.
   void _closeIfPushed() {
-    if (mounted && Navigator.of(context).canPop()) Navigator.of(context).pop();
+    if (mounted && Navigator.of(context).canPop()) {
+      Navigator.of(context).pop(true);
+    }
   }
 
   Future<void> _submit() async {

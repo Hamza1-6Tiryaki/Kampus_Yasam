@@ -222,8 +222,10 @@ class _CampusMapState extends ConsumerState<CampusMap> {
                 ),
           ],
         ),
-        if (places.hasError || reports.hasError || user.hasError)
-          const _Notice('Bazı harita bilgileri yüklenemedi.'),
+        if (places.hasError || reports.hasError)
+          const _Notice('Bazı harita bilgileri yüklenemedi.')
+        else if (user.hasError)
+          const _Notice('Konumun alınamıyor. Konumu açıp izin ver.'),
         const SafeArea(
           child: Align(
             alignment: Alignment.bottomRight,
@@ -247,11 +249,24 @@ class _Notice extends StatelessWidget {
   final String message;
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: Semantics(
-      liveRegion: true,
-      child: Material(
-        child: Padding(padding: const EdgeInsets.all(8), child: Text(message)),
+  Widget build(BuildContext context) => SafeArea(
+    child: Align(
+      alignment: Alignment.bottomLeft,
+      child: Padding(
+        // Altta OpenStreetMap atfı, sağda ihbar düğmesi var.
+        padding: const EdgeInsets.fromLTRB(12, 0, 0, 36),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 170),
+          child: Semantics(
+            liveRegion: true,
+            child: Material(
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Text(message),
+              ),
+            ),
+          ),
+        ),
       ),
     ),
   );
