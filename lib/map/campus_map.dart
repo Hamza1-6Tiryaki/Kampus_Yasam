@@ -52,9 +52,13 @@ class _CampusMapState extends ConsumerState<CampusMap> {
     ];
     if (points.isEmpty) return;
     _framedDestinationId = destinationId;
-    // Rota paneli açılıp harita küçüldükten sonra ölçülmeli.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+    // Rota paneli açılıp harita küçüldükten sonra ölçülmeli. Harita, boyut
+    // değişikliğini kare bitince eski yakınlıkla duyurur; ondan önce
+    // yaklaşılırsa yeni karolar iptal edilir ve zemin bulanık kalır.
+    WidgetsBinding.instance.endOfFrame.then((_) {
+      if (!mounted || ref.read(destinationProvider)?.id != destinationId) {
+        return;
+      }
       _controller.fitCamera(
         CameraFit.coordinates(
           coordinates: points,
@@ -64,6 +68,19 @@ class _CampusMapState extends ConsumerState<CampusMap> {
         ),
       );
     });
+  }
+
+  /// Binalar altta çizilir; rota açıkken yolu örtmesinler diye hedef dışındaki
+  /// binalar gizlenir.
+  List<Place> _visiblePlaces(List<Place>? places) {
+    final destinationId = ref.watch(destinationProvider)?.id;
+    bool isPlainBuilding(Place p) =>
+        p.category == PlaceCategory.building && p.id != destinationId;
+    final all = places ?? const <Place>[];
+    return [
+      if (destinationId == null) ...all.where(isPlainBuilding),
+      ...all.where((p) => !isPlainBuilding(p)),
+    ];
   }
 
   @override
@@ -172,7 +189,7 @@ class _CampusMapState extends ConsumerState<CampusMap> {
         ),
         MarkerLayer(
           markers: [
-            for (final place in places.valueOrNull ?? const <Place>[])
+            for (final place in _visiblePlaces(places.valueOrNull))
               if (layers.contains(
                 place.category == PlaceCategory.ringStop
                     ? MapLayer.ring

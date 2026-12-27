@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../contracts/contracts.dart';
+import '../../core/providers.dart';
 import '../widgets/ui_labels.dart';
 
 abstract final class WinterColors {
@@ -236,25 +238,29 @@ Color _reportAccent(ReportType type) => switch (type) {
   ReportType.ringSighting => WinterColors.ring,
 };
 
-class _PlacePin extends StatelessWidget {
+class _PlacePin extends ConsumerWidget {
   const _PlacePin({required this.place});
 
   final Place place;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final color = _placeColor(place.category);
+    // Çok sayıdaki bina, diğer mekânları örtmesin diye küçük çizilir.
+    final isSmall =
+        place.category == PlaceCategory.building &&
+        ref.watch(destinationProvider)?.id != place.id;
     return Semantics(
       button: true,
       label: '${place.name}, ${placeCategoryLabel(place.category)}',
       child: Center(
         child: Container(
-          width: 40,
-          height: 40,
+          width: isSmall ? 24 : 40,
+          height: isSmall ? 24 : 40,
           decoration: BoxDecoration(
             color: color,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.white, width: 2.5),
+            borderRadius: BorderRadius.circular(isSmall ? 7 : 12),
+            border: Border.all(color: Colors.white, width: isSmall ? 1.5 : 2.5),
             boxShadow: const [
               BoxShadow(
                 color: Color(0x550E1B2A),
@@ -266,7 +272,7 @@ class _PlacePin extends StatelessWidget {
           child: Icon(
             placeCategoryIcon(place.category),
             color: Colors.white,
-            size: 22,
+            size: isSmall ? 13 : 22,
           ),
         ),
       ),
