@@ -294,6 +294,21 @@ void main() {
     expect(find.text('Bu ihbar kapandı.'), findsOneWidget);
   });
 
+  testWidgets('geri tuşu önce aramayı, sonra rotayı kapatır', (tester) async {
+    final c = await _start(tester);
+    c.read(destinationProvider.notifier).state = _place(_library);
+    await tester.enterText(find.byType(TextField), 'yurt');
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Örnek Yurt'), findsNothing);
+    expect(c.read(destinationProvider), isNotNull);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(c.read(destinationProvider), isNull);
+    expect(find.text('İhbar et'), findsOneWidget);
+  });
+
   testWidgets('bozuk harita verisinde uygulama çökmez', (tester) async {
     final c = await _start(
       tester,

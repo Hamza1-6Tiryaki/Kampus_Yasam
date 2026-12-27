@@ -85,6 +85,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
+  void _clearSearch() {
+    _searchController.clear();
+    setState(() => _query = '');
+  }
+
   void _startReportAtUserLocation() {
     final position = ref.read(positionProvider).valueOrNull;
     if (position == null) {
@@ -124,82 +129,114 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final searchResults = _filterPlaces(places);
     final hasQuery = _query.trim().isNotEmpty;
 
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      body: Column(
-        children: [
-          Expanded(
-            child: MediaQuery.removePadding(
-              context: context,
-              removeBottom: destination != null,
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: CampusMap(
-                      style: campusMapStyle(context),
-                      layers: visibleLayers,
-                      onPlaceTap: _openPlaceSheet,
-                      onReportTap: _openReportDetailSheet,
-                      onLongPress: _openReportSheet,
+    return PopScope(
+      canPop: destination == null && !hasQuery,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (hasQuery) {
+          _clearSearch();
+        } else {
+          ref.read(destinationProvider.notifier).state = null;
+        }
+      },
+      child: Scaffold(
+        resizeToAvoidBottomInset: false,
+        body: Column(
+          children: [
+            Expanded(
+              child: MediaQuery.removePadding(
+                context: context,
+                removeBottom: destination != null,
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: CampusMap(
+                        style: campusMapStyle(context),
+                        layers: visibleLayers,
+                        onPlaceTap: _openPlaceSheet,
+                        onReportTap: _openReportDetailSheet,
+                        onLongPress: _openReportSheet,
+                      ),
                     ),
-                  ),
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    child: SafeArea(
-                      bottom: false,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Expanded(
-                                  child: Semantics(
-                                    textField: true,
-                                    label: 'Mekân ara',
-                                    child: TextField(
-                                      controller: _searchController,
-                                      focusNode: _searchFocus,
-                                      textInputAction: TextInputAction.search,
-                                      onChanged: (value) =>
-                                          setState(() => _query = value),
-                                      decoration: InputDecoration(
-                                        hintText: 'Mekân ara...',
-                                        prefixIcon: const Icon(
-                                          Icons.search_rounded,
-                                          color: WinterColors.ink,
-                                        ),
-                                        suffixIcon: hasQuery
-                                            ? Semantics(
-                                                button: true,
-                                                label: 'Aramayı temizle',
-                                                child: IconButton(
-                                                  onPressed: () {
-                                                    _searchController.clear();
-                                                    setState(() => _query = '');
-                                                  },
-                                                  tooltip: 'Temizle',
-                                                  icon: const Icon(
-                                                    Icons.close_rounded,
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: SafeArea(
+                        bottom: false,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Expanded(
+                                    child: Semantics(
+                                      textField: true,
+                                      label: 'Mekân ara',
+                                      child: TextField(
+                                        controller: _searchController,
+                                        focusNode: _searchFocus,
+                                        textInputAction: TextInputAction.search,
+                                        onChanged: (value) =>
+                                            setState(() => _query = value),
+                                        decoration: InputDecoration(
+                                          hintText: 'Mekân ara...',
+                                          prefixIcon: const Icon(
+                                            Icons.search_rounded,
+                                            color: WinterColors.ink,
+                                          ),
+                                          suffixIcon: hasQuery
+                                              ? Semantics(
+                                                  button: true,
+                                                  label: 'Aramayı temizle',
+                                                  child: IconButton(
+                                                    onPressed: _clearSearch,
+                                                    tooltip: 'Temizle',
+                                                    icon: const Icon(
+                                                      Icons.close_rounded,
+                                                    ),
                                                   ),
-                                                ),
-                                              )
-                                            : null,
+                                                )
+                                              : null,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                                const SizedBox(width: 8),
-                                Semantics(
-                                  button: true,
-                                  label: 'Sunum panelini aç',
+                                  const SizedBox(width: 8),
+                                  Semantics(
+                                    button: true,
+                                    label: 'Sunum panelini aç',
+                                    child: Material(
+                                      color: WinterColors.surface,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                        side: const BorderSide(
+                                          color: WinterColors.border,
+                                          width: 1.5,
+                                        ),
+                                      ),
+                                      child: IconButton(
+                                        onPressed: _openDemoPanel,
+                                        tooltip: 'Sunum paneli',
+                                        icon: const Icon(Icons.tune_rounded),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              if (hasQuery) ...[
+                                const SizedBox(height: 6),
+                                ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxHeight: 220,
+                                  ),
                                   child: Material(
                                     color: WinterColors.surface,
+                                    elevation: 4,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(12),
                                       side: const BorderSide(
@@ -207,145 +244,126 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                         width: 1.5,
                                       ),
                                     ),
-                                    child: IconButton(
-                                      onPressed: _openDemoPanel,
-                                      tooltip: 'Sunum paneli',
-                                      icon: const Icon(Icons.tune_rounded),
-                                    ),
+                                    clipBehavior: Clip.antiAlias,
+                                    child: searchResults.isEmpty
+                                        ? const Padding(
+                                            padding: EdgeInsets.all(14),
+                                            child: Text(
+                                              'Eşleşen mekân bulunamadı.',
+                                            ),
+                                          )
+                                        : ListView.separated(
+                                            shrinkWrap: true,
+                                            padding: EdgeInsets.zero,
+                                            itemCount: searchResults.length,
+                                            separatorBuilder: (_, _) =>
+                                                const Divider(
+                                                  height: 1,
+                                                  color:
+                                                      WinterColors.borderSoft,
+                                                ),
+                                            itemBuilder: (context, index) {
+                                              final place =
+                                                  searchResults[index];
+                                              return ListTile(
+                                                minTileHeight: 48,
+                                                leading: Icon(
+                                                  placeCategoryIcon(
+                                                    place.category,
+                                                  ),
+                                                  color: WinterColors.primary,
+                                                ),
+                                                title: Text(
+                                                  place.name,
+                                                  style: const TextStyle(
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                                ),
+                                                subtitle: Text(
+                                                  placeCategoryLabel(
+                                                    place.category,
+                                                  ),
+                                                ),
+                                                onTap: () {
+                                                  _clearSearch();
+                                                  _openPlaceSheet(place);
+                                                },
+                                              );
+                                            },
+                                          ),
                                   ),
                                 ),
                               ],
-                            ),
-                            if (hasQuery) ...[
-                              const SizedBox(height: 6),
-                              ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                  maxHeight: 220,
-                                ),
-                                child: Material(
-                                  color: WinterColors.surface,
-                                  elevation: 4,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                    side: const BorderSide(
-                                      color: WinterColors.border,
-                                      width: 1.5,
-                                    ),
-                                  ),
-                                  clipBehavior: Clip.antiAlias,
-                                  child: searchResults.isEmpty
-                                      ? const Padding(
-                                          padding: EdgeInsets.all(14),
-                                          child: Text(
-                                            'Eşleşen mekân bulunamadı.',
-                                          ),
-                                        )
-                                      : ListView.separated(
-                                          shrinkWrap: true,
-                                          padding: EdgeInsets.zero,
-                                          itemCount: searchResults.length,
-                                          separatorBuilder: (_, _) =>
-                                              const Divider(
-                                                height: 1,
-                                                color: WinterColors.borderSoft,
-                                              ),
-                                          itemBuilder: (context, index) {
-                                            final place = searchResults[index];
-                                            return ListTile(
-                                              minTileHeight: 48,
-                                              leading: Icon(
-                                                placeCategoryIcon(
-                                                  place.category,
-                                                ),
-                                                color: WinterColors.primary,
-                                              ),
-                                              title: Text(
-                                                place.name,
-                                                style: const TextStyle(
-                                                  fontWeight: FontWeight.w700,
-                                                ),
-                                              ),
-                                              subtitle: Text(
-                                                placeCategoryLabel(
-                                                  place.category,
-                                                ),
-                                              ),
-                                              onTap: () {
-                                                _searchController.clear();
-                                                setState(() => _query = '');
-                                                _openPlaceSheet(place);
-                                              },
-                                            );
-                                          },
+                              const SizedBox(height: 8),
+                              SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Row(
+                                  children: [
+                                    for (final layer in MapLayer.values)
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          right: 8,
                                         ),
+                                        child: _LayerChip(
+                                          layer: layer,
+                                          selected: visibleLayers.contains(
+                                            layer,
+                                          ),
+                                          onTap: () => _toggleLayer(layer),
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               ),
                             ],
-                            const SizedBox(height: 8),
-                            SingleChildScrollView(
-                              scrollDirection: Axis.horizontal,
-                              child: Row(
-                                children: [
-                                  for (final layer in MapLayer.values)
-                                    Padding(
-                                      padding: const EdgeInsets.only(right: 8),
-                                      child: _LayerChip(
-                                        layer: layer,
-                                        selected: visibleLayers.contains(layer),
-                                        onTap: () => _toggleLayer(layer),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    right: 0,
-                    bottom: 0,
-                    child: SafeArea(
-                      top: false,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 0, 12, 32),
-                        child: Semantics(
-                          button: true,
-                          label: 'Yeni tehlike veya ring ihbarı ver',
-                          child: FilledButton.icon(
-                            style: FilledButton.styleFrom(
-                              backgroundColor: WinterColors.hazard,
-                              foregroundColor: Colors.white,
-                              minimumSize: const Size(48, 52),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 18,
-                                vertical: 12,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                                side: const BorderSide(
-                                  color: Colors.white,
-                                  width: 2,
-                                ),
-                              ),
-                              elevation: 4,
-                            ),
-                            onPressed: _startReportAtUserLocation,
-                            icon: const Icon(Icons.add_alert_rounded),
-                            label: const Text('İhbar et'),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: SafeArea(
+                        top: false,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 0, 12, 32),
+                          child: Semantics(
+                            button: true,
+                            label: 'Yeni tehlike veya ring ihbarı ver',
+                            child: FilledButton.icon(
+                              style: FilledButton.styleFrom(
+                                backgroundColor: WinterColors.hazard,
+                                foregroundColor: Colors.white,
+                                minimumSize: const Size(48, 52),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 18,
+                                  vertical: 12,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  side: const BorderSide(
+                                    color: Colors.white,
+                                    width: 2,
+                                  ),
+                                ),
+                                elevation: 4,
+                              ),
+                              onPressed: _startReportAtUserLocation,
+                              icon: const Icon(Icons.add_alert_rounded),
+                              label: const Text('İhbar et'),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          if (destination != null)
-            SafeArea(top: false, child: RoutePanel(destination: destination)),
-        ],
+            if (destination != null)
+              SafeArea(top: false, child: RoutePanel(destination: destination)),
+          ],
+        ),
       ),
     );
   }

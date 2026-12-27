@@ -82,6 +82,8 @@ class CampusMap extends ConsumerWidget {
             urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
             userAgentPackageName: 'com.kampusyasam.kampus_yasam',
             panBuffer: 0,
+            // Bağlantı gelince, ekrandan çıkıp dönen eksik karo yeniden denenir.
+            evictErrorTileStrategy: EvictErrorTileStrategy.notVisible,
           ),
         PolylineLayer(
           polylines: [
