@@ -298,7 +298,7 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Bir seçenek dokun, ardından Gönder ile paylaş.',
+              'Bir seçeneğe dokun, ardından gönder.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 8),

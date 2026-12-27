@@ -101,6 +101,8 @@ class CampusMap extends ConsumerWidget {
         ),
         MarkerLayer(
           markers: [
+            if (user.valueOrNull case final position?)
+              marker(position, style.userMarker(context), null),
             for (final place in places.valueOrNull ?? const <Place>[])
               if (layers.contains(
                 place.category == PlaceCategory.ringStop
@@ -123,8 +125,6 @@ class CampusMap extends ConsumerWidget {
                   style.reportMarker(context, report),
                   () => onReportTap(report),
                 ),
-            if (user.valueOrNull case final position?)
-              marker(position, style.userMarker(context), null),
           ],
         ),
         if (places.hasError || reports.hasError || user.hasError)

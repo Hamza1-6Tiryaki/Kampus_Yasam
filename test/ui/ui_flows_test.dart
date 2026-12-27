@@ -212,6 +212,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(photoCapture.calls, 1);
+      expect(
+        tester.getCenter(find.text('1')).dy,
+        tester.getCenter(find.text('5')).dy,
+        reason: 'şiddet düğmeleri yan yana durur',
+      );
       expect(find.textContaining('Fotoğraf doğrulanamadı'), findsOneWidget);
       expect(
         await FakeReportRepository(backend, 'bu-telefon').watchActive().first,

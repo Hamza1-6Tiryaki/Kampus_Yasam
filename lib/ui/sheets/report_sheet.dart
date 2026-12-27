@@ -229,6 +229,8 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
                                   minHeight: 48,
                                 ),
                                 child: Center(
+                                  widthFactor: 1,
+                                  heightFactor: 1,
                                   child: Text(
                                     '$level',
                                     style: TextStyle(
