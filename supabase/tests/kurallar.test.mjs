@@ -15,7 +15,8 @@ const sql = readdirSync(folder).sort().map((f) => readFileSync(new URL(f, folder
 await db.exec(`
   create role anon; create role authenticated;
   create schema auth; grant usage on schema auth to anon, authenticated;
-  create table auth.users (id uuid primary key, email text);
+  create table auth.users (id uuid primary key, email text, email_change text default '',
+    created_at timestamptz default now(), last_sign_in_at timestamptz);
   create function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   create publication supabase_realtime;
@@ -27,7 +28,7 @@ await db.exec(sql);
 const id = (n) => `00000000-0000-0000-0000-00000000000${n}`;
 const [phone1, phone2, phone3, staff, guest, outsider] = [1, 2, 3, 4, 5, 6].map(id);
 // Görevli bilerek e-postasız: panelden eklenmiş olması yeter.
-await db.exec(`insert into auth.users values ('${phone1}', 'a@ogr.atauni.edu.tr'),
+await db.exec(`insert into auth.users (id, email) values ('${phone1}', 'a@ogr.atauni.edu.tr'),
     ('${phone2}', 'B.C@Ogr.Atauni.edu.tr'), ('${phone3}', 'hoca@atauni.edu.tr'),
     ('${staff}', null), ('${guest}', null), ('${outsider}', 'x@atauni.edu.tr.kotu.com');
   insert into public.staff values ('${staff}');`);
@@ -114,6 +115,19 @@ await test('misafir ve üniversite dışı hesap okur ama yazamaz', async () => 
     await assert.rejects(as(user, `select public.submit_pulse('p', 10)`), /üniversite e-postanla/);
     await assert.rejects(as(user, `select public.add_review('p', 'x', 5)`), /üniversite e-postanla/);
     await assert.rejects(as(user, 'select public.resolve_report($1)', [r]), /üniversite e-postanla/);
+  }
+});
+await test('kullanıcı listesi ekibe e-postaları gösterir, uygulamaya kapalıdır', async () => {
+  const pending = id(7);
+  await db.query(`insert into auth.users (id, email_change) values ($1, 'bekleyen@ogr.atauni.edu.tr')`, [pending]);
+  const rows = (await db.query('select * from public.kullanicilar')).rows;
+  const of = (user) => rows.find((r) => r.kullanici_id === user);
+  assert.deepEqual([of(phone1).eposta, of(phone1).durum, of(phone1).gorevli], ['a@ogr.atauni.edu.tr', 'üye', false]);
+  assert.deepEqual([of(pending).eposta, of(pending).durum], ['bekleyen@ogr.atauni.edu.tr', 'e-posta onayı bekliyor']);
+  assert.deepEqual([of(guest).eposta, of(guest).durum], [null, 'misafir']);
+  assert.equal(of(staff).gorevli, true);
+  for (const role of ['anon', 'authenticated']) {
+    await assert.rejects(as(phone1, 'select * from public.kullanicilar', [], role), /permission denied/);
   }
 });
 await test('mekân durumu güncellenir', async () => {

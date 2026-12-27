@@ -237,7 +237,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       ],
                       const SizedBox(height: 16),
                       Text(
-                        'E-postan ihbarlarda ve yorumlarda gösterilmez.',
+                        'E-postan diğer kullanıcılara gösterilmez; yalnızca proje '
+                        'ekibi görebilir.',
                         style: text.bodySmall,
                         textAlign: TextAlign.center,
                       ),

@@ -37,6 +37,8 @@ Telefonlar arası senkron Supabase ile yapılır. Ayar verilmezse uygulama çal�
 
 - Misafir haritaya bakar ve rota alır. İhbar, oy, mekân durumu ve yorum `@ogr.atauni.edu.tr` ya da
   `@atauni.edu.tr` hesabı ister; bunu sunucu da denetler. `staff` tablosundakiler muaftır.
+- Kimin hangi e-postayla kayıtlı olduğu panelde *Table Editor > kullanicilar* listesindedir
+  (`0003_kullanici_listesi.sql`). Kişisel veridir: ekran görüntüsü paylaşılmaz, sunumda açılmaz.
 - Misafirken kayıt olan kullanıcının kimliği değişmez. Başka bir hesapla *giriş yapmak* kimliği değiştirir.
 - Şifre sıfırlama henüz yoktur; şifre Supabase panelinden (*Authentication > Users*) yenilenir.
 
