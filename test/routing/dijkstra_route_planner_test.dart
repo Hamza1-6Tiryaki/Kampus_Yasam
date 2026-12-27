@@ -18,6 +18,8 @@ GraphEdge road(
   double exposure = 0,
   bool stairs = false,
   bool ramp = false,
+  String? kind,
+  List<LatLng> points = const [],
 }) => GraphEdge(
   id: id,
   from: from,
@@ -26,6 +28,8 @@ GraphEdge road(
   exposure: exposure,
   stairs: stairs,
   ramp: ramp,
+  kind: kind,
+  points: points,
 );
 
 DijkstraRoutePlanner planner(
@@ -159,11 +163,8 @@ void main() {
     }
   });
 
-  test('engelsizde merdiven ve tehlikeli rampa kapalıdır', () {
-    final engine = planner([
-      road('s', 1, stairs: true),
-      road('x', 2, ramp: true),
-    ]);
+  test('engelsizde merdiven ve tehlikeli yol kapalıdır', () {
+    final engine = planner([road('s', 1, stairs: true), road('x', 2)]);
     expect(
       plan(engine, options: accessible, reports: [report(count: 1)])!.edgeIds,
       ['x'],
@@ -223,5 +224,55 @@ void main() {
     );
     expect(duplicate(30), same(near));
     expect(duplicate(20), isNull);
+  });
+
+  test('rota yolun kıvrımını iki yönde de izler', () {
+    const bend = LatLng(40.002, 41.005);
+    final engine = planner([
+      road('x', 900, points: [bend]),
+    ]);
+    expect(plan(engine)!.points, [a.position, bend, b.position]);
+    expect(plan(engine, from: 'b', to: 'a')!.points, [
+      b.position,
+      bend,
+      a.position,
+    ]);
+    expect(engine.nearestEdgeId(bend), 'x');
+    expect(engine.nearestEdgeId(const LatLng(40, 41.005)), isNull);
+  });
+
+  test('düz giden aynı yolun parçaları tek adımda anlatılır', () {
+    const mid = GraphNode(id: 'm', position: LatLng(40, 41.005));
+    final engine = planner(
+      [
+        road('x', 400, to: 'm', kind: 'walkway'),
+        road('y', 400, from: 'm', kind: 'walkway'),
+        road('z', 80, from: 'b', to: 'c', kind: 'street'),
+      ],
+      nodes: [a, mid, b, c],
+    );
+    final steps = plan(engine, to: 'c')!.steps;
+    expect(steps.map((s) => s.meters), [800, 80, 0]);
+    expect(steps.first.instruction, 'Yaya yolundan 800 metre ilerleyin.');
+  });
+
+  test('kapı bağlantısı yalnızca rotanın başında ve sonunda kullanılır', () {
+    const west = LatLng(40, 40.999);
+    const east = LatLng(40, 41.011);
+    const hall = GraphNode(id: 'h', position: west, name: 'Yemekhane');
+    final engine = planner(
+      [
+        // Binanın içinden geçmek çok kısa olurdu.
+        road('w', 5, from: 'h', to: 'a', kind: 'access', points: [west]),
+        road('e', 5, from: 'h', to: 'b', kind: 'access', points: [east]),
+        road('x', 900, kind: 'street'),
+      ],
+      nodes: [a, b, hall],
+    );
+    expect(plan(engine)!.edgeIds, ['x']);
+    final out = plan(engine, from: 'h', to: 'b')!;
+    expect(out.edgeIds, ['e']);
+    expect(out.points.first, east, reason: 'o cephedeki kapıdan başlar');
+    expect(engine.nearestEdgeId(east, maxMeters: 200), 'x');
   });
 }

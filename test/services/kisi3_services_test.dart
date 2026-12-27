@@ -1124,7 +1124,7 @@ void main() {
     );
   });
 
-  group('Uçtan Uca Sahne Demo Entegrasyonu (54 Düğümlü Gerçek Grafik)', () {
+  group('Uçtan Uca Sahne Demo Entegrasyonu (Gerçek Grafik)', () {
     test(
       'Fuat Sezgin -> Garaj: 1 kullanıcı rota değiştirmez, 2. onay güvenli alternatife kaydırır + TTS, görevli çözerse geri döner',
       () async {
@@ -1133,8 +1133,7 @@ void main() {
             jsonDecode(_readProjectAsset(AppConfig.campusGraphAsset))
                 as Map<String, dynamic>;
         final graph = CampusGraph.fromJson(graphJson);
-        expect(graph.nodes, hasLength(54));
-        expect(graph.edges, hasLength(79));
+        expect(graph.nodes.length, greaterThan(500));
 
         final planner = DijkstraRoutePlanner(graph);
         final gamification = GamificationService();
@@ -1196,19 +1195,11 @@ void main() {
           now: now,
         );
 
-        // 1) Başlangıç rotası: kapalı ve engelsiz Mediko koridoru (e_07 dahil)
+        // 1) Başlangıç rotası
         final initialRoute = planNow();
         expect(initialRoute, isNotNull);
-        expect(initialRoute!.edgeIds, [
-          'e_05',
-          'e_06',
-          'e_07',
-          'e_08',
-          'e_10',
-          'e_12',
-        ]);
         await voiceGuide.speakRouteStarted(
-          initialRoute,
+          initialRoute!,
           options: options,
           destinationName: 'Garaj Okuma Salonu',
         );
@@ -1217,16 +1208,28 @@ void main() {
           contains('Garaj Okuma Salonu hedefine sıcak ve engelsiz rota'),
         );
 
-        // 2) Telefon 2, e_07 (Edebiyat -> Mediko Kuzey) üzerinde buzlanma bildirir
+        // 2) Telefon 2, yolun ortasındaki uzun parçada buzlanma bildirir
         // Tek kullanıcı (confirmCount == 1) -> rota DEĞİŞMEZ!
-        const iceSpotOnE07 = LatLng(39.899236, 41.2463705);
-        final nearestEdge = planner.nearestEdgeId(iceSpotOnE07);
-        expect(nearestEdge, 'e_07');
+        final icy = graph.edges
+            .where((e) => initialRoute.edgeIds.contains(e.id))
+            .where((e) => !e.isAccess)
+            .reduce((a, b) => a.meters > b.meters ? a : b);
+        final line = [
+          graph.nodes.firstWhere((n) => n.id == icy.from).position,
+          ...icy.points,
+          graph.nodes.firstWhere((n) => n.id == icy.to).position,
+        ];
+        final iceSpot = LatLng(
+          (line[0].latitude + line[1].latitude) / 2,
+          (line[0].longitude + line[1].longitude) / 2,
+        );
+        final nearestEdge = planner.nearestEdgeId(iceSpot);
+        expect(nearestEdge, icy.id);
 
         final reportId = await phone2Repo.submit(
           ReportDraft(
             type: ReportType.ice,
-            position: iceSpotOnE07,
+            position: iceSpot,
             severity: 5,
             nearestEdgeId: nearestEdge,
           ),
@@ -1247,8 +1250,7 @@ void main() {
 
         final rerouted = planNow();
         expect(rerouted, isNotNull);
-        expect(rerouted!.edgeIds, isNot(contains('e_07')));
-        expect(rerouted.edgeIds, ['e_01', 'e_13', 'e_14', 'e_15', 'e_18']);
+        expect(rerouted!.edgeIds, isNot(contains(icy.id)));
 
         await voiceGuide.speakHazardReroute(
           ReportType.ice,
@@ -1303,10 +1305,18 @@ void main() {
           clock: () => now,
         );
 
-        // n_fuat_sezgin düğümünün tüm çıkış rampalarına (e_01, e_05, e_21, e_44)
-        // 2 kullanıcılı doğrulanmış buzlanma verilir; e_20 ise merdivenlidir.
+        // Kütüphanenin bütün kapılarının açıldığı yollarda onaylı buzlanma var.
+        final doorsteps = {
+          for (final e in graph.edges)
+            if (e.isAccess && e.from == 'n_fuat_sezgin') e.to,
+        };
         final blockedReports = [
-          for (final edgeId in const ['e_01', 'e_05', 'e_21', 'e_44'])
+          for (final edgeId in [
+            for (final e in graph.edges)
+              if (!e.isAccess &&
+                  (doorsteps.contains(e.from) || doorsteps.contains(e.to)))
+                e.id,
+          ])
             _makeReport(
               id: 'rep_block_$edgeId',
               type: ReportType.ice,

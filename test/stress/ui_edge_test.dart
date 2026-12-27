@@ -151,7 +151,7 @@ void main() {
     expect(find.textContaining('uygun güvenli yol bulunamadı'), findsOneWidget);
     expect(
       find.text(
-        'Yolu kapatan: buzlu rampa. Haritada kırmızıyla gösterildi. '
+        'Yolu kapatan: buzlu yol. Haritada kırmızıyla gösterildi. '
         'Tehlike giderilince yol yeniden açılır.',
       ),
       findsOneWidget,

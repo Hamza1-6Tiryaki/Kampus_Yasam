@@ -184,8 +184,8 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
     final kinds = blockers.map((b) => b.kind).toSet();
     final names = [
       if (kinds.contains(BlockerKind.stairs)) 'merdiven',
-      if (kinds.contains(BlockerKind.ice)) 'buzlu rampa',
-      if (kinds.contains(BlockerKind.icicle)) 'sarkıt tehlikesi olan rampa',
+      if (kinds.contains(BlockerKind.ice)) 'buzlu yol',
+      if (kinds.contains(BlockerKind.icicle)) 'sarkıt tehlikesi olan yol',
     ].join(' ve ');
     return 'Yolu kapatan: $names. '
         '${routeVisible ? 'Haritada kırmızıyla gösterildi.' : 'Haritada görmek için Rota katmanını aç.'}'

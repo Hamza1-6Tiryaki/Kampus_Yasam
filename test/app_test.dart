@@ -69,7 +69,7 @@ Future<(ProviderContainer, FakeVoiceGuide, String)> _openRoute(
 }
 
 int _dashedLines(WidgetTester tester) => tester
-    .widget<PolylineLayer>(find.byType(PolylineLayer))
+    .widget<PolylineLayer>(find.byKey(const ValueKey('rota')))
     .polylines
     .where((line) => line.pattern != const StrokePattern.solid())
     .length;

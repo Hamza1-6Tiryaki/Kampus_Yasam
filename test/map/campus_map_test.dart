@@ -119,8 +119,8 @@ void main() {
     expect(find.byType(TileLayer), findsNothing);
     expect(find.textContaining('OpenStreetMap'), findsOneWidget);
     expect(find.byIcon(Icons.person), findsOneWidget);
-    final lines = find.byWidgetPredicate((widget) => widget is PolylineLayer);
-    expect(tester.widget<PolylineLayer>(lines).polylines.length, 2);
+    final lines = find.byKey(const ValueKey('rota'));
+    expect(tester.widget<PolylineLayer>(lines).polylines.length, 1);
     await tester.tap(find.text('Yurt'));
     await tester.pumpAndSettle();
     expect(tappedPlace, places.first);
@@ -141,10 +141,7 @@ void main() {
     expect(find.text('Ring'), findsOneWidget);
     expect(find.text('Yurt'), findsNothing);
     expect(find.text('Buz'), findsNothing);
-    expect(
-      tester.widget<PolylineLayer>(lines).polylines.single.color,
-      style.pathColor,
-    );
+    expect(tester.widget<PolylineLayer>(lines).polylines, isEmpty);
     expect(find.byIcon(Icons.person), findsOneWidget);
     expect(find.byType(TileLayer), findsNothing);
   });
@@ -162,7 +159,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final map = tester.element(find.byType(PolylineLayer).first);
+    final map = tester.element(find.byKey(const ValueKey('rota')));
     MapCamera camera() => MapCamera.of(map);
     final container = ProviderScope.containerOf(map);
     container.read(destinationProvider.notifier).state = samplePlaces

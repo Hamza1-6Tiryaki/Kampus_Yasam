@@ -57,7 +57,7 @@ double? _cost(GraphEdge e, RouteOptions o, List<Report> reports) {
         r.nearestEdgeId == e.id;
     if (counts) severity = max(severity, r.severity);
   }
-  if (o.accessible && (e.stairs || (e.ramp && severity > 0))) return null;
+  if (o.accessible && (e.stairs || severity > 0)) return null;
   return o.warm ? e.meters * (1 + e.exposure) + severity * 250 : e.meters;
 }
 

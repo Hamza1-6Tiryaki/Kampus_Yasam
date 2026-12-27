@@ -109,6 +109,16 @@ class _CampusMapState extends ConsumerState<CampusMap> {
       return const Center(child: Text('Harita verisi geçersiz.'));
     }
     final tiles = ref.watch(tilesEnabledProvider);
+    // Karolar yolları zaten gösterir; kendi zeminimiz yalnızca onlar yokken.
+    final showBase =
+        !tiles || ref.watch(connectedProvider).valueOrNull == false;
+    final base = showBase
+        ? ref.watch(campusBaseProvider).valueOrNull ?? const CampusBase()
+        : const CampusBase();
+    final named = [
+      for (final node in data.nodes)
+        if (node.name != null) node.position,
+    ];
     final places = ref.watch(placesProvider);
     final reports = ref.watch(reportsProvider);
     final user = ref.watch(positionProvider);
@@ -140,13 +150,59 @@ class _CampusMapState extends ConsumerState<CampusMap> {
       options: MapOptions(
         backgroundColor: style.backgroundColor,
         initialCameraFit: CameraFit.bounds(
-          bounds: LatLngBounds.fromPoints(points.values.toList()),
+          bounds: LatLngBounds.fromPoints(
+            named.length > 1 ? named : points.values.toList(),
+          ),
           padding: const EdgeInsets.all(48),
           maxZoom: 18,
         ),
         onLongPress: (_, point) => onLongPress(point),
       ),
       children: [
+        if (showBase) ...[
+          PolygonLayer(
+            polygons: [
+              for (final shape in base.greens)
+                Polygon(points: shape, color: style.greenColor),
+            ],
+          ),
+          PolylineLayer(
+            polylines: [
+              for (final line in base.roads)
+                Polyline(
+                  points: line,
+                  color: style.roadColor,
+                  strokeWidth: 7,
+                  borderColor: style.pathColor.withValues(alpha: 0.35),
+                  borderStrokeWidth: 1,
+                ),
+              for (final line in base.paths)
+                Polyline(points: line, color: style.pathColor, strokeWidth: 2),
+              if (base.roads.isEmpty)
+                for (final edge in data.edges)
+                  Polyline(
+                    points: [
+                      points[edge.from]!,
+                      ...edge.points,
+                      points[edge.to]!,
+                    ],
+                    color: style.pathColor,
+                    strokeWidth: 3,
+                  ),
+            ],
+          ),
+          PolygonLayer(
+            polygons: [
+              for (final shape in base.buildings)
+                Polygon(
+                  points: shape,
+                  color: style.buildingColor,
+                  borderColor: style.pathColor,
+                  borderStrokeWidth: 0.5,
+                ),
+            ],
+          ),
+        ],
         if (tiles)
           TileLayer(
             urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -157,13 +213,8 @@ class _CampusMapState extends ConsumerState<CampusMap> {
             evictErrorTileStrategy: EvictErrorTileStrategy.notVisible,
           ),
         PolylineLayer(
+          key: const ValueKey('rota'),
           polylines: [
-            for (final edge in data.edges)
-              Polyline(
-                points: [points[edge.from]!, points[edge.to]!],
-                color: style.pathColor,
-                strokeWidth: 3,
-              ),
             if (previous != null && previous.points.length > 1)
               Polyline(
                 points: previous.points,
@@ -184,6 +235,8 @@ class _CampusMapState extends ConsumerState<CampusMap> {
                 points: route.points,
                 color: style.routeColor,
                 strokeWidth: style.routeWidth,
+                borderColor: style.backgroundColor,
+                borderStrokeWidth: 2,
               ),
           ],
         ),

@@ -17,6 +17,9 @@ class MapStyle {
     required this.reportMarker,
     required this.userMarker,
     this.markerSize = const Size.square(48),
+    this.buildingColor = const Color(0xFFE3D9CF),
+    this.roadColor = const Color(0xFFFFFFFF),
+    this.greenColor = const Color(0xFFCFE6CC),
   });
 
   final Color routeColor;
@@ -38,4 +41,9 @@ class MapStyle {
   final Widget Function(BuildContext context, Report report) reportMarker;
   final WidgetBuilder userMarker;
   final Size markerSize;
+
+  /// Karo yokken çizilen zeminin renkleri.
+  final Color buildingColor;
+  final Color roadColor;
+  final Color greenColor;
 }

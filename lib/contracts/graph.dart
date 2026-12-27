@@ -1,6 +1,7 @@
 import 'package:latlong2/latlong.dart';
 
-/// assets/data/campus_graph.json karşılığı. Veri Kişi 4'e aittir.
+/// assets/data/campus_graph.json karşılığı. Veri, OpenStreetMap'ten
+/// tool/kampus_haritasi.py ile üretilir.
 /// Bağlantı ve koordinat denetimi rota motorunun işidir (Codex).
 class CampusGraph {
   const CampusGraph({required this.nodes, required this.edges});
@@ -46,7 +47,10 @@ class GraphEdge {
     required this.meters,
     required this.exposure,
     required this.stairs,
-    required this.ramp,
+    this.ramp = false,
+    this.kind,
+    this.name,
+    this.points = const [],
   });
 
   factory GraphEdge.fromJson(Map<String, dynamic> json) => GraphEdge(
@@ -57,6 +61,12 @@ class GraphEdge {
     exposure: (json['exposure'] as num).toDouble(),
     stairs: json['stairs'] as bool? ?? false,
     ramp: json['ramp'] as bool? ?? false,
+    kind: json['kind'] as String?,
+    name: json['name'] as String?,
+    points: [
+      for (final p in json['points'] as List? ?? const [])
+        LatLng(((p as List)[0] as num).toDouble(), (p[1] as num).toDouble()),
+    ],
   );
 
   final String id;
@@ -68,4 +78,51 @@ class GraphEdge {
   final double exposure;
   final bool stairs;
   final bool ramp;
+
+  /// walkway (kaldırım, yaya yolu), street, stairs ya da access.
+  final String? kind;
+
+  /// [from] mekânını yola bağlar; yalnızca rotanın başında ya da sonunda
+  /// kullanılır ki yol binanın içinden geçmesin.
+  bool get isAccess => kind == 'access';
+
+  /// Cadde ya da sokak adı.
+  final String? name;
+
+  /// [from] ile [to] arasında yolun kıvrıldığı noktalar.
+  final List<LatLng> points;
+}
+
+/// assets/data/campus_base.json: karo yokken çizilen bina, yol ve yeşil alanlar.
+class CampusBase {
+  const CampusBase({
+    this.buildings = const [],
+    this.roads = const [],
+    this.paths = const [],
+    this.greens = const [],
+  });
+
+  factory CampusBase.fromJson(Map<String, dynamic> json) {
+    List<List<LatLng>> shapes(String key) => [
+      for (final shape in json[key] as List? ?? const [])
+        [
+          for (var i = 0; i + 1 < (shape as List).length; i += 2)
+            LatLng(
+              (shape[i] as num).toDouble(),
+              (shape[i + 1] as num).toDouble(),
+            ),
+        ],
+    ];
+    return CampusBase(
+      buildings: shapes('buildings'),
+      roads: shapes('roads'),
+      paths: shapes('paths'),
+      greens: shapes('greens'),
+    );
+  }
+
+  final List<List<LatLng>> buildings;
+  final List<List<LatLng>> roads;
+  final List<List<LatLng>> paths;
+  final List<List<LatLng>> greens;
 }

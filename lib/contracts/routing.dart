@@ -68,7 +68,7 @@ class RouteBlocker {
   final String edgeId;
   final BlockerKind kind;
 
-  /// Yol parçasının iki ucu.
+  /// Yol parçasının geçtiği noktalar.
   final List<LatLng> points;
 }
 

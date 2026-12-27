@@ -70,8 +70,8 @@ void main() {
           now: now,
         );
         expect(normal, isNotNull);
-        expect(normal!.meters.round(), 455);
-        expect(normal.edgeIds, contains('e_07'));
+        // Yolun ortasındaki uzun parça buzlanır.
+        final middle = normal!.edgeIds[normal.edgeIds.length ~/ 2];
 
         // Tek onaylı ihbar (confirmCount: 1) rotayı değiştirmez.
         final singleVoteIce = Report(
@@ -79,7 +79,7 @@ void main() {
           type: ReportType.ice,
           position: const LatLng(39.8990, 41.2460),
           severity: 5,
-          nearestEdgeId: 'e_07',
+          nearestEdgeId: middle,
           createdBy: 'u1',
           createdAt: now.subtract(const Duration(minutes: 5)),
           expiresAt: now.add(const Duration(hours: 6)),
@@ -92,7 +92,7 @@ void main() {
           reports: [singleVoteIce],
           now: now,
         );
-        expect(stillNormal!.meters.round(), 455);
+        expect(stillNormal!.edgeIds, normal.edgeIds);
 
         // 2 farklı kullanıcının doğruladığı buzlanma rotayı güvenli alternatife çeker.
         final verifiedIce = Report(
@@ -100,7 +100,7 @@ void main() {
           type: ReportType.ice,
           position: const LatLng(39.8990, 41.2460),
           severity: 5,
-          nearestEdgeId: 'e_07',
+          nearestEdgeId: middle,
           createdBy: 'u1',
           createdAt: now.subtract(const Duration(minutes: 5)),
           expiresAt: now.add(const Duration(hours: 6)),
@@ -114,9 +114,8 @@ void main() {
           now: now,
         );
         expect(rerouted, isNotNull);
-        expect(rerouted!.edgeIds, isNot(contains('e_07')));
-        expect(rerouted.meters.round(), 571);
-        expect((rerouted.meters - normal.meters).round(), 116);
+        expect(rerouted!.edgeIds, isNot(contains(middle)));
+        expect(rerouted.meters, greaterThan(normal.meters));
       },
     );
 

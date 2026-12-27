@@ -145,6 +145,12 @@ final campusGraphProvider = FutureProvider<CampusGraph>((ref) async {
   return CampusGraph.fromJson(jsonDecode(text) as Map<String, dynamic>);
 });
 
+/// Harita karosu yokken çizilen zemin.
+final campusBaseProvider = FutureProvider<CampusBase>((ref) async {
+  final text = await rootBundle.loadString(AppConfig.campusBaseAsset);
+  return CampusBase.fromJson(jsonDecode(text) as Map<String, dynamic>);
+});
+
 final reportsProvider = StreamProvider<List<Report>>(
   (ref) => ref.watch(reportRepositoryProvider).watchActive(),
 );

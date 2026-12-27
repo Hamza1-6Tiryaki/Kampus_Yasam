@@ -82,10 +82,7 @@ class DijkstraRoutePlanner implements RoutePlanner {
           RouteBlocker(
             edgeId: id,
             kind: kind,
-            points: [
-              _nodes[_edges[id]!.from]!.position,
-              _nodes[_edges[id]!.to]!.position,
-            ],
+            points: _line(_edges[id]!, _edges[id]!.from),
           ),
     ];
   }
@@ -110,7 +107,7 @@ class DijkstraRoutePlanner implements RoutePlanner {
   BlockerKind? _closedBy(GraphEdge edge, Map<String, Report> hazards) {
     if (edge.stairs) return BlockerKind.stairs;
     final hazard = hazards[edge.id];
-    if (!edge.ramp || hazard == null) return null;
+    if (hazard == null) return null;
     return hazard.type == ReportType.ice ? BlockerKind.ice : BlockerKind.icicle;
   }
 
@@ -147,6 +144,7 @@ class DijkstraRoutePlanner implements RoutePlanner {
       if (id == toNodeId) return _route(id, previous);
 
       for (final edge in _adjacent[id]!) {
+        if (edge.isAccess && edge.from == id && id != fromNodeId) continue;
         final extra = weight(edge);
         if (extra == null) continue;
         final next = edge.from == id ? edge.to : edge.from;
@@ -170,24 +168,87 @@ class DijkstraRoutePlanner implements RoutePlanner {
     }
     final path = nodes.reversed.toList();
     final roads = edges.reversed.toList();
+    final points = [
+      if (roads.isEmpty) path.first.position,
+      for (var i = 0; i < roads.length; i++)
+        ..._line(roads[i], path[i].id).skip(i == 0 ? 0 : 1),
+    ];
+    return CampusRoute(
+      nodeIds: [for (final node in path) node.id],
+      edgeIds: [for (final edge in roads) edge.id],
+      points: points,
+      meters: roads.fold(0, (sum, edge) => sum + edge.meters),
+      steps: _steps(path, roads),
+    );
+  }
+
+  /// Yolun [fromId] ucundan başlayan çizgisi.
+  List<LatLng> _line(GraphEdge edge, String fromId) {
+    final line = [
+      // Kapı bağlantısı, binanın o cephesinden başlar.
+      if (!edge.isAccess) _nodes[edge.from]!.position,
+      ...edge.points,
+      _nodes[edge.to]!.position,
+    ];
+    return edge.from == fromId ? line : line.reversed.toList();
+  }
+
+  /// Düz devam eden aynı yolun parçaları tek adımda anlatılır.
+  List<RouteStep> _steps(List<GraphNode> path, List<GraphEdge> roads) {
+    // Kavşaktaki birkaç metrelik geçişler ayrı adım olmaz.
+    const tooShort = 8;
     final steps = <RouteStep>[];
+    var turn = '';
+    var start = path.first.position;
     var meters = 0.0;
-    for (var i = 0; i < roads.length; i++) {
-      final length = roads[i].meters;
-      meters += length;
-      final direction = i == 0
-          ? ''
-          : _turn(path[i - 1].position, path[i].position, path[i + 1].position);
-      final name = path[i + 1].name?.trim() ?? '';
-      final toward = name.isEmpty ? '' : '$name yönünde ';
+    GraphEdge? road;
+    LatLng? before;
+
+    void close(GraphNode end) {
+      if (road == null) return;
       steps.add(
         RouteStep(
-          instruction: '$direction$toward${length.round()} metre ilerleyin.',
-          position: path[i].position,
-          meters: length,
+          instruction:
+              '$turn${_via(road, end)}${meters.round()} metre ilerleyin.',
+          position: start,
+          meters: meters,
         ),
       );
     }
+
+    for (var i = 0; i < roads.length; i++) {
+      final edge = roads[i];
+      final line = _line(edge, path[i].id);
+      final corner = path[i].position;
+      final angle = before == null
+          ? 0.0
+          : _angle(before, corner, _pointAt(line, 12));
+      final sameRoad =
+          road != null &&
+          edge.kind != null &&
+          edge.kind == road.kind &&
+          edge.name == road.name &&
+          angle.abs() < 35;
+      final crossing =
+          road != null &&
+          (edge.isAccess || edge.kind != null && edge.meters < tooShort);
+      if (road != null && (sameRoad || crossing || road.isAccess)) {
+        meters += edge.meters;
+        if (road.isAccess) {
+          road = edge; // Anlatım kapıdan sonraki yolla başlar.
+        } else if (crossing && !sameRoad) {
+          continue;
+        }
+      } else {
+        close(path[i]);
+        turn = road == null ? '' : _turn(angle);
+        start = corner;
+        meters = edge.meters;
+        road = edge;
+      }
+      before = _pointAt(line.reversed.toList(), 12);
+    }
+    close(path.last);
     final destination = path.last.name?.trim() ?? '';
     steps.add(
       RouteStep(
@@ -198,18 +259,35 @@ class DijkstraRoutePlanner implements RoutePlanner {
         meters: 0,
       ),
     );
-    return CampusRoute(
-      nodeIds: [for (final node in path) node.id],
-      edgeIds: [for (final edge in roads) edge.id],
-      points: [for (final node in path) node.position],
-      meters: meters,
-      steps: steps,
-    );
+    return steps;
   }
 
-  String _turn(LatLng a, LatLng b, LatLng c) {
-    final angle =
-        (_distance.bearing(b, c) - _distance.bearing(a, b) + 180) % 360 - 180;
+  String _via(GraphEdge road, GraphNode end) {
+    final toward = end.name?.trim() ?? '';
+    if (toward.isNotEmpty) return '$toward yönünde ';
+    if (road.name case final name?) return '$name üzerinden ';
+    return switch (road.kind) {
+      'walkway' => 'Yaya yolundan ',
+      'stairs' => 'Merdivenden ',
+      'street' => 'Yol kenarından ',
+      _ => '',
+    };
+  }
+
+  /// [line] üzerinde baştan yaklaşık [meters] uzaktaki nokta.
+  LatLng _pointAt(List<LatLng> line, double meters) {
+    var left = meters;
+    for (var i = 1; i < line.length; i++) {
+      left -= _distance(line[i - 1], line[i]);
+      if (left <= 0) return line[i];
+    }
+    return line.last;
+  }
+
+  double _angle(LatLng a, LatLng b, LatLng c) =>
+      (_distance.bearing(b, c) - _distance.bearing(a, b) + 180) % 360 - 180;
+
+  String _turn(double angle) {
     if (angle.abs() < 25) return 'Düz devam edin. ';
     if (angle.abs() > 155) return 'Geri dönün. ';
     return angle > 0 ? 'Sağa dönün. ' : 'Sola dönün. ';
@@ -234,12 +312,18 @@ class DijkstraRoutePlanner implements RoutePlanner {
     String? nearest;
     var best = double.infinity;
     for (final edge in _edges.values) {
-      final a = _nodes[edge.from]!.position;
-      final b = _nodes[edge.to]!.position;
-      final meters = _distance(position, _projection(position, a, b));
-      if (meters <= maxMeters && meters < best) {
-        best = meters;
-        nearest = edge.id;
+      // Kapı önündeki ihbar, önünden geçen yola yazılır.
+      if (edge.isAccess) continue;
+      final line = _line(edge, edge.from);
+      for (var i = 1; i < line.length; i++) {
+        final meters = _distance(
+          position,
+          _projection(position, line[i - 1], line[i]),
+        );
+        if (meters <= maxMeters && meters < best) {
+          best = meters;
+          nearest = edge.id;
+        }
       }
     }
     return nearest;
