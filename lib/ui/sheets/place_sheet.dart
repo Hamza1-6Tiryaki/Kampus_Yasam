@@ -5,20 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../contracts/contracts.dart';
 import '../../core/providers.dart';
-import '../../services/services.dart';
 import '../theme/winter_theme.dart';
 import '../widgets/member_gate.dart';
 import '../widgets/ui_labels.dart';
-
-final diningAttendanceProvider = StreamProvider.family.autoDispose<int, String>(
-  (ref, placeId) {
-    final repo = ref.watch(placeRepositoryProvider);
-    if (repo is DiningAttendanceSupport) {
-      return (repo as DiningAttendanceSupport).watchDiningAttendance(placeId);
-    }
-    return Stream.value(0);
-  },
-);
 
 class PlaceSheet extends ConsumerStatefulWidget {
   const PlaceSheet({super.key, required this.place});
@@ -38,8 +27,6 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
   int? _queueMinutes;
   bool _submittingPulse = false;
   bool _submittingReview = false;
-  bool _submittingDining = false;
-  bool _markedDiningLocally = false;
   String? _feedback;
 
   late final Timer _freshnessTimer;
@@ -134,33 +121,6 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
       }
     } finally {
       if (mounted) setState(() => _submittingReview = false);
-    }
-  }
-
-  Future<void> _markDiningAttendance(String placeId) async {
-    if (_submittingDining) return;
-    final repo = ref.read(placeRepositoryProvider);
-    if (repo is! DiningAttendanceSupport) return;
-    final diningSupport = repo as DiningAttendanceSupport;
-    if (!await ensureMember(context, ref) || !mounted) return;
-    setState(() {
-      _submittingDining = true;
-      _feedback = null;
-    });
-    try {
-      await diningSupport.markDiningAttendance(placeId);
-      if (mounted) {
-        setState(() {
-          _markedDiningLocally = true;
-          _feedback = 'Yemekhane katılımın kaydedildi.';
-        });
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() => _feedback = 'Katılım şu an kaydedilemedi.');
-      }
-    } finally {
-      if (mounted) setState(() => _submittingDining = false);
     }
   }
 
@@ -458,20 +418,6 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
             if (place.dailyMenu.isNotEmpty ||
                 place.category == PlaceCategory.dining) ...[
               const SizedBox(height: 16),
-              if (place.category == PlaceCategory.dining &&
-                  ref.watch(placeRepositoryProvider)
-                      is DiningAttendanceSupport) ...[
-                _DiningAttendanceCard(
-                  support:
-                      ref.watch(placeRepositoryProvider)
-                          as DiningAttendanceSupport,
-                  placeId: place.id,
-                  submitting: _submittingDining,
-                  markedLocally: _markedDiningLocally,
-                  onMark: () => _markDiningAttendance(place.id),
-                ),
-                const SizedBox(height: 16),
-              ],
               Text(
                 'Günün menüsü',
                 style: Theme.of(context).textTheme.titleMedium,
@@ -795,76 +741,4 @@ class _QuickChip extends StatelessWidget {
       ),
     ),
   );
-}
-
-class _DiningAttendanceCard extends ConsumerWidget {
-  const _DiningAttendanceCard({
-    required this.support,
-    required this.placeId,
-    required this.submitting,
-    required this.markedLocally,
-    required this.onMark,
-  });
-
-  final DiningAttendanceSupport support;
-  final String placeId;
-  final bool submitting;
-  final bool markedLocally;
-  final VoidCallback onMark;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final alreadyMarked =
-        markedLocally || support.hasMarkedDiningAttendance(placeId);
-    final count = ref.watch(diningAttendanceProvider(placeId)).valueOrNull ?? 0;
-    final countText = count == 0
-        ? 'Bugün henüz bildiren olmadı.'
-        : 'Bugün $count kişi gideceğini bildirdi.';
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: WinterColors.snowSurface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: WinterColors.border, width: 1.5),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.restaurant_menu_rounded,
-                color: WinterColors.primary,
-                size: 20,
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  'Yemekhane katılımı (israf önleme)',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(countText, style: Theme.of(context).textTheme.bodyMedium),
-          const SizedBox(height: 10),
-          if (alreadyMarked)
-            OutlinedButton.icon(
-              onPressed: null,
-              icon: const Icon(Icons.check_circle_rounded),
-              label: const Text('Katılımın kaydedildi'),
-            )
-          else
-            FilledButton.icon(
-              onPressed: submitting ? null : onMark,
-              icon: const Icon(Icons.how_to_reg_rounded),
-              label: Text(
-                submitting ? 'Kaydediliyor...' : 'Bugün yemekhaneye gideceğim',
-              ),
-            ),
-        ],
-      ),
-    );
-  }
 }

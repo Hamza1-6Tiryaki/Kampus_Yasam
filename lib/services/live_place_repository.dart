@@ -1,52 +1,41 @@
 import 'dart:async';
 
 import '../contracts/contracts.dart';
-import 'dining_attendance_support.dart';
 import 'live_backend.dart';
 
-/// Mekânların kendisi [_seed] içinden, durum, yeni yorumlar ve yemekhane
-/// katılım sayacı sunucudan gelir.
-class LivePlaceRepository implements PlaceRepository, DiningAttendanceSupport {
+/// Mekânların kendisi [_seed] içinden, durum ve yeni yorumlar sunucudan gelir.
+class LivePlaceRepository implements PlaceRepository {
   LivePlaceRepository(this._seed, this._backend) {
     _changes = _backend.watchChanges().listen(_refresh);
     _refresh(LiveTable.pulses);
     _refresh(LiveTable.reviews);
-    _refresh(LiveTable.dining);
   }
 
   final PlaceRepository _seed;
   final LiveBackend _backend;
   final _updates = StreamController<void>.broadcast();
   late final StreamSubscription<LiveTable> _changes;
+  final _latestRequest = <LiveTable, int>{};
+  final _latestSuccess = <LiveTable, int>{};
   Map<String, PlacePulse> _pulses = const {};
   Map<String, List<Review>> _reviews = const {};
-  Map<String, int> _diningCounts = const {};
-  Set<String> _myDiningPlaces = const {};
 
   Future<void> _refresh(LiveTable table) async {
     if (table == LiveTable.reports) return;
+    final request = _latestRequest[table] = (_latestRequest[table] ?? 0) + 1;
     final List<Map<String, dynamic>> rows;
     try {
       rows = await _backend.fetch(table);
     } catch (_) {
       return; // Son bilinen değerler kalır.
     }
-    if (_updates.isClosed) return;
+    // Geç gelen eski cevap yenisini ezmesin.
+    if (_updates.isClosed || request < (_latestSuccess[table] ?? 0)) return;
+    _latestSuccess[table] = request;
     if (table == LiveTable.pulses) {
       _pulses = {
         for (final row in rows) row['place_id'] as String: _parsePulse(row),
       };
-    } else if (table == LiveTable.dining) {
-      final counts = <String, int>{};
-      final mine = <String>{};
-      for (final row in rows) {
-        final placeId = row['place_id'] as String?;
-        if (placeId == null) continue;
-        counts[placeId] = (row['attend_count'] as num?)?.toInt() ?? 0;
-        if (row['me_attending'] == true) mine.add(placeId);
-      }
-      _diningCounts = counts;
-      _myDiningPlaces = mine;
     } else {
       final reviews = <String, List<Review>>{};
       for (final row in rows) {
@@ -122,32 +111,6 @@ class LivePlaceRepository implements PlaceRepository, DiningAttendanceSupport {
       'p_tags': draft.tags,
     });
     await _refresh(LiveTable.reviews);
-  }
-
-  @override
-  Stream<int> watchDiningAttendance(String placeId) => Stream.multi((out) {
-    out.add(_diningCounts[placeId] ?? 0);
-    final sub = _updates.stream.listen(
-      (_) => out.add(_diningCounts[placeId] ?? 0),
-      onDone: out.close,
-    );
-    out.onCancel = sub.cancel;
-  });
-
-  @override
-  bool hasMarkedDiningAttendance(String placeId) =>
-      _myDiningPlaces.contains(placeId);
-
-  @override
-  Future<int> markDiningAttendance(String placeId) async {
-    final result = await _backend.call('mark_dining_attendance', {
-      'p_place_id': placeId,
-    });
-    final count = (result as num?)?.toInt() ?? (_diningCounts[placeId] ?? 0);
-    _diningCounts = {..._diningCounts, placeId: count};
-    _myDiningPlaces = {..._myDiningPlaces, placeId};
-    if (!_updates.isClosed) _updates.add(null);
-    return count;
   }
 
   static PlacePulse _parsePulse(Map<String, dynamic> row) => PlacePulse(

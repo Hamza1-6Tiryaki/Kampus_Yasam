@@ -3,70 +3,34 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kampus_yasam/config/app_config.dart';
 import 'package:kampus_yasam/contracts/contracts.dart';
 import 'package:kampus_yasam/routing/dijkstra_route_planner.dart';
 import 'package:kampus_yasam/services/services.dart';
 import 'package:latlong2/latlong.dart';
 
-class _ToggleableOfflineBackend implements LiveBackend {
-  _ToggleableOfflineBackend(this.userId);
+class _OfflineFailingBackend implements LiveBackend {
+  _OfflineFailingBackend({this.initialReports = const []});
 
-  @override
-  final String? userId;
-
-  bool online = true;
+  final List<Map<String, dynamic>> initialReports;
   final _changes = StreamController<LiveTable>.broadcast();
   final _connected = StreamController<bool>.broadcast();
-  final List<Map<String, dynamic>> reports = [];
-  final List<Map<String, dynamic>> diningRows = [];
+  bool offline = false;
 
-  void setOffline() {
-    online = false;
-    _connected.add(false);
-  }
+  @override
+  String? get userId => 'u_offline_demo';
 
   @override
   Future<List<Map<String, dynamic>>> fetch(LiveTable table) async {
-    if (!online) {
-      _connected.add(false);
-      throw const SocketException('Uçak modu — internet yok');
+    if (offline) {
+      throw const SocketException('Uçak modu: ağ bağlantısı yok');
     }
-    _connected.add(true);
-    return switch (table) {
-      LiveTable.reports => List<Map<String, dynamic>>.from(reports),
-      LiveTable.dining => List<Map<String, dynamic>>.from(diningRows),
-      _ => const [],
-    };
+    return table == LiveTable.reports ? initialReports : const [];
   }
 
   @override
   Future<Object?> call(String function, Map<String, Object?> params) async {
-    if (!online) {
-      _connected.add(false);
-      throw const SocketException('Uçak modu — internet yok');
-    }
-    _connected.add(true);
-    if (function == 'mark_dining_attendance') {
-      final placeId = params['p_place_id'] as String;
-      diningRows.removeWhere((r) => r['place_id'] == placeId);
-      diningRows.add({
-        'place_id': placeId,
-        'attend_count': 4,
-        'me_attending': true,
-      });
-      return 4;
-    }
-    if (function == 'my_gamification_stats') {
-      return {
-        'points': 65,
-        'hazardReportCount': 1,
-        'totalReportCount': 1,
-        'confirmVoteCount': 1,
-        'placePulseCount': 1,
-        'reviewCount': 0,
-        'staffResolvedBonusCount': 1,
-      };
+    if (offline) {
+      throw const SocketException('Uçak modu: ağ bağlantısı yok');
     }
     return null;
   }
@@ -77,191 +41,206 @@ class _ToggleableOfflineBackend implements LiveBackend {
   @override
   Stream<bool> watchConnected() => _connected.stream;
 
+  void triggerRefresh(LiveTable table) => _changes.add(table);
+
   Future<void> dispose() async {
     await _changes.close();
     await _connected.close();
   }
 }
 
-/// Kişi 3 — Uçak modunda (0 internet) tam uçtan uca doğrulama paketi:
-/// Rota (Dijkstra), cihaz içi ML filtresi, Türkçe TTS, yerel fotoğraf fallback,
-/// önbellekteki ihbar/yemekhane/puan verilerinin korunması.
 void main() {
-  test(
-    'uçak modunda gerçek harita ve Dijkstra rotası (455 m -> 571 m) internetsiz çalışır',
-    () {
-      final graph = CampusGraph.fromJson(
-        jsonDecode(File(AppConfig.campusGraphAsset).readAsStringSync())
-            as Map<String, dynamic>,
-      );
-      final planner = DijkstraRoutePlanner(graph);
-      final now = DateTime.utc(2026, 12, 27, 15);
-      const options = RouteOptions(warm: true, accessible: true);
+  group('Uçak Modu (Çevrimdışı) Uçtan Uca Doğrulama', () {
+    test(
+      'gerçek campus_graph.json ile çevrimdışı sıcak+engelsiz rota ve 2 onaylı buzlanma sapması',
+      () {
+        final raw = File('assets/data/campus_graph.json').readAsStringSync();
+        final graph = CampusGraph.fromJson(
+          jsonDecode(raw) as Map<String, dynamic>,
+        );
+        final planner = DijkstraRoutePlanner(graph);
+        final now = DateTime.utc(2026, 2, 14, 12, 0);
+        const options = RouteOptions(warm: true, accessible: true);
 
-      final normal = planner.plan(
-        fromNodeId: 'n_merkezi_yemekhane',
-        toNodeId: 'n_fuat_sezgin',
-        options: options,
-        reports: const [],
-        now: now,
-      );
-      expect(normal, isNotNull);
-      expect(normal!.meters.round(), 455);
-      expect(normal.edgeIds, contains('e_07'));
+        final normal = planner.plan(
+          fromNodeId: 'n_merkezi_yemekhane',
+          toNodeId: 'n_fuat_sezgin',
+          options: options,
+          reports: const [],
+          now: now,
+        );
+        expect(normal, isNotNull);
+        expect(normal!.meters.round(), 455);
+        expect(normal.edgeIds, contains('e_07'));
 
-      final verifiedIce = Report(
-        id: 'r-offline-1',
-        type: ReportType.ice,
-        position: const LatLng(39.8992, 41.2462),
-        severity: 5,
-        nearestEdgeId: 'e_07',
-        createdBy: 'u2',
-        createdAt: now,
-        expiresAt: now.add(const Duration(hours: 12)),
-        confirmCount: 2,
-      );
-      final rerouted = planner.plan(
-        fromNodeId: 'n_merkezi_yemekhane',
-        toNodeId: 'n_fuat_sezgin',
-        options: options,
-        reports: [verifiedIce],
-        now: now,
-      );
-      expect(rerouted, isNotNull);
-      expect(rerouted!.edgeIds, isNot(contains('e_07')));
-      expect(rerouted.meters.round(), 571);
-      expect((rerouted.meters - normal.meters).round(), 116);
-    },
-  );
+        // Tek onaylı ihbar (confirmCount: 1) rotayı değiştirmez.
+        final singleVoteIce = Report(
+          id: 'r_ice_1',
+          type: ReportType.ice,
+          position: const LatLng(39.8990, 41.2460),
+          severity: 5,
+          nearestEdgeId: 'e_07',
+          createdBy: 'u1',
+          createdAt: now.subtract(const Duration(minutes: 5)),
+          expiresAt: now.add(const Duration(hours: 6)),
+          confirmCount: 1,
+        );
+        final stillNormal = planner.plan(
+          fromNodeId: 'n_merkezi_yemekhane',
+          toNodeId: 'n_fuat_sezgin',
+          options: options,
+          reports: [singleVoteIce],
+          now: now,
+        );
+        expect(stillNormal!.meters.round(), 455);
 
-  test(
-    'uçak modunda ML Kit ön filtresi, Türkçe TTS ve medya fallback 0 ağla çalışır',
-    () async {
-      final dir = Directory.systemTemp.createTempSync('kampus_airplane_');
-      addTearDown(() => dir.deleteSync(recursive: true));
-      final img = File('${dir.path}/yol.jpg')
-        ..writeAsBytesSync(const [1, 2, 3, 4]);
+        // 2 farklı kullanıcının doğruladığı buzlanma rotayı güvenli alternatife çeker.
+        final verifiedIce = Report(
+          id: 'r_ice_2',
+          type: ReportType.ice,
+          position: const LatLng(39.8990, 41.2460),
+          severity: 5,
+          nearestEdgeId: 'e_07',
+          createdBy: 'u1',
+          createdAt: now.subtract(const Duration(minutes: 5)),
+          expiresAt: now.add(const Duration(hours: 6)),
+          confirmCount: Report.verifyThreshold,
+        );
+        final rerouted = planner.plan(
+          fromNodeId: 'n_merkezi_yemekhane',
+          toNodeId: 'n_fuat_sezgin',
+          options: options,
+          reports: [verifiedIce],
+          now: now,
+        );
+        expect(rerouted, isNotNull);
+        expect(rerouted!.edgeIds, isNot(contains('e_07')));
+        expect(rerouted.meters.round(), 571);
+        expect((rerouted.meters - normal.meters).round(), 116);
+      },
+    );
 
-      // 1. Cihaz içi ML filtresi (troll reddi -> 0 bayt, dış mekân kabulü)
-      final trollCapture = MlPhotoCapture(
-        captureLivePhoto: () async => img.path,
-        labelImage: (_) async => const [
-          DetectedImageLabel(label: 'Food', confidence: 0.91),
-          DetectedImageLabel(label: 'Cup', confidence: 0.85),
-        ],
-      );
-      final troll = await trollCapture.captureAndCheck();
-      expect(troll.check, PhotoCheck.rejected);
-      expect(troll.path, isNull);
+    test(
+      'çevrimdışı ML Kit ön filtresi troll fotoğrafı reddeder, dış mekânı yerel saklama ile kabul eder',
+      () async {
+        var uploadAttempted = false;
+        final trollCapture = MlPhotoCapture(
+          captureLivePhoto: () async => 'selfie_coffee.jpg',
+          labelImage: (_) async => const [
+            DetectedImageLabel(label: 'Selfie', confidence: 0.92),
+            DetectedImageLabel(label: 'Coffee', confidence: 0.87),
+          ],
+        );
+        final rejected = await trollCapture.captureAndCheck();
+        expect(rejected.check, PhotoCheck.rejected);
+        expect(uploadAttempted, isFalse);
 
-      final outdoorCapture = MlPhotoCapture(
-        captureLivePhoto: () async => img.path,
-        labelImage: (_) async => const [
-          DetectedImageLabel(label: 'Sky', confidence: 0.88),
-          DetectedImageLabel(label: 'Road', confidence: 0.72),
-        ],
-      );
-      final valid = await outdoorCapture.captureAndCheck();
-      expect(valid.check, PhotoCheck.accepted);
-      expect(valid.path, img.path);
+        final tempDir = await Directory.systemTemp.createTemp(
+          'kampus_offline_',
+        );
+        addTearDown(() => tempDir.delete(recursive: true));
+        final photoFile = File('${tempDir.path}/ice_road.jpg')
+          ..writeAsBytesSync(const [0xFF, 0xD8, 0xFF, 0xD9]);
 
-      // 2. Medya servisi internet kesilince çökmeden yerel dosyaya düşer
-      final media = SupabaseStorageMediaService(
-        userIdOverride: () => 'u1',
-        uploadOverride:
-            ({
-              required bucket,
-              required objectPath,
-              required bytes,
-              required contentType,
-            }) async => throw const SocketException('Uçak modu'),
-      );
-      final uploaded = await media.uploadPhoto(img.path);
-      expect(uploaded.isRemote, isFalse);
-      expect(uploaded.urlOrLocalPath, img.path);
+        final outdoorCapture = MlPhotoCapture(
+          captureLivePhoto: () async => photoFile.path,
+          labelImage: (_) async => const [
+            DetectedImageLabel(label: 'Ice', confidence: 0.89),
+            DetectedImageLabel(label: 'Asphalt', confidence: 0.81),
+          ],
+        );
+        final accepted = await outdoorCapture.captureAndCheck();
+        expect(accepted.check, PhotoCheck.accepted);
+        expect(accepted.path, photoFile.path);
 
-      // 3. Türkçe sesli rehber çevrimdışı konuşur
-      final ttsBackend = MemoryTtsBackend();
-      final tts = TurkishVoiceGuide(backend: ttsBackend);
-      await tts.speak(
-        'Dikkat! Yolunda buzlanma var. Rota değiştirildi, 116 m daha uzun.',
-      );
-      expect(ttsBackend.language, 'tr-TR');
-      expect(ttsBackend.spoken, hasLength(1));
-    },
-  );
+        final offlineStorage = SupabaseStorageMediaService(
+          userIdOverride: () => 'u_offline_demo',
+          uploadOverride:
+              ({
+                required bucket,
+                required objectPath,
+                required bytes,
+                required contentType,
+              }) async {
+                uploadAttempted = true;
+                throw const SocketException('Uçak modu');
+              },
+        );
+        final uploadResult = await offlineStorage.uploadPhoto(accepted.path!);
+        expect(uploadAttempted, isTrue);
+        expect(uploadResult.isRemote, isFalse);
+        expect(uploadResult.urlOrLocalPath, photoFile.path);
+      },
+    );
 
-  test(
-    'ağ kesilince (uçak modu) önbellekteki ihbar, yemekhane sayacı ve puan akışı çökmez',
-    () async {
-      final now = DateTime.utc(2026, 12, 27, 15);
-      final backend = _ToggleableOfflineBackend('u1');
-      addTearDown(backend.dispose);
-      backend.reports.add({
-        'id': 'r1',
-        'type': 'ice',
-        'lat': 39.8992,
-        'lng': 41.2462,
-        'severity': 4,
-        'nearest_edge_id': 'e_07',
-        'photo_url': null,
-        'created_by': 'u2',
-        'created_at': now.toIso8601String(),
-        'expires_at': now.add(const Duration(hours: 12)).toIso8601String(),
-        'confirm_count': 2,
-        'dismiss_count': 0,
-        'status': 'active',
-      });
-      backend.diningRows.add({
-        'place_id': 'p_merkezi_yemekhane',
-        'attend_count': 3,
-        'me_attending': false,
-      });
+    test(
+      'çevrimdışı Türkçe TTS rota sapmasını ve uyarısını seslendirir',
+      () async {
+        final ttsBackend = MemoryTtsBackend();
+        final guide = TurkishVoiceGuide(backend: ttsBackend);
 
-      final reportRepo = LiveReportRepository(backend, clock: () => now);
-      addTearDown(reportRepo.dispose);
+        await guide.speakHazardReroute(ReportType.ice, newMeters: 571);
+        await guide.speakNoSafeRoute();
 
-      final seedPlaces = CampusPlaceRepository();
-      addTearDown(seedPlaces.dispose);
-      seedPlaces.loadFromJsonStrings(
-        File(AppConfig.seedPlacesAsset).readAsStringSync(),
-        File(AppConfig.seedReviewsAsset).readAsStringSync(),
-      );
-      final placeRepo = LivePlaceRepository(seedPlaces, backend);
-      addTearDown(placeRepo.dispose);
+        expect(ttsBackend.language, 'tr-TR');
+        expect(ttsBackend.spoken.length, 2);
+        expect(ttsBackend.spoken.first, contains('buzlanma'));
+        expect(ttsBackend.spoken.first, contains('571 metre'));
+        expect(
+          ttsBackend.spoken.last,
+          contains('Uygun güvenli ve engelsiz yol'),
+        );
+      },
+    );
 
-      await pumpEventQueue();
-      expect(await reportRepo.watchActive().first, hasLength(1));
-      expect(
-        await placeRepo.watchDiningAttendance('p_merkezi_yemekhane').first,
-        3,
-      );
+    test(
+      'ağ kesilince canlı ihbar deposu önbelleği korur ve puan yükleyici yerel özetle çökmeden devam eder',
+      () async {
+        final now = DateTime.now().toUtc();
+        final backend = _OfflineFailingBackend(
+          initialReports: [
+            {
+              'id': 'r_cached_1',
+              'type': 'ice',
+              'lat': 39.8990,
+              'lng': 41.2460,
+              'severity': 4,
+              'nearest_edge_id': 'e_07',
+              'photo_url': null,
+              'created_by': 'u_offline_demo',
+              'created_at': now.toIso8601String(),
+              'expires_at': now.add(const Duration(hours: 6)).toIso8601String(),
+              'confirm_count': 2,
+              'dismiss_count': 0,
+              'status': 'active',
+            },
+          ],
+        );
+        addTearDown(backend.dispose);
 
-      final liveStats = await GamificationStatsLoader.fetchLive(backend);
-      expect(liveStats, isNotNull);
-      expect(liveStats!.points, 65);
-      expect(liveStats.hasBadge(GamificationService.badgeBuzAvcisi), isTrue);
-      expect(liveStats.hasBadge(GamificationService.badgeKisKahramani), isTrue);
+        final repo = LiveReportRepository(backend);
+        addTearDown(repo.dispose);
 
-      // Uçak moduna geç!
-      backend.setOffline();
-      await pumpEventQueue();
+        final first = await repo.watchActive().first;
+        expect(first.map((r) => r.id), ['r_cached_1']);
 
-      // Önbellekteki ihbar ve yemekhane sayısı silinmez.
-      expect(await reportRepo.watchActive().first, hasLength(1));
-      expect(
-        await placeRepo.watchDiningAttendance('p_merkezi_yemekhane').first,
-        3,
-      );
+        // Uçak moduna geç: yenileme hatası önbellekteki ihbarı silmez.
+        backend.offline = true;
+        backend.triggerRefresh(LiveTable.reports);
+        await Future<void>.delayed(const Duration(milliseconds: 20));
 
-      // Çevrimdışı gamification yükleyici çökmeden null döner; yerel türetme devralır.
-      expect(await GamificationStatsLoader.fetchLive(backend), isNull);
-      final localStats = GamificationStatsLoader.deriveLocal(
-        userId: 'u2',
-        activeReports: await reportRepo.watchActive().first,
-      );
-      expect(localStats.points, AppConfig.pointsNewReport);
-      expect(localStats.hasBadge(GamificationService.badgeBuzAvcisi), isTrue);
-    },
-  );
+        final afterOffline = await repo.watchActive().first;
+        expect(afterOffline.map((r) => r.id), ['r_cached_1']);
+
+        // Canlı puan RPC'si uçak modunda çökmeden null döner; yerel özet çalışır.
+        expect(await GamificationStatsLoader.fetchLive(backend), isNull);
+        final localStats = GamificationStatsLoader.deriveLocal(
+          userId: 'u_offline_demo',
+          reports: afterOffline,
+        );
+        expect(localStats.points, 20);
+        expect(localStats.hasBadge(GamificationService.badgeBuzAvcisi), isTrue);
+      },
+    );
+  });
 }

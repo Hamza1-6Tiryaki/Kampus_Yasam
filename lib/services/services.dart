@@ -6,7 +6,6 @@ export 'campus_location_source.dart';
 export 'campus_place_repository.dart';
 export 'campus_report_repository.dart';
 export 'dedup_service.dart';
-export 'dining_attendance_support.dart';
 export 'gamification_service.dart';
 export 'live_backend.dart';
 export 'live_gamification.dart';

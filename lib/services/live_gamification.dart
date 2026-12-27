@@ -2,57 +2,65 @@ import '../contracts/contracts.dart';
 import 'gamification_service.dart';
 import 'live_backend.dart';
 
-/// Sunucudaki (`my_gamification_stats` RPC) veya çevrimdışı yerel ihbar/puan
-/// verilerinden [UserGamificationStats] üreten yardımcı servis.
+/// Sunucudan gerçek Kampüs Puanı ve rozet özetini yükler; çevrimdışı veya
+/// yerel modda eldeki veriden güvenli yerel özet üretir.
 class GamificationStatsLoader {
-  GamificationStatsLoader._();
+  const GamificationStatsLoader._();
 
-  /// Supabase canlı oturumundan puan ve rozet sayaçlarını okur.
-  /// Çevrimdışıysa veya sunucu hatası olursa `null` döner (ekran çökmez).
+  static const String statsRpc = 'my_gamification_stats';
+
+  /// Sunucudaki `my_gamification_stats` RPC sonucunu okur. Oturum yoksa veya
+  /// ağ erişilemiyorsa çökmeden `null` döner.
   static Future<UserGamificationStats?> fetchLive(LiveBackend backend) async {
     final userId = backend.userId;
-    if (userId == null) return null;
+    if (userId == null || userId.isEmpty) return null;
     try {
-      final raw = await backend.call('my_gamification_stats', const {});
+      final raw = await backend.call(statsRpc, const {});
       if (raw is! Map) return null;
       return UserGamificationStats(
-        userId: userId,
-        points: (raw['points'] as num?)?.toInt() ?? 0,
-        hazardReportCount: (raw['hazardReportCount'] as num?)?.toInt() ?? 0,
-        totalReportCount: (raw['totalReportCount'] as num?)?.toInt() ?? 0,
-        confirmVoteCount: (raw['confirmVoteCount'] as num?)?.toInt() ?? 0,
-        placePulseCount: (raw['placePulseCount'] as num?)?.toInt() ?? 0,
-        reviewCount: (raw['reviewCount'] as num?)?.toInt() ?? 0,
-        staffResolvedBonusCount:
-            (raw['staffResolvedBonusCount'] as num?)?.toInt() ?? 0,
+        userId: (raw['userId'] as String?) ?? userId,
+        points: _asInt(raw['points']),
+        hazardReportCount: _asInt(raw['hazardReportCount']),
+        totalReportCount: _asInt(raw['totalReportCount']),
+        confirmVoteCount: _asInt(raw['confirmVoteCount']),
+        placePulseCount: _asInt(raw['placePulseCount']),
+        reviewCount: _asInt(raw['reviewCount']),
+        staffResolvedBonusCount: _asInt(raw['staffResolvedBonusCount']),
       );
     } catch (_) {
       return null;
     }
   }
 
-  /// Sunucu kapalıyken / yerel modda aktif ihbar listesinden anlık puan ve
-  /// rozet özetini hesaplar.
+  /// Yerel veya çevrimdışı modda mevcut ihbar ve yorumlardan puan/rozet
+  /// özetini türetir.
   static UserGamificationStats deriveLocal({
     required String userId,
-    required List<Report> activeReports,
-    int placePulseCount = 0,
-    int reviewCount = 0,
+    required List<Report> reports,
+    List<Review> reviews = const [],
   }) {
     final service = GamificationService();
-    for (final report in activeReports) {
-      if (report.createdBy == userId) {
+    try {
+      for (final report in reports) {
+        if (report.createdBy != userId) continue;
         service.recordNewReport(userId, type: report.type);
+        if (report.status == ReportStatus.resolved && report.dismissCount < 2) {
+          service.recordStaffResolvedBonus(userId);
+        }
       }
+      for (final _ in reviews) {
+        service.recordReview(userId);
+      }
+      return service.statsFor(userId);
+    } finally {
+      service.dispose();
     }
-    for (var i = 0; i < placePulseCount; i++) {
-      service.recordPlacePulse(userId);
-    }
-    for (var i = 0; i < reviewCount; i++) {
-      service.recordReview(userId);
-    }
-    final stats = service.statsFor(userId);
-    service.dispose();
-    return stats;
   }
+
+  static int _asInt(Object? value) => switch (value) {
+    final int v => v,
+    final num v => v.toInt(),
+    final String v => int.tryParse(v) ?? 0,
+    _ => 0,
+  };
 }

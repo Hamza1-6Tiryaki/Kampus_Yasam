@@ -14,21 +14,38 @@ class AccountSheet extends ConsumerStatefulWidget {
 }
 
 class _AccountSheetState extends ConsumerState<AccountSheet> {
+  bool _busy = false;
   String? _error;
 
   Future<void> _signOut() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    String? error;
     try {
       await ref.read(authServiceProvider)!.signOut();
-      if (mounted) Navigator.of(context).pop();
     } on AuthFailure catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      error = e.message;
+    } catch (_) {
+      error = 'Çıkış yapılamadı. Tekrar dene.';
+    }
+    if (!mounted) return;
+    if (error == null) {
+      Navigator.of(context).pop();
+    } else {
+      setState(() {
+        _busy = false;
+        _error = error;
+      });
     }
   }
 
   void _openAuth({String? initialEmail}) {
     final navigator = Navigator.of(context)..pop();
     navigator.push(
-      MaterialPageRoute<void>(
+      MaterialPageRoute<bool>(
         builder: (_) => AuthScreen(initialEmail: initialEmail),
       ),
     );
@@ -52,7 +69,7 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
             ),
             const SizedBox(height: 2),
             Text(email, style: Theme.of(context).textTheme.bodyLarge),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             const GamificationCard(),
             const SizedBox(height: 16),
             OutlinedButton(
@@ -60,7 +77,10 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
               child: const Text('E-postayı değiştir'),
             ),
             const SizedBox(height: 8),
-            OutlinedButton(onPressed: _signOut, child: const Text('Çıkış yap')),
+            OutlinedButton(
+              onPressed: _busy ? null : _signOut,
+              child: const Text('Çıkış yap'),
+            ),
           ] else ...[
             const Text(
               'Misafirsin: haritaya bakabilir ve rota alabilirsin. İhbar, onay '
