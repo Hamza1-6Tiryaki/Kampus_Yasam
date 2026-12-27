@@ -4,7 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../contracts/contracts.dart';
 
-enum LiveTable { reports, pulses, reviews }
+enum LiveTable { reports, pulses, reviews, dining }
 
 /// Telefonların ortak verisi. Kurallar (2 kişi onayı, görevli yetkisi, süreler)
 /// sunucudadır: supabase/migrations/.
@@ -14,8 +14,7 @@ abstract interface class LiveBackend {
 
   Future<List<Map<String, dynamic>>> fetch(LiveTable table);
 
-  /// Sunucu fonksiyonunu çağırır. Kural izin vermiyorsa nedenini yazan
-  /// [NotAllowedException].
+  /// Sunucu fonksiyonunu çağırır. Yetki yoksa [NotAllowedException].
   Future<Object?> call(String function, Map<String, Object?> params);
 
   /// Yeniden okunması gereken tablolar.
@@ -67,6 +66,7 @@ class SupabaseBackend implements LiveBackend {
       ('reports', LiveTable.reports),
       ('place_pulses', LiveTable.pulses),
       ('reviews', LiveTable.reviews),
+      ('dining_attendance', LiveTable.dining),
     ]) {
       channel = channel.onPostgresChanges(
         event: PostgresChangeEvent.all,
@@ -98,10 +98,7 @@ class SupabaseBackend implements LiveBackend {
     } on PostgrestException catch (e) {
       // Sunucu cevap verdi ama isteği reddetti.
       _setConnected(true);
-      // P0001 ve P0002: SQL fonksiyonlarının kullanıcıya yazdığı mesajlar.
-      if (const ['42501', 'P0001', 'P0002'].contains(e.code)) {
-        throw NotAllowedException(e.message);
-      }
+      if (e.code == '42501') throw NotAllowedException(e.message);
       rethrow;
     } catch (_) {
       _setConnected(false);
@@ -124,7 +121,7 @@ class SupabaseBackend implements LiveBackend {
             .select()
             .eq('status', 'active')
             .gt('expires_at', DateTime.now().toUtc().toIso8601String())
-            .order('created_at', ascending: false)
+            .order('created_at')
             .limit(500),
       LiveTable.pulses => _client.from('place_pulses').select(),
       LiveTable.reviews =>
@@ -133,8 +130,18 @@ class SupabaseBackend implements LiveBackend {
             .select('id, place_id, text, rating, tags, created_at')
             .order('created_at', ascending: false)
             .limit(300),
+      LiveTable.dining => _fetchDiningAttendance(),
     },
   );
+
+  Future<List<Map<String, dynamic>>> _fetchDiningAttendance() async {
+    final result = await _client.rpc<Object?>('dining_attendance_today');
+    if (result is! List) return const [];
+    return [
+      for (final item in result)
+        if (item is Map) Map<String, dynamic>.from(item),
+    ];
+  }
 
   @override
   Future<Object?> call(String function, Map<String, Object?> params) =>

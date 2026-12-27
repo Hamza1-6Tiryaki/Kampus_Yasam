@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../config/app_config.dart';
 import '../contracts/contracts.dart';
+import 'dining_attendance_support.dart';
 import 'gamification_service.dart';
 
 /// [PlaceRepository] uygulaması.
@@ -19,7 +20,8 @@ import 'gamification_service.dart';
 ///   gösterimden düşürür.
 /// - Yemekhane israf önleme ("Bugün Yemekhaneye Gideceğim") sayacını yönetir.
 /// - Mekan nabzı ve yorum aksiyonlarında [GamificationService] puanı yazar.
-class CampusPlaceRepository implements PlaceRepository {
+class CampusPlaceRepository
+    implements PlaceRepository, DiningAttendanceSupport {
   CampusPlaceRepository({
     SessionService? session,
     DateTime Function()? clock,
@@ -212,6 +214,7 @@ class CampusPlaceRepository implements PlaceRepository {
 
   /// Yemekhane israf önleme sayacına bugünkü kullanıcı katılımını ekler.
   /// Aynı kullanıcı aynı UTC gününde yalnızca bir kez sayılır.
+  @override
   Future<int> markDiningAttendance(String placeId, {String? userId}) async {
     if (!_places.containsKey(placeId)) {
       throw StateError('Mekân bulunamadı: $placeId');
@@ -232,6 +235,7 @@ class CampusPlaceRepository implements PlaceRepository {
 
   /// Belirli yemekhanede bugün "Gideceğim" diyen tekil kullanıcı sayısını
   /// canlı olarak yayınlar.
+  @override
   Stream<int> watchDiningAttendance(String placeId) => Stream.multi((out) {
     out.add(diningAttendanceCount(placeId));
     if (_changes.isClosed) {
@@ -255,6 +259,7 @@ class CampusPlaceRepository implements PlaceRepository {
 
   /// Kullanıcının bugün ilgili yemekhane için katılım işaretleyip
   /// işaretlemediğini döndürür.
+  @override
   bool hasMarkedDiningAttendance(String placeId, {String? userId}) {
     final uid = userId ?? _currentUserId;
     final entryKey = '${_dayKey(_nowUtc())}:$uid';

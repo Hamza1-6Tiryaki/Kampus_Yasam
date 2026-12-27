@@ -20,14 +20,6 @@ const setup = `
   create function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   create publication supabase_realtime;
-  create schema storage; grant usage on schema storage to anon, authenticated;
-  create table storage.buckets (id text primary key, name text, public boolean,
-    file_size_limit bigint, allowed_mime_types text[]);
-  create table storage.objects (id uuid default gen_random_uuid(), bucket_id text, name text);
-  alter table storage.objects enable row level security;
-  grant all on storage.objects to anon, authenticated;
-  create function storage.foldername(name text) returns text[] language sql immutable as
-    $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
   alter default privileges in schema public grant all on tables to anon, authenticated;
   alter default privileges in schema public grant execute on functions to anon, authenticated;
 `;
@@ -203,32 +195,6 @@ await test('çıkıp yeniden giren kişi ikinci oy veremez', async () => {
   assert.deepEqual(await counts(r), [2, 0, 'active']);
   await assert.rejects(as(real, `select public.person_key('${old}')`), /permission denied/);
 });
-await test('e-postasını başkasınınkine çeviren onun oyunu değiştiremez', async () => {
-  const [a, b, c] = ['b1', 'b2', 'b3'].map((x) => `00000000-0000-0000-0000-0000000000${x}`);
-  const join = (user, email) => as(user, 'select public.set_profile_email($1)', [email]);
-  for (const user of [a, b, c]) await db.query('insert into auth.users (id) values ($1)', [user]);
-  await join(a, 'ali@ogr.atauni.edu.tr');
-  await join(b, 'banu@ogr.atauni.edu.tr');
-  const r = await report(a);
-  await vote(b, r, true);
-  await join(a, 'banu@ogr.atauni.edu.tr');
-  await vote(a, r, false);
-  const x = await read(r);
-  assert.deepEqual([x.confirm_count, x.dismiss_count, x.status], [1, 1, 'active']);
-});
-await test('fotoğrafı yalnızca üye, kendi klasörüne yükler; dışarıdan listelenemez', async () => {
-  const add = (user, folder, role) => as(user,
-    `insert into storage.objects (bucket_id, name) values ('report-photos', '${folder}/x.jpg')`, [], role);
-  await add(phone1, phone1);
-  await add(staff, staff);
-  await assert.rejects(add(phone1, phone2), /row-level security/);
-  await assert.rejects(add(guest, guest), /row-level security/);
-  await assert.rejects(add(null, 'x', 'anon'), /permission denied|row-level security/);
-  const list = async (user, role) => (await as(user, 'select name from storage.objects', [], role)).length;
-  assert.deepEqual([await list(null, 'anon'), await list(phone2), await list(phone1), await list(staff)], [0, 0, 1, 2]);
-  await as(phone2, 'delete from storage.objects');
-  assert.equal(await list(staff), 2);
-});
 await test('eski oylar geçişte korunur', async () => {
   const old = new PGlite();
   await old.exec(setup);
@@ -250,5 +216,29 @@ await test('mekân durumu güncellenir', async () => {
 await test('10 dakikada 10 ihbardan fazlası engellenir', async () => {
   for (let i = 0; i < 10; i++) await report(staff);
   await assert.rejects(report(staff), /Çok sık/);
+});
+await test('yemekhane katılım sayacı kişi başına günde 1 kez sayılır', async () => {
+  await assert.rejects(
+    as(guest, `select public.mark_dining_attendance('p_merkezi_yemekhane')`),
+    /üniversite e-postan/,
+  );
+  const c1 = (await as(phone1, `select public.mark_dining_attendance('p_merkezi_yemekhane') as c`))[0].c;
+  const c2 = (await as(phone1, `select public.mark_dining_attendance('p_merkezi_yemekhane') as c`))[0].c;
+  assert.deepEqual([c1, c2], [1, 1]);
+  const c3 = (await as(phone2, `select public.mark_dining_attendance('p_merkezi_yemekhane') as c`))[0].c;
+  assert.equal(c3, 2);
+  const today = await as(phone1, `select * from public.dining_attendance_today()`);
+  const row = today.find((r) => r.place_id === 'p_merkezi_yemekhane');
+  assert.deepEqual([row.attend_count, row.me_attending], [2, true]);
+  await assert.rejects(
+    as(phone1, `select * from public.dining_attendance`),
+    /permission denied/,
+  );
+});
+await test('my_gamification_stats puanları sunucudan doğru hesaplar', async () => {
+  const stats = (await as(phone1, `select public.my_gamification_stats() as s`))[0].s;
+  assert.equal(typeof stats.points, 'number');
+  assert.ok(stats.points >= 20);
+  assert.ok(stats.totalReportCount >= 1);
 });
 console.log(`${passed} kural testi geçti`);

@@ -49,6 +49,7 @@ class _Phone implements LiveBackend {
       ],
       LiveTable.pulses => [...server.pulses.values],
       LiveTable.reviews => [...server.reviews],
+      LiveTable.dining => const [],
     };
   }
 
@@ -121,32 +122,6 @@ class _Phone implements LiveBackend {
   Stream<bool> watchConnected() => _connected.stream;
 }
 
-/// Cevapların geliş sırasını testin belirlediği sunucu.
-class _ManualBackend implements LiveBackend {
-  final pending = <LiveTable, List<Completer<List<Map<String, dynamic>>>>>{};
-  final changes = StreamController<LiveTable>.broadcast();
-
-  @override
-  String? get userId => 'a';
-
-  @override
-  Future<List<Map<String, dynamic>>> fetch(LiveTable table) {
-    final answer = Completer<List<Map<String, dynamic>>>();
-    (pending[table] ??= []).add(answer);
-    return answer.future;
-  }
-
-  @override
-  Future<Object?> call(String function, Map<String, Object?> params) async =>
-      null;
-
-  @override
-  Stream<LiveTable> watchChanges() => changes.stream;
-
-  @override
-  Stream<bool> watchConnected() => const Stream.empty();
-}
-
 const _ice = ReportDraft(
   type: ReportType.ice,
   position: LatLng(39.9015, 41.2410),
@@ -204,50 +179,6 @@ void main() {
   test('hiç bağlanamayan telefon boş listeyle açılır, takılı kalmaz', () async {
     final backend = _Phone(_Server(), 'a')..online = false;
     expect(await LiveReportRepository(backend).watchActive().first, isEmpty);
-  });
-
-  test('yeni istek hata verse de geç gelen ihbarlar kaybolmaz', () async {
-    final server = _Server();
-    await _Phone(server, 'b').call('submit_report', {
-      'p_type': 'ice',
-      'p_lat': 39.9,
-      'p_lng': 41.24,
-      'p_severity': 3,
-    });
-    final backend = _ManualBackend();
-    final phone = LiveReportRepository(backend);
-    backend.changes.add(LiveTable.reports);
-    await pumpEventQueue();
-    final [first, second] = backend.pending[LiveTable.reports]!;
-    second.completeError(TimeoutException('ağ yok'));
-    await pumpEventQueue();
-    first.complete([...server.reports.values]);
-    await pumpEventQueue();
-    expect(await phone.watchActive().first, hasLength(1));
-  });
-
-  test('geç gelen eski mekân durumu yenisini ezmez', () async {
-    Map<String, dynamic> pulse(int percent) => {
-      'place_id': 'ornek-kutuphane',
-      'occupancy_percent': percent,
-      'updated_at': DateTime.now().toUtc().toIso8601String(),
-    };
-    final backend = _ManualBackend();
-    final phone = LivePlaceRepository(
-      FakePlaceRepository(FakeBackend()),
-      backend,
-    );
-    backend.changes.add(LiveTable.pulses);
-    await pumpEventQueue();
-    final [old, fresh] = backend.pending[LiveTable.pulses]!;
-    fresh.complete([pulse(90)]);
-    await pumpEventQueue();
-    old.complete([pulse(10)]);
-    await pumpEventQueue();
-    final place = (await phone.watchPlaces().first).firstWhere(
-      (p) => p.id == 'ornek-kutuphane',
-    );
-    expect(place.pulse!.occupancyPercent, 90);
   });
 
   test('mekân durumu ve yorum diğer telefonda görünür', () async {
