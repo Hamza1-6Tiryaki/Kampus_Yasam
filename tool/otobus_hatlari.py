@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LAT0 = 39.9
 KX = 111320 * math.cos(math.radians(LAT0))
 KY = 110950
-PIN = 38  # durak işaretinin ekrandaki eni; araç ve uç işaretleri başka boyda
+PIN = range(34, 42)  # durak işaretinin ekrandaki eni; araç ve uç işaretleri başka boyda
 
 
 def xy(lat, lng):
@@ -106,13 +106,17 @@ def main():
         if e["type"] == "node" and ref:
             osm[ref].append(xy(e["lat"], e["lon"]))
     fixed = {k: v[0] for k, v in osm.items() if len(v) == 1}
+    truth = dict(fixed)
+    if "--sina" in sys.argv:  # numaralı durakların yarısını saklayıp tahmin et
+        hidden = sorted(fixed)[::2]
+        fixed = {k: v for k, v in fixed.items() if k not in hidden}
 
     lines = {}
     for f in sorted((raw / "hatlar").glob("*.json")):
         d = json.loads(f.read_text(encoding="utf-8"))
         y = d["yon"][0]
         pins = sorted({((b[0] + b[2]) / 2 * 1.5, (b[1] + b[3]) / 2 * 1.5)
-                       for b in y["isaret"] if b[2] - b[0] == PIN})
+                       for b in y["isaret"] if b[2] - b[0] in PIN})
         lines[d["kod"]] = {"name": d["ad"], "title": y["ad"], "stops": y["durak"], "pins": pins}
 
     # --- ekran -> harita: önce OSM numaralarıyla, sonra çözülen duraklarla
@@ -127,18 +131,25 @@ def main():
             k, tx, ty, hits = fit
             fits[code] = (hits, len(known), 111320 * math.cos(math.radians(LAT0)) / k)
             world[code] = [unmerc((x - tx) / k, (y - ty) / k) for x, y in line["pins"]]
-        # Bütün hatlardaki yakın noktalar tek durak yeridir.
+        # Bütün hatlardaki yakın noktalar tek durak yeridir. Uzun hatların
+        # ekranı küçük ölçekli olduğundan konumu, en yakından bakan hat belirler.
         spots = []
-        for code, pts in world.items():
-            for p in pts:
-                near = [s for s in spots if math.dist(s["p"], p) < 26 and code not in s["lines"]]
-                if near:
-                    s = min(near, key=lambda s: math.dist(s["p"], p))
-                    s["all"].append(p)
-                    s["lines"].add(code)
-                    s["p"] = tuple(statistics.median(q[i] for q in s["all"]) for i in (0, 1))
-                else:
-                    spots.append({"p": p, "all": [p], "lines": {code}})
+        for code in sorted(world, key=lambda c: fits[c][2]):
+            scale = fits[code][2]
+            free = []
+            for p in world[code]:
+                near = [(math.dist(s["p"], p), n) for n, s in enumerate(spots)
+                        if math.dist(s["p"], p) < 14 + 1.6 * (scale + s["scale"])]
+                free.append((p, near))
+            pairs = sorted((d, k, n) for k, (_, near) in enumerate(free) for d, n in near)
+            taken, done = set(), set()
+            for d, k, n in pairs:
+                if k not in done and n not in taken:
+                    done.add(k)
+                    taken.add(n)
+                    spots[n]["lines"].add(code)
+            spots += [{"p": p, "scale": scale, "lines": {code}}
+                      for k, (p, _) in enumerate(free) if k not in done]
         codes = sorted({c for code in world for c in lines[code]["stops"]})
         member = {c: {l for l in world if c in lines[l]["stops"]} for c in codes}
         neighbours = defaultdict(list)
@@ -171,6 +182,7 @@ def main():
             if new == result:
                 break
             result = new
+        refine(lines, world, result, fixed, spots, member)
         return result, len(spots)
 
     result, before = {}, -1
@@ -178,22 +190,34 @@ def main():
         before = len(world)
         result, spots = solve()
         pos = {**result, **fixed}
-    improve(lines, world, result, fixed)
     pos = {**result, **fixed}
     missing = [c for c in lines if c not in world]
     print("hat", len(lines), "hizalanan", len(world), "hizalanamayan", missing)
     print("durak yeri", spots, "eşleşen durak", len(result),
           "eksik", sorted({c for l in world for c in lines[l]["stops"]} - set(pos))[:20])
-    errors = sorted(math.dist(result[c], fixed[c]) for c in fixed if c in result)
+    check = [c for c in truth if c in result and (c not in fixed or "--sina" not in sys.argv)]
+    errors = sorted(math.dist(result[c], truth[c]) for c in check)
     if errors:
         print("OSM'ye göre sapma: ortanca", round(errors[len(errors) // 2]), "m, en çok",
-              [round(e) for e in errors[-5:]], "/", len(errors))
+              [round(e) for e in errors[-8:]], "/", len(errors))
+    if "--sina" in sys.argv:
+        return
 
     router = Router(json.loads(Path(roads_file).read_text(encoding="utf-8"))["elements"])
     out_lines, used = [], set()
     for code in sorted(world, key=natural):
         line = lines[code]
-        ids = [c for c in line["stops"] if c in pos]
+        ids = [c for c in line["stops"] if c in pos and c in info]
+        ids = [c for k, c in enumerate(ids) if k == 0 or c != ids[k - 1]]
+        # Durak kartı bu hattı gösterdiği hâlde listede okunamayan durak, yolu
+        # en az uzatan yere girer.
+        lost = [c for c in info if code in info[c]["hat"] and c not in ids and c in pos]
+        for _ in range(len(lost)):
+            detour, k, c = min(
+                (math.dist(pos[a], pos[c]) + math.dist(pos[c], pos[b]) - math.dist(pos[a], pos[b]), k, c)
+                for c in lost for k, (a, b) in enumerate(zip(ids, ids[1:]), 1))
+            ids.insert(k, c)
+            lost.remove(c)
         path, bad = router.match([pos[c] for c in ids])
         used |= set(ids)
         km = sum(math.dist(a, b) for a, b in zip(path, path[1:])) / 1000
@@ -202,7 +226,7 @@ def main():
             "code": code, "name": tidy(line["name"]), "stops": ids,
             "path": [c for p in simplify(path) for c in ll(p)],
         })
-    stops = [{"id": c, "name": tidy(info[c]["ad"]), "lat": ll(pos[c])[0], "lng": ll(pos[c])[1]}
+    stops = [{"id": c, "name": tidy(stop_name(info[c]["ad"])), "lat": ll(pos[c])[0], "lng": ll(pos[c])[1]}
              for c in sorted(used) if c in info]
     rows = ",\n".join(json.dumps(s, ensure_ascii=False, separators=(",", ":")) for s in stops)
     lrows = ",\n".join(json.dumps(s, ensure_ascii=False, separators=(",", ":")) for s in out_lines)
@@ -214,35 +238,75 @@ def main():
     print("yazıldı: durak", len(stops), "hat", len(out_lines))
 
 
-def improve(lines, world, result, fixed):
-    """Yan yana iki durağın yeri karışmışsa toplam yolu kısaltan değişimi yapar."""
-    uses = defaultdict(set)
+def refine(lines, world, result, fixed, spots, member):
+    """Durakları boş yere taşıyarak ya da ikisini değişerek toplam yolu kısaltır."""
+    around = defaultdict(list)
     for code in world:
-        for c in lines[code]["stops"]:
-            uses[c].add(code)
+        s = lines[code]["stops"]
+        for k, c in enumerate(s):
+            around[c].append((s[k - 1] if k else None, s[k + 1] if k + 1 < len(s) else None))
+    where = {tuple(s["p"]): n for n, s in enumerate(spots)}
+    at = {c: where[tuple(p)] for c, p in result.items()}
+    owner = {n: c for c, n in at.items()}
 
-    def cost(codes):
-        total = 0
-        for code in codes:
-            pts = [result[c] for c in lines[code]["stops"] if c in result]
-            total += sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
+    def local(c, n, moved):
+        p, total = spots[n]["p"], 900 * len(member[c] ^ spots[n]["lines"])
+        for pair in around[c]:
+            for m in pair:
+                if m is None or m == c:
+                    continue
+                q = spots[moved[m]]["p"] if m in moved else (
+                    spots[at[m]]["p"] if m in at else fixed.get(m))
+                if q:
+                    total += math.dist(p, q)
         return total
 
-    free = [c for c in result if c not in fixed]
-    for _ in range(6):
+    free_codes = [c for c in member if c not in fixed]
+    fixed_at = {at[c] for c in fixed if c in at}
+    for _ in range(12):
         changed = 0
-        for i, a in enumerate(free):
-            for b in free[i + 1:]:
-                if uses[a] != uses[b] or math.dist(result[a], result[b]) > 1500:
+        for c in free_codes:
+            anchors = [spots[at[m]]["p"] if m in at else fixed.get(m)
+                       for pair in around[c] for m in pair if m]
+            anchors = [a for a in anchors if a]
+            if not anchors:
+                continue
+            best = (-1, None)
+            for n, s in enumerate(spots):
+                if n in fixed_at or n == at.get(c):
                     continue
-                old = cost(uses[a])
-                result[a], result[b] = result[b], result[a]
-                if cost(uses[a]) < old - 1:
-                    changed += 1
+                if len(member[c] ^ s["lines"]) > max(1, len(member[c]) // 2):
+                    continue
+                if min(math.dist(s["p"], a) for a in anchors) > 1500:
+                    continue
+                b = owner.get(n)
+                if b is None:
+                    old = local(c, at[c], {}) if c in at else 5000
+                    gain = old - local(c, n, {})
+                elif c in at and b not in fixed:
+                    if len(member[b] ^ spots[at[c]]["lines"]) > max(1, len(member[b]) // 2):
+                        continue
+                    old = local(c, at[c], {}) + local(b, n, {})
+                    moved = {c: n, b: at[c]}
+                    gain = old - local(c, n, moved) - local(b, at[c], moved)
                 else:
-                    result[a], result[b] = result[b], result[a]
+                    continue
+                if gain > best[0]:
+                    best = (gain, n)
+            gain, n = best
+            if n is None or gain < 5:
+                continue
+            b, old = owner.get(n), at.get(c)
+            at[c], owner[n] = n, c
+            if b is not None:
+                at[b], owner[old] = old, b
+            elif old is not None:
+                del owner[old]
+            changed += 1
         if not changed:
             break
+    result.clear()
+    result.update({c: spots[n]["p"] for c, n in at.items()})
 
 
 def natural(code):
@@ -250,20 +314,25 @@ def natural(code):
     return (m[1], int(m[2] or 0), m[3])
 
 
+def stop_name(text):
+    """Uygulama adı İngilizce kuralla küçültür: İ -> i + nokta, I -> i."""
+    return text.replace("i\u0307", "\0").replace("i", "ı").replace("\0", "i")
+
+
 def tidy(text):
     """Büyük/küçük harfi karışık adları düzeltir, baştaki durak numarasını atar."""
     text = re.sub(r"\b\d{5} - ", "", text.replace("\n", " ")).strip()
     small = {"nolu", "ve", "ile"}
-    keep = {"etü", "kyk", "trt", "mng", "avm", "toki", "ptt", "hst."}
+    keep = {"etü", "kyk", "trt", "mng", "avm", "toki", "ptt"}
     out = []
-    for word in re.split(r"(\s+|-|/|\()", text.replace("İ", "i").replace("I", "ı").lower()):
+    for word in re.split(r"(\s+|-|/|\(|\.)", text.replace("İ", "i").replace("I", "ı").lower()):
         if word in keep:
             word = word.replace("i", "İ").upper()
         elif word and word not in small:
             head = "İ" if word[0] == "i" else word[0].upper()
             word = head + word[1:]
         out.append(word)
-    return "".join(out).replace("Duraği", "Durağı").replace("Sağlik", "Sağlık").replace("Ocaği", "Ocağı")
+    return "".join(out).replace("Duraği", "Durağı")
 
 
 def simplify(points, tol=3):
