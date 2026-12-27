@@ -25,6 +25,15 @@ class _StubPlanner implements RoutePlanner {
         );
 
   @override
+  List<RouteBlocker> findBlockers({
+    required String fromNodeId,
+    required String toNodeId,
+    required RouteOptions options,
+    required List<Report> reports,
+    required DateTime now,
+  }) => const [];
+
+  @override
   String nearestNodeId(LatLng position) => 'n1';
 
   @override

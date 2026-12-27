@@ -9,6 +9,8 @@ class MapStyle {
     required this.routeColor,
     required this.routeWidth,
     required this.previousRouteColor,
+    required this.blockedColor,
+    required this.stairsMarker,
     required this.pathColor,
     required this.backgroundColor,
     required this.placeMarker,
@@ -22,6 +24,12 @@ class MapStyle {
 
   /// Rota değişince kesikli çizilen eski yolun rengi.
   final Color previousRouteColor;
+
+  /// Engelsiz rotayı kapatan yol parçasının rengi.
+  final Color blockedColor;
+
+  /// Kapalı merdivenin ortasına konur; buz için ihbar pini zaten vardır.
+  final WidgetBuilder stairsMarker;
 
   /// Çevrimdışı şematik zemindeki yolların rengi.
   final Color pathColor;

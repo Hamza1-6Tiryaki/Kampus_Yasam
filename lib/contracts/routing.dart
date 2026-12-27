@@ -55,12 +55,32 @@ class CampusRoute {
   final List<RouteStep> steps;
 }
 
+enum BlockerKind { stairs, ice, icicle }
+
+/// Engelsiz rotada kapalı olan ve hedefe ulaşmayı önleyen yol parçası.
+class RouteBlocker {
+  const RouteBlocker({
+    required this.edgeId,
+    required this.kind,
+    required this.points,
+  });
+
+  final String edgeId;
+  final BlockerKind kind;
+
+  /// Yol parçasının iki ucu.
+  final List<LatLng> points;
+}
+
 /// Hedef seçiliyken rota hesabının sonucu.
 class RouteResult {
-  const RouteResult(this.route);
+  const RouteResult(this.route, {this.blockers = const []});
 
   /// Seçilen koşullara uygun yol yoksa null.
   final CampusRoute? route;
+
+  /// Yalnızca [noSafeRoute] iken dolabilir. Boşsa iki nokta hiç bağlı değildir.
+  final List<RouteBlocker> blockers;
 
   bool get noSafeRoute => route == null;
 }
@@ -76,6 +96,17 @@ class RouteResult {
 abstract interface class RoutePlanner {
   /// Uygun yol yoksa null döner; güvensiz bir yol önerilmez.
   CampusRoute? plan({
+    required String fromNodeId,
+    required String toNodeId,
+    required RouteOptions options,
+    required List<Report> reports,
+    required DateTime now,
+  });
+
+  /// En az kapalı parça içeren yoldaki kapalı parçalar; [plan] null dönünce
+  /// nedenini göstermek içindir. Engelsiz kapalıysa ya da nokta hiç bağlı
+  /// değilse boştur.
+  List<RouteBlocker> findBlockers({
     required String fromNodeId,
     required String toNodeId,
     required RouteOptions options,

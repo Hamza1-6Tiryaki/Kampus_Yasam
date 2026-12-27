@@ -73,6 +73,8 @@ void main() {
       routeColor: Colors.blue,
       routeWidth: 6,
       previousRouteColor: Colors.black,
+      blockedColor: Colors.red,
+      stairsMarker: (_) => const Icon(Icons.stairs),
       pathColor: Colors.grey,
       backgroundColor: Colors.white,
       placeMarker: (_, place) => Text(place.name),

@@ -47,20 +47,91 @@ class DijkstraRoutePlanner implements RoutePlanner {
     required List<Report> reports,
     required DateTime now,
   }) {
-    if (!_nodes.containsKey(fromNodeId) || !_nodes.containsKey(toNodeId)) {
-      return null;
-    }
-    final hazards = <String, int>{};
+    final hazards = _hazards(reports, now);
+    return _search(
+      fromNodeId,
+      toNodeId,
+      (edge) => options.accessible && _closedBy(edge, hazards) != null
+          ? null
+          : _weight(edge, options, hazards),
+    );
+  }
+
+  @override
+  List<RouteBlocker> findBlockers({
+    required String fromNodeId,
+    required String toNodeId,
+    required RouteOptions options,
+    required List<Report> reports,
+    required DateTime now,
+  }) {
+    if (!options.accessible) return const [];
+    final hazards = _hazards(reports, now);
+    // Kapalı parça her gerçek yoldan pahalı olsun ki en az sayıda seçilsin.
+    const closedCost = 1e9;
+    final route = _search(
+      fromNodeId,
+      toNodeId,
+      (edge) =>
+          _weight(edge, options, hazards) +
+          (_closedBy(edge, hazards) != null ? closedCost : 0),
+    );
+    return [
+      for (final id in route?.edgeIds ?? const <String>[])
+        if (_closedBy(_edges[id]!, hazards) case final kind?)
+          RouteBlocker(
+            edgeId: id,
+            kind: kind,
+            points: [
+              _nodes[_edges[id]!.from]!.position,
+              _nodes[_edges[id]!.to]!.position,
+            ],
+          ),
+    ];
+  }
+
+  /// Yol parçası başına en şiddetli, rotayı etkileyen ihbar.
+  Map<String, Report> _hazards(List<Report> reports, DateTime now) {
+    final hazards = <String, Report>{};
     for (final report in reports) {
       final id = report.nearestEdgeId;
       if (id != null &&
           report.type.affectsRoute &&
           report.verified &&
-          report.isActiveAt(now)) {
-        hazards[id] = math.max(hazards[id] ?? 0, report.severity);
+          report.isActiveAt(now) &&
+          report.severity > (hazards[id]?.severity ?? 0)) {
+        hazards[id] = report;
       }
     }
+    return hazards;
+  }
 
+  /// Engelsiz rotada parçayı kapatan neden; açıksa null.
+  BlockerKind? _closedBy(GraphEdge edge, Map<String, Report> hazards) {
+    if (edge.stairs) return BlockerKind.stairs;
+    final hazard = hazards[edge.id];
+    if (!edge.ramp || hazard == null) return null;
+    return hazard.type == ReportType.ice ? BlockerKind.ice : BlockerKind.icicle;
+  }
+
+  double _weight(
+    GraphEdge edge,
+    RouteOptions options,
+    Map<String, Report> hazards,
+  ) => options.warm
+      ? edge.meters * (1 + edge.exposure) +
+            (hazards[edge.id]?.severity ?? 0) * 250
+      : edge.meters;
+
+  /// [weight] null dönen yol parçası kullanılmaz.
+  CampusRoute? _search(
+    String fromNodeId,
+    String toNodeId,
+    double? Function(GraphEdge edge) weight,
+  ) {
+    if (!_nodes.containsKey(fromNodeId) || !_nodes.containsKey(toNodeId)) {
+      return null;
+    }
     final costs = <String, double>{fromNodeId: 0};
     final previous = <String, (String, GraphEdge)>{};
     final queue = SplayTreeSet<(double, String)>((a, b) {
@@ -76,16 +147,10 @@ class DijkstraRoutePlanner implements RoutePlanner {
       if (id == toNodeId) return _route(id, previous);
 
       for (final edge in _adjacent[id]!) {
-        final severity = hazards[edge.id] ?? 0;
-        if (options.accessible &&
-            (edge.stairs || (edge.ramp && severity > 0))) {
-          continue;
-        }
-        final weight = options.warm
-            ? edge.meters * (1 + edge.exposure) + severity * 250
-            : edge.meters;
+        final extra = weight(edge);
+        if (extra == null) continue;
         final next = edge.from == id ? edge.to : edge.from;
-        final candidate = cost + weight;
+        final candidate = cost + extra;
         if (candidate >= (costs[next] ?? double.infinity)) continue;
         costs[next] = candidate;
         previous[next] = (id, edge);

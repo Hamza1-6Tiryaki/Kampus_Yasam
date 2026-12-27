@@ -88,13 +88,24 @@ final routeResultProvider = FutureProvider<RouteResult?>((ref) async {
     ref.watch(positionProvider.future),
     ref.watch(reportsProvider.future),
   ).wait;
+  final fromNodeId = planner.nearestNodeId(position);
+  final now = DateTime.now().toUtc();
+  final route = planner.plan(
+    fromNodeId: fromNodeId,
+    toNodeId: toNodeId,
+    options: options,
+    reports: reports,
+    now: now,
+  );
+  if (route != null) return RouteResult(route);
   return RouteResult(
-    planner.plan(
-      fromNodeId: planner.nearestNodeId(position),
+    null,
+    blockers: planner.findBlockers(
+      fromNodeId: fromNodeId,
       toNodeId: toNodeId,
       options: options,
       reports: reports,
-      now: DateTime.now().toUtc(),
+      now: now,
     ),
   );
 });

@@ -82,7 +82,7 @@ double _bellmanFord(
 void main() {
   test('2000 rastgele haritada en ucuz ve kurallara uygun yol bulunur', () {
     final r = Random(27);
-    var found = 0, blocked = 0;
+    var found = 0, blocked = 0, explained = 0;
     for (var i = 0; i < 2000; i++) {
       final nodeCount = 2 + r.nextInt(10), edgeCount = 1 + r.nextInt(20);
       final graph = _randomGraph(r, nodeCount, edgeCount);
@@ -107,6 +107,27 @@ void main() {
       if (route == null) {
         blocked++;
         expect(expected, double.infinity, reason: reason);
+        final blockers = DijkstraRoutePlanner(graph).findBlockers(
+          fromNodeId: from,
+          toNodeId: to,
+          options: options,
+          reports: reports,
+          now: _now,
+        );
+        // Her kapalı parça 1, açık parça 0: en az kaç engel aşılmalı?
+        final fewest = _bellmanFord(
+          graph,
+          from,
+          to,
+          (e) => cost(e) == null ? 1 : 0,
+        );
+        expect(blockers.length, fewest.isFinite ? fewest : 0, reason: reason);
+        if (blockers.isNotEmpty) explained++;
+        for (final b in blockers) {
+          final e = graph.edges.firstWhere((e) => e.id == b.edgeId);
+          expect(cost(e), isNull, reason: reason);
+          expect(b.kind == BlockerKind.stairs, e.stairs, reason: reason);
+        }
         continue;
       }
       found++;
@@ -130,6 +151,7 @@ void main() {
     }
     expect(found, greaterThan(300));
     expect(blocked, greaterThan(300));
+    expect(explained, greaterThan(50));
   });
 
   test('60 düğümlü haritada ortalama hesap süresi', () {

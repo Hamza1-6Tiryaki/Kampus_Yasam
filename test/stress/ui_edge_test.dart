@@ -146,6 +146,13 @@ void main() {
     final id = await _verified(c, 'e1');
     await tester.pumpAndSettle();
     expect(find.textContaining('uygun güvenli yol bulunamadı'), findsOneWidget);
+    expect(
+      find.text(
+        'Yolu kapatan: buzlu rampa. Haritada kırmızıyla gösterildi. '
+        'Tehlike giderilince yol yeniden açılır.',
+      ),
+      findsOneWidget,
+    );
     expect(voice.spoken.last, contains('Uygun başka yol bulunamadı'));
 
     await _phone(c, 'g', UserRole.staff).resolve(id);
@@ -356,6 +363,57 @@ void main() {
     c.read(destinationProvider.notifier).state = null;
     await tester.pumpAndSettle();
     expect(c.read(previousRouteProvider), isNull);
+  });
+
+  testWidgets('merdiven engelse pini çıkar, seçenek kapanınca silinir', (
+    tester,
+  ) async {
+    GraphEdge edge(String id, String to, {bool stairs = false}) => GraphEdge(
+      id: id,
+      from: 'n1',
+      to: to,
+      meters: 100,
+      exposure: 0,
+      stairs: stairs,
+      ramp: false,
+    );
+    final c = await _start(
+      tester,
+      overrides: [
+        campusGraphProvider.overrideWith(
+          (ref) async => CampusGraph(
+            nodes: const [
+              GraphNode(id: 'n1', position: LatLng(39.9000, 41.2400)),
+              GraphNode(id: 'n3', position: LatLng(39.9000, 41.2440)),
+              GraphNode(id: 'n4', position: LatLng(39.9030, 41.2460)),
+            ],
+            edges: [edge('merdiven', 'n4', stairs: true)],
+          ),
+        ),
+      ],
+    );
+    final pin = find.bySemanticsLabel('Merdiven, engelsiz geçiş yok');
+    c.read(destinationProvider.notifier).state = _place(_library);
+    await tester.pumpAndSettle();
+    expect(pin, findsNothing);
+    await tester.tap(find.text('Engelsiz'));
+    await tester.pumpAndSettle();
+    expect(pin, findsOneWidget);
+    expect(find.textContaining('Yolu kapatan: merdiven.'), findsOneWidget);
+    expect(find.textContaining('yeniden açılır'), findsNothing);
+
+    await tester.tap(find.text('Engelsiz'));
+    await tester.pumpAndSettle();
+    expect(pin, findsNothing);
+    expect(find.text('Mesafe: 100 m'), findsOneWidget);
+
+    // Hiç yola bağlı olmayan yer farklı anlatılır.
+    c.read(destinationProvider.notifier).state = _place('Örnek Yemekhane');
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Buraya giden kayıtlı bir kampüs yolu yok.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('geri tuşu önce aramayı, sonra rotayı kapatır', (tester) async {

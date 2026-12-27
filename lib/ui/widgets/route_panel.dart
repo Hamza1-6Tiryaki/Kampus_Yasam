@@ -142,6 +142,17 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
     return (text: '$reason${_lengthDifference(old, route)}.', isHazard: false);
   }
 
+  String _explainBlockers(List<RouteBlocker> blockers) {
+    final kinds = blockers.map((b) => b.kind).toSet();
+    final names = [
+      if (kinds.contains(BlockerKind.stairs)) 'merdiven',
+      if (kinds.contains(BlockerKind.ice)) 'buzlu rampa',
+      if (kinds.contains(BlockerKind.icicle)) 'sarkıt tehlikesi olan rampa',
+    ].join(' ve ');
+    return 'Yolu kapatan: $names. Haritada kırmızıyla gösterildi.'
+        '${kinds.contains(BlockerKind.stairs) ? '' : ' Tehlike giderilince yol yeniden açılır.'}';
+  }
+
   String _hazardName(Report r) =>
       r.type == ReportType.ice ? 'buzlanma' : 'buz sarkıtı';
 
@@ -350,40 +361,15 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
                 data: (result) {
                   if (result == null) return const SizedBox.shrink();
                   if (result.noSafeRoute) {
-                    return Semantics(
-                      liveRegion: true,
-                      child: Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: WinterColors.hazardSoft,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: WinterColors.hazard,
-                            width: 1.5,
-                          ),
-                        ),
-                        child: const Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(
-                              Icons.block_rounded,
-                              color: WinterColors.hazard,
-                              size: 22,
-                            ),
-                            SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                'Seçtiğin koşullara uygun güvenli yol bulunamadı. Güvensiz rota önerilmez.',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  color: WinterColors.ink,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
+                    final blockers = result.blockers;
+                    return blockers.isEmpty
+                        ? const _NoticeBox(
+                            'Buraya giden kayıtlı bir kampüs yolu yok.',
+                          )
+                        : _NoticeBox(
+                            'Seçtiğin koşullara uygun güvenli yol bulunamadı.',
+                            detail: _explainBlockers(blockers),
+                          );
                   }
 
                   final route = result.route!;

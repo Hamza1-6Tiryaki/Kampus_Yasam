@@ -211,6 +211,8 @@ MapStyle campusMapStyle(BuildContext context) => MapStyle(
   routeColor: WinterColors.primary,
   routeWidth: 6,
   previousRouteColor: WinterColors.ink,
+  blockedColor: WinterColors.hazard,
+  stairsMarker: (context) => const _StairsPin(),
   pathColor: WinterColors.mapPath,
   backgroundColor: WinterColors.mapBackground,
   placeMarker: (context, place) => _PlacePin(place: place),
@@ -375,6 +377,32 @@ class _UserLocationPin extends StatelessWidget {
               border: Border.all(color: Colors.white, width: 2.5),
             ),
           ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _StairsPin extends StatelessWidget {
+  const _StairsPin();
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    label: 'Merdiven, engelsiz geçiş yok',
+    child: Center(
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: WinterColors.hazard, width: 3),
+        ),
+        child: const Icon(
+          Icons.stairs_rounded,
+          color: WinterColors.hazard,
+          size: 24,
         ),
       ),
     ),

@@ -81,6 +81,21 @@ class _FakeRoutePlanner implements RoutePlanner {
   }
 
   @override
+  List<RouteBlocker> findBlockers({
+    required String fromNodeId,
+    required String toNodeId,
+    required RouteOptions options,
+    required List<Report> reports,
+    required DateTime now,
+  }) => const [
+    RouteBlocker(
+      edgeId: 'e1',
+      kind: BlockerKind.stairs,
+      points: [LatLng(39.9000, 41.2400), LatLng(39.9030, 41.2460)],
+    ),
+  ];
+
+  @override
   String nearestNodeId(LatLng position) => 'n1';
 
   @override

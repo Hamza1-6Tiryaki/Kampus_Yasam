@@ -54,6 +54,7 @@ class CampusMap extends ConsumerWidget {
     final previous = layers.contains(MapLayer.route)
         ? ref.watch(previousRouteProvider)
         : null;
+    final blockers = result?.valueOrNull?.blockers ?? const <RouteBlocker>[];
     final size = style.markerSize;
 
     Marker marker(LatLng point, Widget child, VoidCallback? onTap) => Marker(
@@ -105,6 +106,12 @@ class CampusMap extends ConsumerWidget {
                 borderStrokeWidth: 2,
                 pattern: StrokePattern.dashed(segments: const [14, 10]),
               ),
+            for (final blocker in blockers)
+              Polyline(
+                points: blocker.points,
+                color: style.blockedColor,
+                strokeWidth: style.routeWidth,
+              ),
             if (route != null && route.points.length > 1)
               Polyline(
                 points: route.points,
@@ -125,6 +132,13 @@ class CampusMap extends ConsumerWidget {
                   place.position,
                   style.placeMarker(context, place),
                   () => onPlaceTap(place),
+                ),
+            for (final blocker in blockers)
+              if (blocker.kind == BlockerKind.stairs)
+                marker(
+                  LatLngBounds.fromPoints(blocker.points).simpleCenter,
+                  style.stairsMarker(context),
+                  null,
                 ),
             if (user.valueOrNull case final position?)
               marker(position, style.userMarker(context), null),
