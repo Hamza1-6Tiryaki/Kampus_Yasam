@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../contracts/contracts.dart';
 import '../../core/providers.dart';
 import '../theme/winter_theme.dart';
+import '../widgets/member_gate.dart';
 import '../widgets/ui_labels.dart';
 
 class PlaceSheet extends ConsumerStatefulWidget {
@@ -55,6 +56,7 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
 
   Future<void> _submitPulse(String placeId) async {
     if (!_hasPulseSelection || _submittingPulse) return;
+    if (!await ensureMember(context, ref) || !mounted) return;
     setState(() {
       _submittingPulse = true;
       _feedback = null;
@@ -97,6 +99,7 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
         _submittingReview) {
       return;
     }
+    if (!await ensureMember(context, ref) || !mounted) return;
     setState(() {
       _submittingReview = true;
       _feedback = null;

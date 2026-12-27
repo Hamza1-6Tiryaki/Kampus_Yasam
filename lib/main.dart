@@ -12,18 +12,21 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final installId = await loadInstallId();
   SupabaseBackend? backend;
+  AuthService? auth;
   if (AppConfig.isSupabaseConfigured) {
     final supabase = await Supabase.initialize(
       url: AppConfig.supabaseUrl,
       publishableKey: AppConfig.supabasePublishableKey,
     );
     backend = SupabaseBackend(supabase.client);
+    auth = SupabaseAuthService(supabase.client.auth);
   }
   runApp(
     ProviderScope(
       overrides: [
         installIdProvider.overrideWithValue(installId),
         liveBackendProvider.overrideWithValue(backend),
+        authServiceProvider.overrideWithValue(auth),
       ],
       child: const KampusYasamApp(),
     ),

@@ -21,8 +21,11 @@ Telefonlar arası senkron Supabase ile yapılır. Ayar verilmezse uygulama çal�
 **Kurulum (bir kez)**
 
 1. supabase.com'da bir proje aç.
-2. *SQL Editor*'e `supabase/migrations/0001_kampus_yasam.sql` içeriğini yapıştırıp çalıştır.
-3. *Authentication > Sign In / Providers* içinde **Anonymous sign-ins** seçeneğini aç.
+2. *SQL Editor*'de `supabase/migrations/` içindeki dosyaları numara sırasıyla, her birini bir kez çalıştır.
+3. *Authentication > Sign In / Providers* içinde **Anonymous sign-ins** (misafir) seçeneğini aç.
+   **Confirm email** açıkken onay e-postası gerekir; Supabase'in hazır e-posta hizmeti yalnızca proje ekibine
+   gönderir. Öğrenciler için kendi SMTP hizmeti bağlanmalı ya da demo süresince bu seçenek kapatılmalıdır.
+   Kapalıyken adresin gerçekten kişiye ait olduğu doğrulanmaz; jüriye doğrulanıyor denmemeli.
 4. `supabase.example.json` dosyasını `supabase.env.json` adıyla kopyala; *Project Settings > API Keys* içindeki
    proje adresini ve **publishable** anahtarı yaz. `secret` / `service_role` anahtarı uygulamaya asla konmaz.
 5. İki telefona da aynı ayarla kur:
@@ -30,9 +33,17 @@ Telefonlar arası senkron Supabase ile yapılır. Ayar verilmezse uygulama çal�
 6. Görevli telefonunda Sunum Paneli'ndeki sunucu kimliğini `staff` tablosuna ekle. Eklenmezse
    "Tuzlandı / Çözüldü" düğmesi görünür ama sunucu işlemi reddeder.
 
+**Hesaplar**
+
+- Misafir haritaya bakar ve rota alır. İhbar, oy, mekân durumu ve yorum `@ogr.atauni.edu.tr` ya da
+  `@atauni.edu.tr` hesabı ister; bunu sunucu da denetler. `staff` tablosundakiler muaftır.
+- Misafirken kayıt olan kullanıcının kimliği değişmez. Başka bir hesapla *giriş yapmak* kimliği değiştirir.
+- Şifre sıfırlama henüz yoktur; şifre Supabase panelinden (*Authentication > Users*) yenilenir.
+
 **Kod**
 
-- `LiveBackend` (`lib/services/live_backend.dart`): sunucuyla tek temas noktası, anonim giriş, canlı değişiklikler.
+- `LiveBackend` (`lib/services/live_backend.dart`): ihbar ve mekân verisi, canlı değişiklikler. Giriş ve kayıt: `AuthService`
+  (`lib/services/auth_service.dart`), ekranı `lib/ui/screens/auth_screen.dart`.
 - `LiveReportRepository`, `LivePlaceRepository`: sözleşmenin sunucuya bağlı hâli.
 - İstemci tablolara doğrudan yazamaz; her yazma SQL fonksiyonlarından geçer. Kural değişirse
   `supabase/tests/kurallar.test.mjs` de güncellenip çalıştırılmalı.

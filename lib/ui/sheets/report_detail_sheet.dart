@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../contracts/contracts.dart';
 import '../../core/providers.dart';
 import '../theme/winter_theme.dart';
+import '../widgets/member_gate.dart';
 import '../widgets/ui_labels.dart';
 
 class ReportDetailSheet extends ConsumerStatefulWidget {
@@ -21,6 +22,7 @@ class _ReportDetailSheetState extends ConsumerState<ReportDetailSheet> {
 
   Future<void> _vote(String reportId, {required bool stillThere}) async {
     if (_busy) return;
+    if (!await ensureMember(context, ref) || !mounted) return;
     setState(() {
       _busy = true;
       _message = null;

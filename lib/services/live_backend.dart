@@ -26,12 +26,15 @@ abstract interface class LiveBackend {
 
 class SupabaseBackend implements LiveBackend {
   SupabaseBackend(this._client) {
-    _subscribe();
+    _authChanges = _client.auth.onAuthStateChange.listen(
+      (state) => _onSession(state.session),
+      onError: (_) {}, // Ağ hatası; zamanlayıcı yeniden dener.
+    );
     // Canlı bağlantı sessizce koparsa veri en geç bu sürede tazelenir.
-    _refreshTimer = Timer.periodic(const Duration(seconds: 20), (_) {
-      _subscribe();
-      _refreshAll();
-    });
+    _refreshTimer = Timer.periodic(
+      const Duration(seconds: 20),
+      (_) => _refreshAll(),
+    );
   }
 
   static const _timeout = Duration(seconds: 8);
@@ -41,30 +44,23 @@ class SupabaseBackend implements LiveBackend {
   final _connectedChanges = StreamController<bool>.broadcast();
   late final Timer _refreshTimer;
   RealtimeChannel? _channel;
-  Future<void>? _signIn;
+  String? _channelUserId;
+  late final StreamSubscription<AuthState> _authChanges;
   bool? _connected;
 
   @override
   String? get userId => _client.auth.currentUser?.id;
 
-  /// Kullanıcıdan bilgi istemeyen anonim giriş; oturum telefonda saklanır.
-  Future<void> _ensureSignedIn() async {
-    if (_client.auth.currentSession != null) return;
-    try {
-      await (_signIn ??= _client.auth.signInAnonymously());
-    } finally {
-      _signIn = null;
-    }
-  }
-
-  Future<void> _subscribe() async {
-    if (_channel != null) return;
-    try {
-      await _run(() async {});
-    } catch (_) {
-      return; // Zamanlayıcı yeniden dener.
-    }
-    if (_channel != null || _changes.isClosed) return;
+  /// Oturum açılınca ya da kullanıcı değişince canlı bağlantıyı yeniler.
+  Future<void> _onSession(Session? session) async {
+    if (session?.user.id == _channelUserId) return;
+    _channelUserId = session?.user.id;
+    final old = _channel;
+    _channel = null;
+    if (old != null) await _client.removeChannel(old);
+    // Beklerken kullanıcı yeniden değişmiş olabilir.
+    if (session == null || session.user.id != _channelUserId) return;
+    _refreshAll();
     var channel = _client.channel('kampus');
     for (final (name, table) in const [
       ('reports', LiveTable.reports),
@@ -91,11 +87,11 @@ class SupabaseBackend implements LiveBackend {
   void _refreshAll() => LiveTable.values.forEach(_notify);
 
   Future<T> _run<T>(Future<T> Function() request) async {
+    if (_client.auth.currentSession == null) {
+      throw const NotAllowedException('Giriş gerekli.');
+    }
     try {
-      final result = await (() async {
-        await _ensureSignedIn();
-        return request();
-      })().timeout(_timeout);
+      final result = await request().timeout(_timeout);
       _setConnected(true);
       return result;
     } on PostgrestException catch (e) {
@@ -154,6 +150,7 @@ class SupabaseBackend implements LiveBackend {
 
   Future<void> dispose() async {
     _refreshTimer.cancel();
+    await _authChanges.cancel();
     if (_channel case final channel?) await _client.removeChannel(channel);
     await _changes.close();
     await _connectedChanges.close();

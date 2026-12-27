@@ -40,6 +40,15 @@ final sessionProvider = Provider<SessionService>((ref) {
 /// bu telefonda kalır.
 final liveBackendProvider = Provider<LiveBackend?>((ref) => null);
 
+/// Supabase ayarlıysa main() içinde verilir; null ise giriş ekranı yoktur.
+final authServiceProvider = Provider<AuthService?>((ref) => null);
+
+/// Oturum yoksa null, misafirse e-postasız hesap.
+final accountProvider = StreamProvider<Account?>(
+  (ref) =>
+      ref.watch(authServiceProvider)?.watchAccount() ?? const Stream.empty(),
+);
+
 /// Sunucuya ulaşılamıyorsa false. Supabase ayarlı değilse hiç değer vermez.
 final connectedProvider = StreamProvider<bool>(
   (ref) =>

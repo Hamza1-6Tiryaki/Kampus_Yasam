@@ -1,6 +1,7 @@
 /// Kişi 3 canlı servis katmanı dışa aktarımları (Wave 2).
 library;
 
+export 'auth_service.dart';
 export 'campus_location_source.dart';
 export 'campus_place_repository.dart';
 export 'campus_report_repository.dart';

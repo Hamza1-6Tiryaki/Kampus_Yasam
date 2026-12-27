@@ -5,11 +5,13 @@ import 'package:latlong2/latlong.dart';
 import '../../contracts/contracts.dart';
 import '../../core/providers.dart';
 import '../../map/campus_map.dart';
+import '../sheets/account_sheet.dart';
 import '../sheets/demo_panel_sheet.dart';
 import '../sheets/place_sheet.dart';
 import '../sheets/report_detail_sheet.dart';
 import '../sheets/report_sheet.dart';
 import '../theme/winter_theme.dart';
+import '../widgets/member_gate.dart';
 import '../widgets/route_panel.dart';
 import '../widgets/ui_labels.dart';
 
@@ -49,8 +51,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
+  Future<void> _openAccount() async {
+    _searchFocus.unfocus();
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => const AccountSheet(),
+    );
+  }
+
   Future<void> _openReportSheet(LatLng position) async {
     _searchFocus.unfocus();
+    if (!await ensureMember(context, ref) || !mounted) return;
     final message = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
@@ -207,6 +220,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       ),
                                     ),
                                   ),
+                                  if (ref.watch(authServiceProvider) !=
+                                      null) ...[
+                                    const SizedBox(width: 8),
+                                    Semantics(
+                                      button: true,
+                                      label: 'Hesabım',
+                                      child: Material(
+                                        color: WinterColors.surface,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                          side: const BorderSide(
+                                            color: WinterColors.border,
+                                            width: 1.5,
+                                          ),
+                                        ),
+                                        child: IconButton(
+                                          onPressed: _openAccount,
+                                          tooltip: 'Hesabım',
+                                          icon: const Icon(
+                                            Icons.person_rounded,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                   const SizedBox(width: 8),
                                   Semantics(
                                     button: true,

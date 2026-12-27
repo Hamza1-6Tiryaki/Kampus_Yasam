@@ -1,20 +1,21 @@
 // Veritabanı kurallarını bellekte çalışan gerçek Postgres'te sınar.
 // Çalıştırma: npm i @electric-sql/pglite && node supabase/tests/kurallar.test.mjs
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
 const require = createRequire(pathToFileURL(process.cwd() + '/'));
 const { PGlite } = await import(pathToFileURL(require.resolve('@electric-sql/pglite')));
 const db = new PGlite();
-const sql = readFileSync(new URL('../migrations/0001_kampus_yasam.sql', import.meta.url), 'utf8');
+const folder = new URL('../migrations/', import.meta.url);
+const sql = readdirSync(folder).sort().map((f) => readFileSync(new URL(f, folder), 'utf8')).join('\n');
 
 // Supabase'in hazır verdiği parçaların taklidi
 await db.exec(`
   create role anon; create role authenticated;
   create schema auth; grant usage on schema auth to anon, authenticated;
-  create table auth.users (id uuid primary key);
+  create table auth.users (id uuid primary key, email text);
   create function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   create publication supabase_realtime;
@@ -24,8 +25,11 @@ await db.exec(`
 await db.exec(sql);
 
 const id = (n) => `00000000-0000-0000-0000-00000000000${n}`;
-const [phone1, phone2, phone3, staff] = [1, 2, 3, 4].map(id);
-await db.exec(`insert into auth.users values ('${phone1}'),('${phone2}'),('${phone3}'),('${staff}');
+const [phone1, phone2, phone3, staff, guest, outsider] = [1, 2, 3, 4, 5, 6].map(id);
+// Görevli bilerek e-postasız: panelden eklenmiş olması yeter.
+await db.exec(`insert into auth.users values ('${phone1}', 'a@ogr.atauni.edu.tr'),
+    ('${phone2}', 'B.C@Ogr.Atauni.edu.tr'), ('${phone3}', 'hoca@atauni.edu.tr'),
+    ('${staff}', null), ('${guest}', null), ('${outsider}', 'x@atauni.edu.tr.kotu.com');
   insert into public.staff values ('${staff}');`);
 
 async function as(user, query, params = [], role = 'authenticated') {
@@ -100,6 +104,17 @@ await test('geçersiz değerler ve kampüs dışı reddedilir', async () => {
   }
   await assert.rejects(as(phone1, `select public.add_review('p', $1, 5)`, ['ş'.repeat(141)]), /check constraint/);
   await assert.rejects(as(phone1, `select public.submit_pulse('p', 150)`), /check constraint/);
+});
+await test('misafir ve üniversite dışı hesap okur ama yazamaz', async () => {
+  const r = await report(phone1);
+  for (const user of [guest, outsider]) {
+    assert.equal((await as(user, 'select id from public.reports where id = $1', [r])).length, 1);
+    await assert.rejects(report(user), /üniversite e-postanla/);
+    await assert.rejects(vote(user, r, true), /üniversite e-postanla/);
+    await assert.rejects(as(user, `select public.submit_pulse('p', 10)`), /üniversite e-postanla/);
+    await assert.rejects(as(user, `select public.add_review('p', 'x', 5)`), /üniversite e-postanla/);
+    await assert.rejects(as(user, 'select public.resolve_report($1)', [r]), /üniversite e-postanla/);
+  }
 });
 await test('mekân durumu güncellenir', async () => {
   await as(phone1, `select public.submit_pulse('p_fuat_sezgin', 90, false)`);
