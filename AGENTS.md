@@ -10,6 +10,7 @@ Claude Code, Codex ve Antigravity bu dosyaya uyar. Kullanıcıyla ve arayüzde d
 | Claude Code | `lib/contracts/`, `lib/core/`, `lib/main.dart`, `lib/app.dart`, `pubspec.yaml`, `android/`, `assets/`, `docs/`, `test/` kökü |
 | Codex | `lib/routing/`, `lib/map/`, `test/routing/`, `test/map/` |
 | Antigravity | `lib/ui/`, `test/ui/` |
+| Kişi 3 | `lib/services/`, `lib/config/`, `test/services/`, `firestore.rules` |
 
 Kendi klasörünün dışını değiştirme. Sözleşme ya da paket değişikliği gerekiyorsa Claude Code'dan iste.
 Codex ile Antigravity birbirinin kodunu inceler.
@@ -34,6 +35,6 @@ Anahtar, parola, `google-services.json`, imza dosyası ve kişisel veri asla com
 
 - Rota yalnızca 2 farklı kullanıcının doğruladığı ihbarla değişir (ihbarı açan dahil). Demoda da eşik düşürülmez.
 - "Sıcak" ve "Engelsiz" aynı anda açılabilen iki ayrı seçenektir. Uygun yol yoksa bunu söyle, güvensiz yol önerme.
-- OSM karoları önceden indirilmez ve pakete gömülmez. Çevrimdışı zemin `campus_graph.json`'dan çizilir.
+- OSM karoları önceden indirilmez ve pakete gömülmez. Çevrimdışı zemin `campus_graph_atauni.json`'dan çizilir.
 - Haritada OpenStreetMap atfı görünür, `userAgentPackageName` `com.kampusyasam.kampus_yasam` olur.
 - Örnek veriler gerçekmiş gibi gösterilmez.

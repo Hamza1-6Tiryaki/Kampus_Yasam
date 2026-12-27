@@ -58,17 +58,32 @@ class SharedCampusStore {
 
   Report? reportById(String reportId) => _reports[reportId];
 
+  /// Bir ihbarın süresi dolunca listeyi kendiliğinden yeniden yayınlar.
   Stream<List<Report>> watchActive() => Stream.multi((out) {
-    out.add(activeReports());
+    Timer? expiry;
+    void emit() {
+      final active = activeReports();
+      out.add(active);
+      expiry?.cancel();
+      expiry = null;
+      if (active.isEmpty) return;
+      final next = active
+          .map((r) => r.expiresAt)
+          .reduce((a, b) => a.isBefore(b) ? a : b);
+      expiry = Timer(next.difference(nowUtc()), emit);
+    }
+
+    emit();
     if (_changes.isClosed) {
+      expiry?.cancel();
       out.close();
       return;
     }
-    final sub = _changes.stream.listen(
-      (_) => out.add(activeReports()),
-      onDone: out.close,
-    );
-    out.onCancel = sub.cancel;
+    final sub = _changes.stream.listen((_) => emit(), onDone: out.close);
+    out.onCancel = () {
+      expiry?.cancel();
+      sub.cancel();
+    };
   });
 
   /// Uzak Firestore REST API'sinden güncel ihbarları çekip yerel durumla

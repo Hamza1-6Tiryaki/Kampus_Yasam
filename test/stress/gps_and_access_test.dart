@@ -11,6 +11,8 @@ import 'package:kampus_yasam/core/providers.dart';
 import 'package:kampus_yasam/map/map_tiles.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../support/sample_campus.dart';
+
 class _Gps implements LocationSource {
   final positions = StreamController<LatLng>.broadcast();
 
@@ -26,6 +28,7 @@ Future<(ProviderContainer, _Gps, FakeVoiceGuide)> _start(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        ...sampleOverrides,
         tilesEnabledProvider.overrideWith((ref) => false),
         locationSourceProvider.overrideWithValue(gps),
         voiceGuideProvider.overrideWithValue(voice),

@@ -10,6 +10,8 @@ import 'package:kampus_yasam/core/providers.dart';
 import 'package:kampus_yasam/map/map_tiles.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'support/sample_campus.dart';
+
 /// Kütüphaneye rota açık ve e1 yolunda tek kişinin buz ihbarı varken başlar.
 Future<(ProviderContainer, FakeVoiceGuide, String)> _openRoute(
   WidgetTester tester, {
@@ -19,6 +21,7 @@ Future<(ProviderContainer, FakeVoiceGuide, String)> _openRoute(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        ...sampleOverrides,
         tilesEnabledProvider.overrideWith((ref) => false),
         voiceGuideProvider.overrideWithValue(voice),
       ],

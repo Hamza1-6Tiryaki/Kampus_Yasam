@@ -14,9 +14,24 @@ Beklenen davranışın örneği `lib/core/fakes/fake_services.dart`, testi `test
 - Görevli yetkisi ve tek oy kuralı Firestore kurallarında da denetlenmelidir.
 - `google-services.json` depoya eklenmez; ekip içinde ayrıca paylaşılır.
 
+### Bağlantı durumu
+
+Servisler `lib/core/providers.dart` içinde bağlıdır; cihaz tarafı `lib/core/device/device_services.dart`'tadır.
+Kalan iş, iki telefon senkronu:
+
+1. `FIREBASE_PROJECT_ID` ve `FIREBASE_API_KEY` derlemede `--dart-define` ile verilmeli.
+2. `firestore.rules` giriş yapmış kullanıcı ister, ama `FirestoreRestSyncAdapter`'a kimlik verilmiyor; bu hâliyle
+   her istek reddedilir. Anonim giriş yapılıp `idTokenProvider` bağlanmalı ve `SessionService.userId`
+   Firebase `uid`'i olmalı (kurallar `createdBy == request.auth.uid` ister).
+3. `syncFromRemote` onay sayısında büyük olanı alıyor; oyunu "Temizlendi"ye çeviren kullanıcının eski onayı
+   sayılmaya devam eder. Sayılar yalnızca `votes` üzerinden hesaplanmalı.
+4. `photoUrl` şu an telefondaki dosya yoludur; Cloudinary yüklemesi bağlanmadan diğer telefonda açılmaz.
+
 ## Kişi 4: veri
 
-`assets/data/campus_graph.json` dosyasını gerçek veriyle değiştir. Şu anki içerik örnektir.
+`assets/data/campus_graph_atauni.json` OpenStreetMap'ten alınmış gerçek haritadır; `test/campus_data_test.dart`
+ve `test/real_campus_test.dart` her değişiklikte denetler. Merdiven, rampa ve `exposure` değerleri yerinde
+doğrulanmalıdır.
 
 | Alan | Anlamı |
 |---|---|

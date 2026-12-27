@@ -1,48 +1,84 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../config/app_config.dart';
 import '../contracts/contracts.dart';
 import '../routing/dijkstra_route_planner.dart';
-import 'fakes/fake_services.dart';
+import '../services/services.dart';
+import 'device/device_services.dart';
 
-/// Şimdilik sahte servisler. Kişi 3'ün gerçek uygulamaları hazır olunca
-/// yalnızca bu dosya değişir; ekranlar değişmez.
-final fakeBackendProvider = Provider((ref) => FakeBackend());
+/// main() içinde [loadInstallId] sonucuyla değiştirilir.
+final installIdProvider = Provider<String>(
+  (ref) => throw StateError('Kurulum kimliği yüklenmedi.'),
+);
+
+/// Puan, menü, doluluk tahmini ve hazır yorumlar örnek olduğu sürece true;
+/// mekân kartı bunu açıkça yazar.
+const usesSampleContent = true;
 
 /// Sunum için rol; gerçek yetki sunucuda denetlenmelidir.
 final demoRoleProvider = StateProvider((ref) => UserRole.student);
 
-final sessionProvider = Provider<SessionService>(
-  (ref) => FakeSessionService('bu-telefon', ref.watch(demoRoleProvider)),
-);
+/// Sunum Modu'nda seçilen sabit nokta; null ise gerçek GPS.
+final demoWaypointProvider = StateProvider<DemoWaypoint?>((ref) => null);
 
-final reportRepositoryProvider = Provider<ReportRepository>(
-  (ref) => FakeReportRepository(
-    ref.watch(fakeBackendProvider),
-    ref.watch(sessionProvider).userId,
-    role: ref.watch(demoRoleProvider),
+final sessionProvider = Provider<SessionService>((ref) {
+  final session = SessionServiceImpl(
+    userId: ref.watch(installIdProvider),
+    role: ref.read(demoRoleProvider),
+  );
+  ref.listen(demoRoleProvider, (_, role) => session.setRole(role));
+  ref.onDispose(session.dispose);
+  return session;
+});
+
+/// Firebase bilgisi `--dart-define` ile verilmezse yalnızca bu telefonda çalışır.
+final reportRepositoryProvider = Provider<ReportRepository>((ref) {
+  final store = SharedCampusStore(
+    syncAdapter: FirestoreRestSyncAdapter.fromEnvironment(),
+  )..startRemotePolling();
+  final repository = CampusReportRepository(
+    session: ref.watch(sessionProvider),
+    store: store,
+  );
+  ref.onDispose(() {
+    repository.dispose();
+    store.dispose();
+  });
+  return repository;
+});
+
+final placeRepositoryProvider = Provider<PlaceRepository>((ref) {
+  final repository = CampusPlaceRepository(
+    session: ref.watch(sessionProvider),
+    syncAdapter: FirestoreRestSyncAdapter.fromEnvironment(),
+  );
+  unawaited(repository.loadFromAssetBundle());
+  ref.onDispose(repository.dispose);
+  return repository;
+});
+
+final photoCaptureProvider = Provider<PhotoCapture>(
+  (ref) => MlPhotoCapture(
+    captureLivePhoto: captureLivePhoto,
+    labelImage: labelImageOnDevice,
   ),
 );
 
-final placeRepositoryProvider = Provider<PlaceRepository>(
-  (ref) => FakePlaceRepository(ref.watch(fakeBackendProvider)),
+final voiceGuideProvider = Provider<VoiceGuide>(
+  (ref) => TurkishVoiceGuide(backend: FlutterTtsBackend()),
 );
-
-final photoCaptureProvider = Provider<PhotoCapture>(
-  (ref) => const FakePhotoCapture(),
-);
-
-final voiceGuideProvider = Provider<VoiceGuide>((ref) => FakeVoiceGuide());
 
 final locationSourceProvider = Provider<LocationSource>(
-  (ref) => const FakeLocationSource(LatLng(39.9000, 41.2400)),
+  (ref) => const GpsLocationSource(),
 );
 
 final campusGraphProvider = FutureProvider<CampusGraph>((ref) async {
-  final text = await rootBundle.loadString('assets/data/campus_graph.json');
+  final text = await rootBundle.loadString(AppConfig.campusGraphAsset);
   return CampusGraph.fromJson(jsonDecode(text) as Map<String, dynamic>);
 });
 
@@ -58,9 +94,12 @@ final reviewsProvider = StreamProvider.family<List<Review>, String>(
   (ref, placeId) => ref.watch(placeRepositoryProvider).watchReviews(placeId),
 );
 
-final positionProvider = StreamProvider<LatLng>(
-  (ref) => ref.watch(locationSourceProvider).watchPosition(),
-);
+final positionProvider = StreamProvider<LatLng>((ref) {
+  final waypoint = ref.watch(demoWaypointProvider);
+  return waypoint == null
+      ? ref.watch(locationSourceProvider).watchPosition()
+      : Stream.value(waypoint.position);
+});
 
 final visibleLayersProvider = StateProvider<Set<MapLayer>>(
   (ref) => MapLayer.values.toSet(),

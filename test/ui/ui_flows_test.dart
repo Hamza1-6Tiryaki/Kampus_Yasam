@@ -13,6 +13,8 @@ import 'package:kampus_yasam/ui/sheets/report_sheet.dart';
 import 'package:kampus_yasam/ui/theme/winter_theme.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../support/sample_campus.dart';
+
 const _testGraph = CampusGraph(
   nodes: [
     GraphNode(id: 'n1', name: 'Örnek Yurt', position: LatLng(39.9000, 41.2400)),
@@ -134,6 +136,7 @@ Widget _wrapApp({
 }) => ProviderScope(
   key: UniqueKey(),
   overrides: [
+    ...sampleOverrides,
     tilesEnabledProvider.overrideWith((ref) => false),
     campusGraphProvider.overrideWith((ref) async => _testGraph),
     ...overrides,

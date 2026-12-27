@@ -9,7 +9,7 @@ import 'package:latlong2/latlong.dart';
 /// Kişi 4'ün verisini denetler; campus_graph.json değişince hatayı adıyla söyler.
 void main() {
   final graph = CampusGraph.fromJson(
-    jsonDecode(File('assets/data/campus_graph.json').readAsStringSync())
+    jsonDecode(File('assets/data/campus_graph_atauni.json').readAsStringSync())
         as Map<String, dynamic>,
   );
   final nodes = {for (final n in graph.nodes) n.id: n};

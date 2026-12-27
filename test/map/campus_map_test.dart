@@ -8,6 +8,8 @@ import 'package:kampus_yasam/map/campus_map.dart';
 import 'package:kampus_yasam/map/map_tiles.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../support/sample_campus.dart';
+
 void main() {
   testWidgets('karosuz haritada yollar, katmanlar ve dokunma olayları', (
     tester,
@@ -84,6 +86,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          ...sampleOverrides,
           tilesEnabledProvider.overrideWith((ref) => false),
           campusGraphProvider.overrideWith((ref) async => graph),
           placesProvider.overrideWith((ref) => Stream.value(places)),

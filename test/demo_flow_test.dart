@@ -5,12 +5,14 @@ import 'package:kampus_yasam/core/fakes/fake_services.dart';
 import 'package:kampus_yasam/core/providers.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'support/sample_campus.dart';
+
 /// Jüri demosu: ihbar, ikinci onay, rota kayması, görevlinin çözmesi.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('rota ikinci onayla kayar, görevli çözünce geri döner', () async {
-    final phone1 = ProviderContainer();
+    final phone1 = ProviderContainer(overrides: sampleOverrides);
     addTearDown(phone1.dispose);
     phone1.listen(routeResultProvider, (_, _) {});
     phone1.read(routeOptionsProvider.notifier).state = const RouteOptions(

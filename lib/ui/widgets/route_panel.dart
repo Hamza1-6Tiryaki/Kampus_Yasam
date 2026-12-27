@@ -408,7 +408,7 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
                       OutlinedButton(
                         onPressed: () => ref.invalidate(
                           position.hasError
-                              ? positionProvider
+                              ? locationSourceProvider
                               : routeResultProvider,
                         ),
                         child: const Text('Tekrar dene'),

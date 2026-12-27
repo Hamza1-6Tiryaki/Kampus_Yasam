@@ -12,6 +12,8 @@ import 'package:kampus_yasam/core/providers.dart';
 import 'package:kampus_yasam/map/map_tiles.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../support/sample_campus.dart';
+
 const _onE1 = LatLng(39.9015, 41.2410);
 const _library = 'Örnek Kütüphane';
 
@@ -65,6 +67,7 @@ Future<ProviderContainer> _start(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        ...sampleOverrides,
         tilesEnabledProvider.overrideWith((ref) => false),
         ...overrides,
       ],

@@ -60,9 +60,9 @@ void main() {
     expect(await phone1.watchActive().first, isEmpty);
   });
 
-  test('campus_graph.json şemaya uyar ve mekânlar düğümlere bağlıdır', () {
+  test('örnek harita şemaya uyar ve mekânlar düğümlere bağlıdır', () {
     final graph = CampusGraph.fromJson(
-      jsonDecode(File('assets/data/campus_graph.json').readAsStringSync())
+      jsonDecode(File('test/support/ornek_harita.json').readAsStringSync())
           as Map<String, dynamic>,
     );
     final ids = graph.nodes.map((n) => n.id).toSet();

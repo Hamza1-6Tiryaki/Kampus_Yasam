@@ -5,6 +5,8 @@ import 'package:kampus_yasam/core/fakes/fake_services.dart';
 import 'package:kampus_yasam/core/providers.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'support/sample_campus.dart';
+
 /// Doğrulanmış ihbar varken yol bulamayan basit planlayıcı.
 class _StubPlanner implements RoutePlanner {
   @override
@@ -44,6 +46,7 @@ void main() {
   test('rota hedefe ve doğrulanan ihbara göre yenilenir', () async {
     final c = ProviderContainer(
       overrides: [
+        ...sampleOverrides,
         routePlannerProvider.overrideWith((ref) async => _StubPlanner()),
       ],
     );

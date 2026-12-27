@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../config/app_config.dart';
 import '../../contracts/contracts.dart';
 import '../../core/providers.dart';
 import '../../map/map_tiles.dart';
@@ -54,7 +55,8 @@ class DemoPanelSheet extends ConsumerWidget {
               ),
               child: const Text(
                 'Demo modu: Bu ayarlar yalnızca sunum ve test amaçlıdır. '
-                'Örnek veriler gerçek kampüs verisi değildir.',
+                'Harita ve yollar OpenStreetMap verisidir; puan, yorum, menü ve '
+                'doluluk tahminleri örnektir.',
                 style: TextStyle(
                   fontWeight: FontWeight.w700,
                   color: WinterColors.ink,
@@ -87,7 +89,28 @@ class DemoPanelSheet extends ConsumerWidget {
             const SizedBox(height: 6),
             Text(
               'Görevli rolü ihbarlarda "Tuzlandı / Çözüldü" düğmesini gösterir. '
-              'Gerçek yetki sunucuda denetlenir.',
+              'Gerçek yetki sunucuda denetlenmelidir.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 16),
+            Text('Konumum', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final point in [null, ...AppConfig.demoWaypoints])
+                  ChoiceChip(
+                    label: Text(point?.label ?? 'Gerçek GPS'),
+                    selected: ref.watch(demoWaypointProvider)?.id == point?.id,
+                    onSelected: (_) =>
+                        ref.read(demoWaypointProvider.notifier).state = point,
+                  ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Bir nokta seçersen konumun sunum için orada sayılır.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 16),

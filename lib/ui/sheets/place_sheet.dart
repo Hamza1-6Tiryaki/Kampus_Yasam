@@ -238,6 +238,25 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
               ),
             ),
             const SizedBox(height: 16),
+            if (usesSampleContent) ...[
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: WinterColors.pendingSoft,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: WinterColors.pending, width: 1.5),
+                ),
+                child: const Text(
+                  'Örnek içerik: puan, menü, doluluk tahmini ve hazır yorumlar '
+                  'gerçek değildir.',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: WinterColors.ink,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
             Wrap(
               spacing: 8,
               runSpacing: 6,

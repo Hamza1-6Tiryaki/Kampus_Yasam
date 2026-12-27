@@ -2,7 +2,7 @@
 
 Atatürk Üniversitesi için kışa dayanıklı, canlı kampüs haritası. ATADEV27 projesi.
 
-Şu an iskelet aşamasında: servisler sahte, mekân ve yol verileri örnektir.
+Harita ve yollar OpenStreetMap verisidir. Puan, yorum, menü ve doluluk tahminleri örnektir.
 
 ```
 flutter pub get
