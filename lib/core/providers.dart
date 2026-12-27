@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../contracts/contracts.dart';
+import '../routing/dijkstra_route_planner.dart';
 import 'fakes/fake_services.dart';
 
 /// Şimdilik sahte servisler. Kişi 3'ün gerçek uygulamaları hazır olunca
@@ -70,9 +71,9 @@ final routeOptionsProvider = StateProvider((ref) => const RouteOptions());
 /// Seçili hedef; null ise rota yok.
 final destinationProvider = StateProvider<Place?>((ref) => null);
 
-/// Codex'in rota motoru hazır olunca Claude Code burada bağlar.
 final routePlannerProvider = FutureProvider<RoutePlanner>(
-  (ref) => throw UnimplementedError('Rota motoru henüz bağlanmadı.'),
+  (ref) async =>
+      DijkstraRoutePlanner(await ref.watch(campusGraphProvider.future)),
 );
 
 /// Hedef yoksa null. Hedef, konum, ihbar ya da seçenek değişince yeniden

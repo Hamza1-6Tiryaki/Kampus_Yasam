@@ -1,0 +1,163 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:latlong2/latlong.dart';
+
+import '../contracts/contracts.dart';
+import '../core/providers.dart';
+import 'map_tiles.dart';
+
+class CampusMap extends ConsumerWidget {
+  const CampusMap({
+    super.key,
+    required this.style,
+    required this.layers,
+    required this.onPlaceTap,
+    required this.onReportTap,
+    required this.onLongPress,
+  });
+
+  final MapStyle style;
+  final Set<MapLayer> layers;
+  final ValueChanged<Place> onPlaceTap;
+  final ValueChanged<Report> onReportTap;
+  final ValueChanged<LatLng> onLongPress;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final graph = ref.watch(campusGraphProvider);
+    return graph.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (_, _) => const Center(child: Text('Harita yüklenemedi.')),
+      data: (data) => _buildMap(context, ref, data),
+    );
+  }
+
+  Widget _buildMap(BuildContext context, WidgetRef ref, CampusGraph data) {
+    final points = {for (final node in data.nodes) node.id: node.position};
+    if (points.isEmpty ||
+        points.length != data.nodes.length ||
+        points.values.any((p) => !p.isValid) ||
+        data.edges.any(
+          (e) => !points.containsKey(e.from) || !points.containsKey(e.to),
+        )) {
+      return const Center(child: Text('Harita verisi geçersiz.'));
+    }
+    final tiles = ref.watch(tilesEnabledProvider);
+    final places = ref.watch(placesProvider);
+    final reports = ref.watch(reportsProvider);
+    final user = ref.watch(positionProvider);
+    final result = layers.contains(MapLayer.route)
+        ? ref.watch(routeResultProvider)
+        : null;
+    final route = result?.asData?.value?.route;
+    final size = style.markerSize;
+
+    Marker marker(LatLng point, Widget child, VoidCallback? onTap) => Marker(
+      point: point,
+      width: size.width,
+      height: size.height,
+      child: onTap == null
+          ? IgnorePointer(child: child)
+          : GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: child,
+            ),
+    );
+
+    return FlutterMap(
+      options: MapOptions(
+        backgroundColor: style.backgroundColor,
+        initialCameraFit: CameraFit.bounds(
+          bounds: LatLngBounds.fromPoints(points.values.toList()),
+          padding: const EdgeInsets.all(48),
+          maxZoom: 18,
+        ),
+        onLongPress: (_, point) => onLongPress(point),
+      ),
+      children: [
+        if (tiles)
+          TileLayer(
+            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+            userAgentPackageName: 'com.kampusyasam.kampus_yasam',
+            panBuffer: 0,
+          ),
+        PolylineLayer(
+          polylines: [
+            for (final edge in data.edges)
+              Polyline(
+                points: [points[edge.from]!, points[edge.to]!],
+                color: style.pathColor,
+                strokeWidth: 3,
+              ),
+            if (route != null && route.points.length > 1)
+              Polyline(
+                points: route.points,
+                color: style.routeColor,
+                strokeWidth: style.routeWidth,
+              ),
+          ],
+        ),
+        MarkerLayer(
+          markers: [
+            for (final place in places.valueOrNull ?? const <Place>[])
+              if (layers.contains(
+                place.category == PlaceCategory.ringStop
+                    ? MapLayer.ring
+                    : MapLayer.places,
+              ))
+                marker(
+                  place.position,
+                  style.placeMarker(context, place),
+                  () => onPlaceTap(place),
+                ),
+            for (final report in reports.valueOrNull ?? const <Report>[])
+              if (layers.contains(
+                report.type == ReportType.ringSighting
+                    ? MapLayer.ring
+                    : MapLayer.hazards,
+              ))
+                marker(
+                  report.position,
+                  style.reportMarker(context, report),
+                  () => onReportTap(report),
+                ),
+            if (user.valueOrNull case final position?)
+              marker(position, style.userMarker(context), null),
+          ],
+        ),
+        if (result?.asData?.value?.noSafeRoute ?? false)
+          const _Notice('Seçilen koşullara uygun yol yok.')
+        else if (result?.hasError ?? false)
+          const _Notice('Rota hesaplanamadı.')
+        else if (places.hasError || reports.hasError || user.hasError)
+          const _Notice('Bazı harita bilgileri yüklenemedi.'),
+        const Align(
+          alignment: Alignment.bottomRight,
+          child: ColoredBox(
+            color: Colors.white,
+            child: Text(
+              '© OpenStreetMap katkıcıları',
+              style: TextStyle(color: Colors.black, fontSize: 12),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Notice extends StatelessWidget {
+  const _Notice(this.message);
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.topCenter,
+    child: Material(
+      child: Padding(padding: const EdgeInsets.all(8), child: Text(message)),
+    ),
+  );
+}
