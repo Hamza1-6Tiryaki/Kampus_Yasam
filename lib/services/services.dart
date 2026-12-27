@@ -8,6 +8,7 @@ export 'campus_report_repository.dart';
 export 'dedup_service.dart';
 export 'gamification_service.dart';
 export 'live_backend.dart';
+export 'live_gamification.dart';
 export 'live_place_repository.dart';
 export 'live_report_repository.dart';
 export 'media_service.dart';

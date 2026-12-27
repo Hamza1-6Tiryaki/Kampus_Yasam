@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers.dart';
 import '../../services/services.dart';
 import '../screens/auth_screen.dart';
+import '../widgets/gamification_card.dart';
 
 class AccountSheet extends ConsumerStatefulWidget {
   const AccountSheet({super.key});
@@ -68,6 +69,8 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
             ),
             const SizedBox(height: 2),
             Text(email, style: Theme.of(context).textTheme.bodyLarge),
+            const SizedBox(height: 12),
+            const GamificationCard(),
             const SizedBox(height: 16),
             OutlinedButton(
               onPressed: () => _openAuth(initialEmail: email),

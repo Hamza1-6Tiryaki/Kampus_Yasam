@@ -251,4 +251,50 @@ await test('10 dakikada 10 ihbardan fazlası engellenir', async () => {
   for (let i = 0; i < 10; i++) await report(staff);
   await assert.rejects(report(staff), /Çok sık/);
 });
+await test('kampüs puanı gerçek katkılardan sunucuda hesaplanır', async () => {
+  const [puan1, puan2] = ['c1', 'c2'].map(
+    (x) => `00000000-0000-0000-0000-0000000000${x}`,
+  );
+  for (const [u, mail] of [
+    [puan1, 'puan1@ogr.atauni.edu.tr'],
+    [puan2, 'puan2@ogr.atauni.edu.tr'],
+  ]) {
+    await db.query('insert into auth.users (id, email) values ($1, $2)', [u, mail]);
+  }
+
+  const initial = (await as(puan1, 'select public.my_gamification_stats() as s'))[0].s;
+  assert.equal(initial.points, 0);
+
+  const r = await report(puan1, 'ice'); // +20
+  await vote(puan2, r, true); // puan2 +5 (başkasının ihbarını doğruladı)
+  await as(puan1, `select public.submit_pulse('p_fuat_sezgin', 65, true)`); // +10
+  await as(puan1, `select public.add_review('p_fuat_sezgin', 'Sıcak ve sakin', 5)`); // +15
+  await as(staff, 'select public.resolve_report($1)', [r]); // puan1 +30 görevli bonusu
+
+  const stats1 = (await as(puan1, 'select public.my_gamification_stats() as s'))[0].s;
+  assert.deepEqual(
+    [
+      stats1.points,
+      stats1.hazardReportCount,
+      stats1.totalReportCount,
+      stats1.confirmVoteCount,
+      stats1.placePulseCount,
+      stats1.reviewCount,
+      stats1.staffResolvedBonusCount,
+    ],
+    [75, 1, 1, 0, 1, 1, 1],
+  );
+
+  const stats2 = (await as(puan2, 'select public.my_gamification_stats() as s'))[0].s;
+  assert.deepEqual([stats2.points, stats2.confirmVoteCount], [5, 1]);
+
+  await assert.rejects(
+    as(puan1, 'select * from public.place_pulse_events'),
+    /permission denied/,
+  );
+  await assert.rejects(
+    as(null, 'select public.my_gamification_stats()', [], 'anon'),
+    /permission denied/,
+  );
+});
 console.log(`${passed} kural testi geçti`);
