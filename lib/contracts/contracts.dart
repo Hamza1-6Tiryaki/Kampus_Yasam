@@ -4,6 +4,7 @@ library;
 export 'bus.dart';
 export 'community.dart';
 export 'graph.dart';
+export 'lost_card.dart';
 export 'map_style.dart';
 export 'models.dart';
 export 'routing.dart';

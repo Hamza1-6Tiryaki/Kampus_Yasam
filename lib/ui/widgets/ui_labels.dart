@@ -120,6 +120,22 @@ IconData eventCategoryIcon(EventCategory category) => switch (category) {
   EventCategory.other => Icons.event_rounded,
 };
 
+String lostCardKindLabel(LostCardKind kind) => switch (kind) {
+  LostCardKind.student => 'Öğrenci kartı',
+  LostCardKind.identity => 'Kimlik kartı',
+  LostCardKind.license => 'Ehliyet',
+  LostCardKind.bank => 'Banka kartı',
+  LostCardKind.other => 'Diğer kart',
+};
+
+IconData lostCardKindIcon(LostCardKind kind) => switch (kind) {
+  LostCardKind.student => Icons.school_rounded,
+  LostCardKind.identity => Icons.badge_rounded,
+  LostCardKind.license => Icons.directions_car_rounded,
+  LostCardKind.bank => Icons.credit_card_rounded,
+  LostCardKind.other => Icons.style_rounded,
+};
+
 String requestKindLabel(RequestKind kind) => switch (kind) {
   RequestKind.complaint => 'Şikâyet',
   RequestKind.request => 'Talep',

@@ -13,6 +13,7 @@ export 'live_gamification.dart';
 export 'live_place_repository.dart';
 export 'live_report_repository.dart';
 export 'local_community.dart';
+export 'lost_card_repositories.dart';
 export 'media_service.dart';
 export 'ml_photo_capture.dart';
 export 'report_outbox.dart';

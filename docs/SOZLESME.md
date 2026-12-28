@@ -14,6 +14,8 @@ Beklenen davranışın örneği `test/support/fake_services.dart`, testi `test/c
 - Görevli yetkisi, tek oy ve süre kuralları sunucuda uygulanır (`supabase/migrations/`).
 - Etkinlikleri öğrenciler ekler, ekleyen kaldırır (`0015_ogrenci_etkinlikleri.sql`); görevlide etkinlik sayfası yoktur. Şikâyet ve talebi yalnızca gönderen ve görevliler okur;
   uygulama görevliye gönderenin kimliğini göstermez (`0011_etkinlik_ve_basvuru.sql`).
+- Kayıp kartta fotoğraf ve kart numarası alınmaz, listede yalnızca baş harfler görünür. Kartın
+  bırakıldığı yer yalnızca adı eşleşene, bulana ve görevliye açılır (`0017_kayip_kart.sql`).
 - `supabase.env.json` depoya eklenmez; ekip içinde ayrıca paylaşılır.
 
 ### Supabase

@@ -424,6 +424,69 @@ await test('başvuruyu sahibi ve görevli okur, kimlik görünmez, yanıt ulaş�
   await assert.rejects(submit(phone1), /en fazla 5/);
   assert.equal((await list(staff)).at(-1).id, r, 'kapanan başvuru sona iner');
 });
+await test('kayıp kart: ad gizli, yeri yalnızca adı eşleşen görür, alınca silinir', async () => {
+  const [finder, owner, thief] = ['d1', 'd2', 'd3'].map((x) => `00000000-0000-0000-0000-0000000000${x}`);
+  for (const [u, mail] of [[finder, 'bulan@ogr.atauni.edu.tr'],
+    [owner, 'sukru.ozcelik21@ogr.atauni.edu.tr'], [thief, 'kotu.niyet@ogr.atauni.edu.tr']]) {
+    await db.query('insert into auth.users (id, email) values ($1, $2)', [u, mail]);
+  }
+  const found = (user, name, note = 'Danışma', kind = 'student') => as(user,
+    'select public.report_found_card($1, $2, $3, $4, $5)', [kind, name, 'p_a', 'p_b', note]);
+  const search = (user, name) => as(user, 'select public.search_lost_card($1)', [name]);
+  const list = (user) => as(user, 'select * from public.list_lost_cards()');
+  const close = (user, c) => as(user, 'select public.close_lost_card($1)', [c]);
+
+  await assert.rejects(found(guest, 'Ali Veli'), /üniversite e-postan/);
+  await assert.rejects(found(finder, 'Ali'), /adı ve soyadı/);
+  await assert.rejects(found(finder, 'Ali Veli 123'), /rakam/);
+  await assert.rejects(found(finder, 'Ali Veli', 'Ara: 0555 123 45 67'), /numarası/);
+  await assert.rejects(found(finder, 'Ali Veli', 'Danışma', 'pasaport'), /check constraint/);
+  await found(finder, 'Şükrü Can ÖZÇELİK', 'Kat 2 oda 214');
+
+  // Listede tam ad ve bırakıldığı yer yoktur.
+  const [seen] = await list(thief);
+  assert.equal(seen.masked_name, 'Ş••• C••• Ö•••');
+  assert.deepEqual([seen.is_match, seen.may_be_mine, seen.delivered_place_id, seen.delivery_note],
+    [false, false, null, null]);
+  assert.ok(!('tokens' in seen) && !('created_by' in seen));
+  await assert.rejects(as(thief, 'select * from public.lost_cards'), /permission denied/);
+  await assert.rejects(as(thief, 'select * from public.lost_card_searches'), /permission denied/);
+  await assert.rejects(as(null, 'select * from public.list_lost_cards()', [], 'anon'), /permission denied/);
+  await assert.rejects(close(thief, seen.id), /kapatamazsın/);
+
+  // E-posta yalnızca ipucu verir; yer, ad yazılınca açılır.
+  let [mine] = await list(owner);
+  assert.deepEqual([mine.may_be_mine, mine.delivered_place_id], [true, null]);
+  await assert.rejects(close(owner, mine.id), /kapatamazsın/);
+  await search(owner, 'sukru özçelik');
+  [mine] = await list(owner);
+  assert.deepEqual([mine.is_match, mine.may_be_mine, mine.delivered_place_id, mine.delivery_note],
+    [true, false, 'p_b', 'Kat 2 oda 214']);
+  assert.equal((await as(owner, 'select * from public.my_lost_card_search()'))[0].name, 'sukru özçelik');
+  assert.equal((await list(staff))[0].delivered_place_id, 'p_b');
+
+  // Ad deneyerek avlanma sınırlıdır; tek kelime ya da ad yığını olmaz.
+  await assert.rejects(search(thief, 'Şükrü'), /adı ve soyadı/);
+  await assert.rejects(search(thief, 'Ali Veli Şükrü Can Özçelik'), /bir kişinin/);
+  for (const name of ['Ali Veli', 'Ayşe Fatma', 'Can Demir']) await search(thief, name);
+  await assert.rejects(search(thief, 'Şükrü Özçelik'), /en fazla 3/);
+  assert.equal((await list(thief))[0].is_match, false);
+
+  await close(owner, mine.id);
+  assert.equal((await db.query('select * from public.lost_cards')).rows.length, 0);
+  // Arama sürer: sonradan bulunan kart da eşleşir, durdurunca eşleşmez.
+  await found(finder, 'ŞÜKRÜ ÖZÇELİK', 'Güvenlik', 'bank');
+  assert.equal((await list(owner))[0].is_match, true);
+  await as(owner, 'select public.stop_lost_card_search()');
+  assert.equal((await list(owner))[0].is_match, false);
+  await db.query(`update public.lost_cards set created_at = now() - interval '31 days'`);
+  assert.equal((await list(finder)).length, 0);
+  await found(finder, 'Işıl İnce');
+  const all = (await db.query('select masked_name from public.lost_cards')).rows;
+  assert.deepEqual(all, [{ masked_name: 'I••• İ•••' }], 'eski kayıt silinir');
+  for (let i = 0; i < 4; i++) await found(finder, 'Işıl İnce');
+  await assert.rejects(found(finder, 'Işıl İnce'), /en fazla 5/);
+});
 await test('10 dakikada 10 ihbardan fazlası engellenir', async () => {
   for (let i = 0; i < 10; i++) await report(staff);
   await assert.rejects(report(staff), /Çok sık/);

@@ -8,7 +8,8 @@ import '../../core/providers.dart';
 import '../theme/winter_theme.dart';
 import 'ui_labels.dart';
 
-/// Alt menüde açık olan sayfa: 0 harita, 1 etkinlikler, 2 başvurular.
+/// Alt menüde açık olan sayfa: 0 harita, 1 etkinlikler, 2 başvurular,
+/// 3 kayıp kartlar.
 final homeTabProvider = StateProvider((ref) => 0);
 
 /// Haritayı açıp etkinliğin binasını gösterir.

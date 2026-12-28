@@ -157,6 +157,31 @@ final requestRepositoryProvider = Provider<RequestRepository>((ref) {
   return repository;
 });
 
+final _localLostCardsProvider = Provider<LocalLostCardRepository>((ref) {
+  final local = LocalLostCardRepository();
+  ref.onDispose(local.dispose);
+  return local;
+});
+
+final lostCardRepositoryProvider = Provider<LostCardRepository>((ref) {
+  final backend = ref.watch(liveBackendProvider);
+  if (backend == null) return ref.watch(_localLostCardsProvider);
+  // Hesap değişince öncekinin aradığı ad ve gördüğü yer telefonda kalmasın.
+  ref.watch(accountProvider);
+  final repository = LiveLostCardRepository(backend);
+  ref.onDispose(repository.dispose);
+  return repository;
+});
+
+final lostCardsProvider = StreamProvider<List<LostCard>>(
+  (ref) => ref.watch(lostCardRepositoryProvider).watchCards(),
+);
+
+/// Kullanıcının aradığı ad; arama yoksa null.
+final searchedCardNameProvider = StreamProvider<String?>(
+  (ref) => ref.watch(lostCardRepositoryProvider).watchSearchedName(),
+);
+
 /// Etkinlik görseli galeriden seçilir; ihbar fotoğrafı gibi canlı çekim
 /// istenmez.
 final eventImagePickerProvider = Provider<Future<String?> Function()>(

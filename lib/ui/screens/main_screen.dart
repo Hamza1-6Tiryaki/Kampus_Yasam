@@ -7,6 +7,7 @@ import '../widgets/community_widgets.dart';
 import '../widgets/ui_labels.dart';
 import 'events_screen.dart';
 import 'home_screen.dart';
+import 'lost_cards_screen.dart';
 import 'requests_screen.dart';
 
 /// Alt menü ve sayfaları. Harita, başka sayfadayken de olduğu gibi kalır.
@@ -19,7 +20,11 @@ class MainScreen extends ConsumerWidget {
     // Görevlide etkinlik sayfası yoktur; 1 açık kaldıysa haritaya dönülür.
     final selected = ref.watch(homeTabProvider);
     final tab = isStaff && selected == 1 ? 0 : selected;
-    final tabs = [0, if (!isStaff) 1, 2];
+    final tabs = [0, if (!isStaff) 1, 3, 2];
+    // Kullanıcının kartı bulunmuş olabilir: menüde işaret.
+    final hasCard = (ref.watch(lostCardsProvider).valueOrNull ?? const []).any(
+      (card) => card.isMatch || card.mayBeMine,
+    );
     // Yol tarifi sırasında yer rota paneline kalsın.
     final navigating = tab == 0 && ref.watch(destinationProvider) != null;
     return PopScope(
@@ -36,6 +41,7 @@ class MainScreen extends ConsumerWidget {
             const HomeScreen(),
             if (tab == 1) const EventsScreen() else const SizedBox.shrink(),
             if (tab == 2) const RequestsScreen() else const SizedBox.shrink(),
+            if (tab == 3) const LostCardsScreen() else const SizedBox.shrink(),
           ],
         ),
         bottomNavigationBar: navigating
@@ -56,6 +62,16 @@ class MainScreen extends ConsumerWidget {
                       icon: Icon(Icons.event_rounded),
                       label: 'Etkinlikler',
                     ),
+                  NavigationDestination(
+                    icon: Badge(
+                      isLabelVisible: hasCard,
+                      child: const Icon(Icons.badge_rounded),
+                    ),
+                    label: 'Kayıp Kart',
+                    tooltip: hasCard
+                        ? 'Kayıp Kart: kartın bulunmuş olabilir'
+                        : null,
+                  ),
                   NavigationDestination(
                     icon: const Icon(Icons.forum_rounded),
                     label: isStaff ? 'Başvurular' : 'Şikâyet/Talep',

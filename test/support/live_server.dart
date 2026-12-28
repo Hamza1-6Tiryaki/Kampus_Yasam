@@ -9,6 +9,8 @@ class LiveServer {
   final votes = <String, Map<String, bool>>{};
   final events = <Map<String, dynamic>>[];
   final requests = <Map<String, dynamic>>[];
+  final lostCards = <Map<String, dynamic>>[];
+  final searches = <String, String>{};
   final reviews = <Map<String, dynamic>>[];
   final changes = StreamController<LiveTable>.broadcast();
 }
@@ -46,6 +48,25 @@ class LivePhone implements LiveBackend {
         for (final r in server.requests)
           if (isStaff || r['created_by'] == userId)
             {...r, 'is_mine': r['created_by'] == userId}..remove('created_by'),
+      ],
+      LiveTable.lostCards => [
+        for (final c in server.lostCards)
+          () {
+            final isMine = c['created_by'] == userId;
+            final isMatch = c['name'] == server.searches[userId];
+            final open = isMine || isMatch || isStaff;
+            return {
+              ...c,
+              'is_mine': isMine,
+              'is_match': isMatch,
+              'may_be_mine': false,
+              if (!open) 'delivered_place_id': null,
+              if (!open) 'delivery_note': null,
+            };
+          }(),
+      ],
+      LiveTable.lostCardSearch => [
+        if (server.searches[userId] case final name?) {'name': name},
       ],
     };
   }
@@ -91,6 +112,21 @@ class LivePhone implements LiveBackend {
         server.changes.add(LiveTable.reports);
       case 'answer_request' when !isStaff:
         throw const NotAllowedException('Bu işlem için görevli olmalısın.');
+      case 'report_found_card':
+        server.lostCards.add({
+          'id': 'k${server.lostCards.length}',
+          for (final MapEntry(:key, :value) in p.entries)
+            key.substring(2): value,
+          'masked_name': 'A••• B•••',
+          'created_by': userId,
+          'created_at': now.toIso8601String(),
+        });
+      case 'search_lost_card':
+        server.searches[userId] = p['p_name']! as String;
+      case 'stop_lost_card_search':
+        server.searches.remove(userId);
+      case 'close_lost_card':
+        server.lostCards.removeWhere((c) => c['id'] == p['p_id']);
       case 'publish_event':
         server.events.add({
           'id': 'e${server.events.length}',

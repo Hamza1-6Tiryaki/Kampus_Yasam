@@ -4,7 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../contracts/contracts.dart';
 
-enum LiveTable { reports, reviews, events, requests }
+enum LiveTable { reports, reviews, events, requests, lostCards, lostCardSearch }
 
 /// Telefonların ortak verisi. Kurallar (2 kişi onayı, görevli yetkisi, süreler)
 /// sunucudadır: supabase/migrations/.
@@ -138,6 +138,12 @@ class SupabaseBackend implements LiveBackend {
       // Kimin ne yazdığını göstermeden, izin verilenleri döndürür.
       LiveTable.requests => _client.rpc<List<Map<String, dynamic>>>(
         'list_requests',
+      ),
+      LiveTable.lostCards => _client.rpc<List<Map<String, dynamic>>>(
+        'list_lost_cards',
+      ),
+      LiveTable.lostCardSearch => _client.rpc<List<Map<String, dynamic>>>(
+        'my_lost_card_search',
       ),
     },
   );
