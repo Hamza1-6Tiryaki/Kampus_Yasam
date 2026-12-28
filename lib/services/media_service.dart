@@ -50,6 +50,9 @@ class SupabaseStorageMediaService implements MediaService {
 
   static const bucket = 'report-photos';
 
+  /// Küçültülmüş dosyaların uzantısı; yeniden küçültme atlanır.
+  static const compressedSuffix = '.kucuk.jpg';
+
   final ImageCompressorFn compressor;
   final int maxDimensionPx;
   final int quality;
@@ -84,13 +87,16 @@ class SupabaseStorageMediaService implements MediaService {
   @override
   Future<MediaUploadResult> uploadPhoto(String localPath) async {
     var path = localPath;
-    try {
-      path = await compressor(
-        localPath,
-        maxDimensionPx: maxDimensionPx,
-        quality: quality,
-      );
-    } catch (_) {} // Küçültülemezse özgün dosya yüklenir.
+    // Bekleyen kuyruktaki kopya zaten küçültülmüş; ikinci kez bozulmasın.
+    if (!localPath.toLowerCase().endsWith(compressedSuffix)) {
+      try {
+        path = await compressor(
+          localPath,
+          maxDimensionPx: maxDimensionPx,
+          quality: quality,
+        );
+      } catch (_) {}
+    } // Küçültülemezse özgün dosya yüklenir.
     try {
       final userId = _userId();
       if (userId != null) {
@@ -107,6 +113,13 @@ class SupabaseStorageMediaService implements MediaService {
           await File(path).readAsBytes(),
           contentType,
         ).timeout(timeout);
+        if (path != localPath) {
+          try {
+            await File(path).delete(); // Geçici küçük kopya diskü doldurmasın.
+          } on FileSystemException {
+            // Zaten silinmiş.
+          }
+        }
         return MediaUploadResult(urlOrLocalPath: url, isRemote: true);
       }
     } catch (_) {} // Ağ hatası ya da okunamayan dosya.

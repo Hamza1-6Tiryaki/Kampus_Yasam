@@ -7,7 +7,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// Telefondaki oturum. Profil e-postası olmayan kullanıcı misafirdir: haritaya
 /// bakar, ihbar ve yorum gönderemez.
 class Account {
-  const Account({this.email, this.isStaff = false});
+  const Account({this.email, this.isStaff = false, this.adminEmail});
+
+  /// Yönetici girişinde kullanılan adres; üyelik vermez.
+  final String? adminEmail;
 
   final String? email;
 
@@ -133,6 +136,7 @@ class SupabaseAuthService implements AuthService {
           known.email ??
           (authEmail != null && authEmail.isNotEmpty ? authEmail : null),
       isStaff: known.isStaff,
+      adminEmail: known.adminEmail,
     );
   }
 
@@ -159,6 +163,7 @@ class SupabaseAuthService implements AuthService {
       final account = Account(
         email: email != null && email.isNotEmpty ? email : null,
         isStaff: isStaff == true,
+        adminEmail: _accounts[userId]?.adminEmail,
       );
       _setAccount(userId, account);
       await store?.write(userId, account);
@@ -170,6 +175,15 @@ class SupabaseAuthService implements AuthService {
     } finally {
       _loadingUsers.remove(userId);
     }
+  }
+
+  /// Görevlilik ya da profil sunucuda değişmiş olabilir: oturumdaki hesabı
+  /// yeniden sorgular. Ağ yoksa mevcut hesap korunur, kendiliğinden yeniden denenir.
+  Future<void> refreshProfile() async {
+    final userId = _auth.currentUser?.id;
+    if (userId == null) return;
+    _checkedUsers.remove(userId);
+    await _ensureProfileLoaded(userId);
   }
 
   void _setAccount(String userId, Account account) {
@@ -313,7 +327,7 @@ class SupabaseAuthService implements AuthService {
     final result = await _enter('admin_sign_in', {
       'p_email': email.trim().toLowerCase(),
       'p_password': password,
-    });
+    }, account: Account(adminEmail: email.trim().toLowerCase()));
     if (result != 'ok') throw result == 'wait' ? _wait : _wrong;
   }
 

@@ -14,6 +14,14 @@ final userGamificationStatsProvider =
       final reports = ref.watch(reportsProvider).valueOrNull ?? const [];
       ref.watch(placesProvider);
 
+      if (backend != null) {
+        final sub = backend
+            .watchChanges()
+            .where((t) => t == LiveTable.reports || t == LiveTable.reviews)
+            .listen((_) => ref.invalidateSelf());
+        ref.onDispose(sub.cancel);
+      }
+
       if (backend != null && backend.userId != null) {
         final live = await UserGamificationStats.fetch(backend);
         if (live != null) return live;

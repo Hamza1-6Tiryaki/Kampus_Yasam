@@ -27,11 +27,13 @@ class UserGamificationStats {
   /// Sunucusuz çalışırken ya da bağlantı yokken eldeki ihbarlardan özet.
   factory UserGamificationStats.fromReports(
     String userId,
-    List<Report> reports,
-  ) {
+    List<Report> reports, {
+    int reviewCount = 0,
+  }) {
     final mine = reports.where((r) => r.createdBy == userId);
     return UserGamificationStats(
-      points: mine.length * 20,
+      points: mine.length * 20 + reviewCount * 15,
+      reviewCount: reviewCount,
       totalReportCount: mine.length,
       hazardReportCount: mine
           .where((r) => r.type != ReportType.ringSighting)

@@ -140,6 +140,51 @@ void main() {
     expect(find.text('Yönetim paneli'), findsNothing);
   });
 
+  testWidgets(
+    'AccountSheet yönetici oturumunda misafir kayıt CTA göstermeden 320x568 x2.0 ekranda taşmaz',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      final handle = tester.ensureSemantics();
+      try {
+        final admin = _FakeAdmin()..admin = true;
+        await tester.pumpWidget(
+          _wrap(admin, const Scaffold(body: AccountSheet())),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Yönetici oturumu'), findsOneWidget);
+        expect(find.textContaining('Yönetici olarak girdin'), findsOneWidget);
+        expect(find.text('Yönetim paneli'), findsOneWidget);
+        expect(
+          find.widgetWithText(OutlinedButton, 'Öğrenci girişi'),
+          findsOneWidget,
+        );
+        expect(
+          find.widgetWithText(OutlinedButton, 'Çıkış yap'),
+          findsOneWidget,
+        );
+        expect(find.text('Kayıt ol'), findsNothing);
+        expect(find.text('Giriş yap'), findsNothing);
+        expect(find.text('Kampüs Puanı & Rozetler'), findsNothing);
+
+        for (final guide in [
+          androidTapTargetGuideline,
+          labeledTapTargetGuideline,
+          textContrastGuideline,
+        ]) {
+          await expectLater(tester, meetsGuideline(guide));
+        }
+        expect(tester.takeException(), isNull);
+      } finally {
+        handle.dispose();
+      }
+    },
+  );
+
   testWidgets('görevli onaylanır, içerik kaldırılıp ekleyen engellenir', (
     tester,
   ) async {

@@ -207,4 +207,40 @@ void main() {
     await pumpEventQueue();
     expect(counts, [0, 1]);
   });
+
+  test('küçültülmüş fotoğrafın .kucuk.jpg uzantısı kuyrukta korunur', () async {
+    final outbox = ReportOutbox(() async => dir);
+    addTearDown(outbox.dispose);
+    final src = File('${dir.path}/kamera.kucuk.jpg')..writeAsStringSync('f');
+    await outbox.add(
+      QueuedReport(
+        draft: ReportDraft(
+          type: ReportType.ice,
+          position: LatLng(39.9, 41.24),
+          severity: 4,
+          nearestEdgeId: 'e1',
+          photoPath: src.path,
+        ),
+        userId: 'a',
+        queuedAt: now,
+      ),
+    );
+    final saved = (await outbox.itemsOf('a')).single.draft.photoPath!;
+    expect(saved, endsWith('.kucuk.jpg'));
+    expect(File(saved).existsSync(), isTrue);
+  });
+
+  test('yorum sayısı çevrimdışı puana ve rozete yansır', () {
+    final stats = UserGamificationStats.fromReports(
+      'a',
+      const [],
+      reviewCount: 3,
+    );
+    expect((stats.points, stats.reviewCount), (45, 3));
+    expect(
+      stats.badges.firstWhere((b) => b.title == 'Kampüs Rehberi').unlocked,
+      isTrue,
+    );
+    expect(UserGamificationStats.fromReports('a', const []).points, 0);
+  });
 }

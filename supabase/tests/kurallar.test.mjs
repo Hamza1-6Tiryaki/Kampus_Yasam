@@ -108,11 +108,22 @@ await test('girişsiz erişim kapalı', async () => {
   await assert.rejects(as(null, `select public.submit_report('ice', 39.9, 41.245, 3)`), /Giriş gerekli/);
 });
 await test('geçersiz değerler ve kampüs dışı reddedilir', async () => {
-  for (const args of [`'ice', 41.0, 29.0, 3`, `'ice', 39.9, 41.245, 9`, `'yok', 39.9, 41.245, 3`,
-    `'ice', 39.9, 41.245, 3, null, '/data/foto.jpg'`]) {
+  for (const args of [`'ice', 41.0, 29.0, 3`, `'ice', 39.9, 41.245, 9`, `'yok', 39.9, 41.245, 3`]) {
     await assert.rejects(as(phone1, `select public.submit_report(${args})`), /check constraint/, args);
   }
   await assert.rejects(as(phone1, `select public.add_review('p', $1, 5)`, ['ş'.repeat(141)]), /check constraint/);
+});
+await test('ihbar fotoğrafı yalnızca gönderenin kendi yüklediği dosyadır', async () => {
+  const send = (photo) => as(phone1,
+    `select public.submit_report('ice', 39.9, 41.245, 3, null, $1) as id`, [photo]);
+  const url = (user) => `https://abc.supabase.co/storage/v1/object/public/report-photos/${user}/1_a.jpg`;
+  for (const bad of ['https://kotu.com/a.jpg', '/data/foto.jpg', url(phone2), url(phone1) + '?x=1',
+    url(phone1).replace('https://', 'http://'),
+    url(phone1).replace('abc.supabase.co', 'abc.supabase.co.kotu.com')]) {
+    await assert.rejects(send(bad), /fotoğrafı geçersiz/, bad);
+  }
+  const [{ id: r }] = await send(url(phone1));
+  assert.equal((await read(r)).photo_url, url(phone1));
 });
 await test('misafir ve üniversite dışı hesap okur ama yazamaz', async () => {
   const r = await report(phone1);
@@ -580,6 +591,96 @@ await test('yönetici: e-posta ve şifreyle girer, görevli onaylar, içerik kal
   assert.equal(await enterAdmin(admin, mail, 'Yeni-Sifre-2'), 'ok');
   await db.exec('delete from public.admin_accounts');
   await assert.rejects(call(admin, 'admin_overview()'), /yönetici olmalısın/);
+});
+await test('başvurular çıkıp aynı e-postayla yeniden girince kaybolmaz', async () => {
+  const [first, again, other] = ['01', '02', '03'].map((x) => `00000000-0000-0000-0000-0000000001${x}`);
+  for (const u of [first, again, other]) await db.query('insert into auth.users (id) values ($1)', [u]);
+  await as(first, `select public.student_register('basvuru@ogr.atauni.edu.tr', 'Sifre123')`);
+  const [{ id: r }] = await as(first,
+    `select public.submit_request('request', 'other', null, 'Kütüphane geç kapansın.') as id`);
+  assert.equal(
+    (await as(again, `select public.student_sign_in('basvuru@ogr.atauni.edu.tr', 'Sifre123') as r`))[0].r,
+    'ok',
+  );
+  const mine = await as(again, 'select * from public.list_requests()');
+  assert.deepEqual(mine.map((x) => [x.id, x.is_mine]), [[r, true]]);
+  await as(other, `select public.student_register('baskasi@ogr.atauni.edu.tr', 'Sifre123')`);
+  assert.equal((await as(other, 'select * from public.list_requests()')).length, 0);
+  assert.equal((await as(guest, 'select * from public.list_requests()')).length, 0);
+  const seen = (await as(staff, 'select * from public.list_requests()')).find((x) => x.id === r);
+  assert.equal(seen.is_mine, false);
+});
+await test('giriş sınırı oturum ve e-posta başınadır; kimse herkesi kilitleyemez', async () => {
+  const user = (n) => `00000000-0000-0000-0000-0000000002${n.toString(16).padStart(2, '0')}`;
+  for (let i = 0; i < 60; i++) await db.query('insert into auth.users (id) values ($1)', [user(i)]);
+  const student = async (u, email, pass) => (await as(u,
+    'select public.student_sign_in($1, $2) as r', [email, pass]))[0].r;
+  const staffIn = async (u, email, pass) => (await as(u,
+    'select public.staff_sign_in($1, $2) as r', [email, pass]))[0].r;
+
+  // Başka adreslere yapılan 200 deneme kimseyi kilitlemez.
+  await db.exec(`insert into public.student_login_attempts (user_id, email)
+      select gen_random_uuid(), 'x' || g || '@ogr.atauni.edu.tr' from generate_series(1, 200) g;
+    insert into public.staff_attempts (user_id, email)
+      select gen_random_uuid(), 'x' || g || '@atauni.edu.tr' from generate_series(1, 200) g;`);
+  await as(user(0), `select public.student_register('hedef@ogr.atauni.edu.tr', 'Sifre123')`);
+  await as(user(0), `select public.student_register('diger@ogr.atauni.edu.tr', 'Sifre123')`);
+  assert.equal(await student(user(1), 'hedef@ogr.atauni.edu.tr', 'Sifre123'), 'ok');
+
+  // Tek adrese farklı oturumlardan 25 yanlış şifre o adresi bekletir.
+  for (let i = 2; i < 27; i++) {
+    assert.equal(await student(user(i), ' Hedef@ogr.atauni.edu.tr', 'yanlis'), 'wrong');
+  }
+  assert.equal(await student(user(27), 'hedef@ogr.atauni.edu.tr', 'Sifre123'), 'wait');
+  assert.equal(await student(user(27), 'diger@ogr.atauni.edu.tr', 'Sifre123'), 'ok');
+  const rows = (await db.query(`select count(*)::int as n from public.student_login_attempts
+    where email = 'hedef@ogr.atauni.edu.tr' and user_id = $1`, [user(2)])).rows;
+  assert.equal(rows[0].n, 1, 'deneme oturum ve adresle kaydedilir');
+
+  // Görevli girişi de aynı kurala uyar.
+  await as(user(30), `select public.staff_register('usta2@atauni.edu.tr', 'Sifre123')`);
+  await db.exec(`update public.staff_accounts set approved = true where email = 'usta2@atauni.edu.tr'`);
+  assert.equal(await staffIn(user(31), 'usta2@atauni.edu.tr', 'Sifre123'), 'ok');
+  for (let i = 32; i < 57; i++) {
+    assert.equal(await staffIn(user(i), 'usta2@atauni.edu.tr', 'yanlis'), 'wrong');
+  }
+  assert.equal(await staffIn(user(57), 'usta2@atauni.edu.tr', 'Sifre123'), 'wait');
+  assert.equal(await staffIn(user(57), 'yok2@atauni.edu.tr', 'yanlis'), 'wrong');
+  await assert.rejects(as(user(1), 'select * from public.student_login_attempts'), /permission denied/);
+  await assert.rejects(as(user(1), 'select * from public.staff_attempts'), /permission denied/);
+});
+await test('yetkisi alınan görevli, eski kod girişiyle görevli kalamaz', async () => {
+  const [admin, person] = ['a0', 'a1'].map((x) => `00000000-0000-0000-0000-0000000003${x}`);
+  for (const u of [admin, person]) await db.query('insert into auth.users (id) values ($1)', [u]);
+  const call = async (user, sql, params = []) => Object.values((await as(user, `select public.${sql}`, params))[0])[0];
+  await db.query(`select public.create_admin('guvenlik@example.com', 'Cok-Gizli-9')`);
+  assert.equal(await call(admin, `admin_sign_in('guvenlik@example.com', 'Cok-Gizli-9')`), 'ok');
+  const code = (await db.query("select public.create_staff_code('Veli Usta') as c")).rows[0].c;
+
+  // Önce kodla, sonra onaylı hesapla girer; yetki alınınca görevlilik biter.
+  assert.equal(await call(person, 'staff_sign_in($1, $2)', ['veli@atauni.edu.tr', code]), 'ok');
+  assert.equal(await call(person, `staff_register('veli@atauni.edu.tr', 'Sifre123')`), 'pending');
+  await call(admin, `admin_set_staff('veli@atauni.edu.tr', 'approve')`);
+  assert.equal(await call(person, `staff_sign_in('veli@atauni.edu.tr', 'Sifre123')`), 'ok');
+  assert.equal(await call(person, 'is_staff()'), true);
+  await call(admin, `admin_set_staff('veli@atauni.edu.tr', 'revoke')`);
+  assert.equal(await call(person, 'is_staff()'), false);
+  assert.equal(await call(person, `staff_sign_in('veli@atauni.edu.tr', 'Sifre123')`), 'pending');
+  await db.exec("delete from public.admin_accounts where email = 'guvenlik@example.com'");
+});
+await test('etkinlik tablosu doğrudan okunamaz, eski mekân yayını kalkmıştır', async () => {
+  await assert.rejects(as(phone1, 'select title from public.events'), /permission denied/);
+  const policies = (await db.query(
+    `select policyname from pg_policies where schemaname = 'public' and tablename = 'events'`)).rows;
+  assert.equal(policies.length, 0);
+  const published = (await db.query(`select tablename from pg_publication_tables
+    where pubname = 'supabase_realtime' order by tablename`)).rows.map((r) => r.tablename);
+  assert.ok(!published.includes('place_pulses'));
+  assert.ok(published.includes('reports'));
+  // Yayından çıkarma adımı ikinci kez çalışınca da hata vermez.
+  const migration = readFileSync(new URL('0020_guvenlik_ve_oturum.sql', folder), 'utf8');
+  await db.exec(migration.slice(migration.indexOf('do $yayin$'), migration.indexOf('end $yayin$;') + 12));
+  assert.ok((await as(phone1, 'select * from public.list_events()')).length >= 0);
 });
 await test('10 dakikada 10 ihbardan fazlası engellenir', async () => {
   for (let i = 0; i < 10; i++) await report(staff);

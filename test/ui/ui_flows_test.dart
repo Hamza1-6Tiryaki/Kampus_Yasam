@@ -244,6 +244,86 @@ void main() {
   });
 
   testWidgets(
+    'çevrimdışı ihbarda yükleme atlanır ve cihaz içi fotoğraf filtresi kullanılır',
+    (tester) async {
+      final filter = _CountingPhotoCapture(
+        const PhotoResult(PhotoCheck.accepted, path: 'local/ice.jpg'),
+      );
+      final uploader = _CountingPhotoCapture();
+      String? message;
+
+      await tester.pumpWidget(
+        _wrapApp(
+          overrides: [
+            connectedProvider.overrideWith((_) => Stream.value(false)),
+            routePlannerProvider.overrideWith(
+              (ref) async => _FakeRoutePlanner(),
+            ),
+            photoFilterProvider.overrideWithValue(filter),
+            photoCaptureProvider.overrideWithValue(uploader),
+            reportRepositoryProvider.overrideWithValue(_OfflineReports()),
+          ],
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () async =>
+                    message = await showModalBottomSheet<String>(
+                      context: context,
+                      isScrollControlled: true,
+                      builder: (_) =>
+                          const ReportSheet(position: LatLng(39.9, 41.24)),
+                    ),
+                child: const Text('aç'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('aç'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Devam et'));
+      await tester.tap(find.text('Devam et'));
+      await tester.pumpAndSettle();
+
+      expect(filter.calls, 1);
+      expect(uploader.calls, 0);
+      expect(message, contains('İhbarın telefonda bekliyor'));
+    },
+  );
+
+  testWidgets('çevrimiçi ihbarda fotoğraf yükleme akışı korunur', (
+    tester,
+  ) async {
+    final backend = FakeBackend();
+    final filter = _CountingPhotoCapture();
+    final uploader = _CountingPhotoCapture();
+
+    await tester.pumpWidget(
+      _wrapApp(
+        overrides: [
+          fakeBackendProvider.overrideWithValue(backend),
+          connectedProvider.overrideWith((_) => Stream.value(true)),
+          routePlannerProvider.overrideWith((ref) async => _FakeRoutePlanner()),
+          photoFilterProvider.overrideWithValue(filter),
+          photoCaptureProvider.overrideWithValue(uploader),
+        ],
+        home: const Scaffold(
+          body: ReportSheet(position: LatLng(39.9030, 41.2420)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Devam et'));
+    await tester.tap(find.text('Devam et'));
+    await tester.pumpAndSettle();
+
+    expect(uploader.calls, 1);
+    expect(filter.calls, 0);
+  });
+
+  testWidgets(
     'fotoğraf reddedilince anlaşılır mesaj gösterilir ve gönderilmez',
     (tester) async {
       final backend = FakeBackend();

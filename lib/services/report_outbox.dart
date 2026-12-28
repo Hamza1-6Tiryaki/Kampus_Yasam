@@ -91,7 +91,10 @@ class ReportOutbox {
     final photo = draft.photoPath;
     if (photo != null && !photo.startsWith('https://')) {
       // Kameranın geçici dosyasını sistem silebilir.
-      final name = 'bekleyen_${item.queuedAt.microsecondsSinceEpoch}.jpg';
+      final ext = photo.toLowerCase().endsWith('.kucuk.jpg')
+          ? '.kucuk.jpg'
+          : '.jpg';
+      final name = 'bekleyen_${item.queuedAt.microsecondsSinceEpoch}$ext';
       final copy = await File(photo).copy('${(await _directory()).path}/$name');
       draft = draft.withPhoto(copy.path);
     }

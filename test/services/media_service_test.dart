@@ -64,4 +64,32 @@ void main() {
       expect((result.isRemote, result.urlOrLocalPath), (false, path));
     }
   });
+
+  test('yükleme sonrası geçici küçük kopya silinir', () async {
+    final small = File('${dir.path}/gecici.kucuk.jpg')..writeAsBytesSync([9]);
+    final result = await service(
+      compressor: (path, {required maxDimensionPx, required quality}) async =>
+          small.path,
+      upload: (_, _, _) async => 'https://x/ok',
+    ).uploadPhoto(photo.path);
+    expect(result.isRemote, isTrue);
+    expect(small.existsSync(), isFalse);
+    expect(photo.existsSync(), isTrue);
+  });
+
+  test('zaten küçültülmüş bekleyen kopya yeniden küçültülmez', () async {
+    final queued = File('${dir.path}/bekleyen_1.kucuk.jpg')
+      ..writeAsBytesSync([7, 7]);
+    var compressed = false;
+    final result = await service(
+      compressor: (path, {required maxDimensionPx, required quality}) async {
+        compressed = true;
+        return path;
+      },
+      upload: (_, bytes, _) async => 'https://x/${bytes.length}',
+    ).uploadPhoto(queued.path);
+    expect(compressed, isFalse);
+    expect(result.urlOrLocalPath, 'https://x/2');
+    expect(queued.existsSync(), isTrue);
+  });
 }

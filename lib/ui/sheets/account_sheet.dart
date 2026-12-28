@@ -70,27 +70,27 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
         children: [
           Text('Hesabım', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
-          if (isAdmin) ...[
-            FilledButton.icon(
-              onPressed: _openAdmin,
-              icon: const Icon(Icons.admin_panel_settings_rounded),
-              label: const Text('Yönetim paneli'),
-            ),
-            const SizedBox(height: 16),
-          ],
-          if (isStaff) ...[
-            const Row(
-              children: [
-                Icon(Icons.engineering_rounded),
-                SizedBox(width: 8),
-                Expanded(
-                  child: Text('Görevli hesabı: ihbarları çözebilirsin.'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-          ],
           if (email != null) ...[
+            if (isAdmin) ...[
+              FilledButton.icon(
+                onPressed: _busy ? null : _openAdmin,
+                icon: const Icon(Icons.admin_panel_settings_rounded),
+                label: const Text('Yönetim paneli'),
+              ),
+              const SizedBox(height: 16),
+            ],
+            if (isStaff) ...[
+              const Row(
+                children: [
+                  Icon(Icons.engineering_rounded),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text('Görevli hesabı: ihbarları çözebilirsin.'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
             Text(
               'Profil e-postası',
               style: Theme.of(context).textTheme.bodySmall,
@@ -104,12 +104,60 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
               onPressed: _busy ? null : _signOut,
               child: const Text('Çıkış yap'),
             ),
+          ] else if (isAdmin) ...[
+            Row(
+              children: [
+                Icon(
+                  Icons.admin_panel_settings_rounded,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Yönetici oturumu',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Yönetici olarak girdin. İhbar ve yorum için ayrıca öğrenci hesabı gerekir.',
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: _busy ? null : _openAdmin,
+              icon: const Icon(Icons.admin_panel_settings_rounded),
+              label: const Text('Yönetim paneli'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: _busy
+                  ? null
+                  : () => _openAuth(initialMode: AuthMode.studentLogin),
+              child: const Text('Öğrenci girişi'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: _busy ? null : _signOut,
+              child: const Text('Çıkış yap'),
+            ),
           ] else ...[
-            Text(
-              isAdmin
-                  ? 'Yönetici olarak girdin. İhbar ve yorum için ayrıca öğrenci hesabı gerekir.'
-                  : 'Misafirsin: haritaya bakabilir ve rota alabilirsin. İhbar, onay '
-                        've yorum için giriş yap veya kayıt ol.',
+            if (isStaff) ...[
+              const Row(
+                children: [
+                  Icon(Icons.engineering_rounded),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text('Görevli hesabı: ihbarları çözebilirsin.'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
+            const Text(
+              'Misafirsin: haritaya bakabilir ve rota alabilirsin. İhbar, onay '
+              've yorum için giriş yap veya kayıt ol.',
             ),
             const SizedBox(height: 16),
             FilledButton(

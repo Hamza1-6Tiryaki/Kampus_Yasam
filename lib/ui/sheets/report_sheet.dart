@@ -45,7 +45,10 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
     if (_busy) return;
     _start();
     final repository = ref.read(reportRepositoryProvider);
-    final camera = ref.read(photoCaptureProvider);
+    final offline = ref.read(connectedProvider).valueOrNull == false;
+    final camera = ref.read(
+      offline ? photoFilterProvider : photoCaptureProvider,
+    );
     try {
       final (planner, reports) = await (
         ref.read(routePlannerProvider.future),
@@ -130,6 +133,8 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
 
   @override
   Widget build(BuildContext context) {
+    // Çevrimdışı durumda fotoğraf yükleme zaman aşımını atlamak için bağlantıyı canlı tut.
+    ref.watch(connectedProvider);
     final maxHeight = MediaQuery.sizeOf(context).height * 0.85;
     final duplicate = _duplicate;
 
