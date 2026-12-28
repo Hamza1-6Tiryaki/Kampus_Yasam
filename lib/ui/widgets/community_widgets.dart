@@ -304,6 +304,8 @@ class PlaceField extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => OutlinedButton(
     style: OutlinedButton.styleFrom(alignment: Alignment.centerLeft),
     onPressed: () async {
+      // Seçimden dönünce klavye kendiliğinden yeniden açılmasın.
+      FocusManager.instance.primaryFocus?.unfocus();
       final place = await showModalBottomSheet<Place>(
         context: context,
         isScrollControlled: true,

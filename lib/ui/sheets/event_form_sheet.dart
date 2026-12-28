@@ -48,6 +48,7 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
   }
 
   Future<void> _pickTime({required bool isStart}) async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final old = isStart ? _start : _end;
     final today = DateUtils.dateOnly(DateTime.now());
     final day = await showDatePicker(
@@ -81,6 +82,7 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
   }
 
   Future<void> _pickImage() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     try {
       final path = await ref.read(eventImagePickerProvider)();
       if (path != null && mounted) setState(() => _image = path);
