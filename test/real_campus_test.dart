@@ -15,7 +15,7 @@ void main() {
   );
   final planner = DijkstraRoutePlanner(graph);
   final places =
-      jsonDecode(File(AppConfig.seedPlacesAsset).readAsStringSync()) as List;
+      jsonDecode(File(AppConfig.placesAsset).readAsStringSync()) as List;
   const both = RouteOptions(warm: true, accessible: true);
   final now = DateTime.now().toUtc();
 
@@ -32,13 +32,14 @@ void main() {
     now: now,
   );
 
-  test('her sunum noktasından her mekâna Sıcak + Engelsiz yol var', () {
-    for (final from in AppConfig.demoWaypoints) {
-      for (final place in places.cast<Map<String, dynamic>>()) {
+  test('her mekândan her mekâna Sıcak + Engelsiz yol var', () {
+    final all = places.cast<Map<String, dynamic>>();
+    for (final from in all) {
+      for (final to in all) {
         expect(
-          plan(from.nodeId, place['nodeId'] as String, both),
+          plan(from['nodeId'] as String, to['nodeId'] as String, both),
           isNotNull,
-          reason: '${from.label} -> ${place['name']}',
+          reason: '${from['name']} -> ${to['name']}',
         );
       }
     }

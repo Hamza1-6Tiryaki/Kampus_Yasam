@@ -61,6 +61,20 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
     }
   }
 
+  void _startHere(Place place) {
+    ref.read(routeStartProvider.notifier).state = place;
+    if (ref.read(destinationProvider)?.id == place.id) {
+      ref.read(destinationProvider.notifier).state = null;
+    }
+    showSnack(
+      context,
+      ref.read(destinationProvider) == null
+          ? 'Başlangıç: ${place.name}. Şimdi gideceğin yeri seç.'
+          : 'Rota artık ${place.name} noktasından başlıyor.',
+    );
+    Navigator.of(context).maybePop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final places = ref.watch(placesProvider).valueOrNull;
@@ -71,12 +85,9 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
     final reviews = reviewsAsync.valueOrNull ?? const <Review>[];
 
     final nowUtc = DateTime.now().toUtc();
-    final double? displayRating =
-        place.avgRating ??
-        (reviews.isEmpty
-            ? null
-            : reviews.map((r) => r.rating).reduce((a, b) => a + b) /
-                  reviews.length);
+    final rating = reviews.isEmpty
+        ? null
+        : reviews.map((r) => r.rating).reduce((a, b) => a + b) / reviews.length;
 
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final maxHeight = MediaQuery.sizeOf(context).height * 0.88;
@@ -114,9 +125,10 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
                           ),
                           InfoPill(
                             icon: Icons.star_rounded,
-                            label: displayRating != null
-                                ? displayRating.toStringAsFixed(1)
-                                : 'Puan yok',
+                            label: rating == null
+                                ? 'Puan yok'
+                                : '${rating.toStringAsFixed(1)} '
+                                      '(${reviews.length} yorum)',
                             background: WinterColors.pendingSoft,
                             border: WinterColors.pending,
                           ),
@@ -142,6 +154,9 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
                   ? null
                   : () {
                       ref.read(destinationProvider.notifier).state = place;
+                      if (ref.read(routeStartProvider)?.id == place.id) {
+                        ref.read(routeStartProvider.notifier).state = null;
+                      }
                       Navigator.of(context).maybePop();
                     },
               icon: const Icon(Icons.directions_walk_rounded),
@@ -152,48 +167,12 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
               ),
             ),
             const SizedBox(height: 16),
-            if (usesSampleContent) ...[
-              const NoticeBox(
-                'Örnek içerik: puan, menü ve hazır yorumlar '
-                'gerçek değildir.',
-                tone: NoticeTone.warning,
+            if (place.nodeId != null) ...[
+              OutlinedButton.icon(
+                onPressed: () => _startHere(place),
+                icon: const Icon(Icons.trip_origin_rounded),
+                label: const Text('Rotaya buradan başla'),
               ),
-              const SizedBox(height: 16),
-            ],
-            if (place.dailyMenu.isNotEmpty ||
-                place.category == PlaceCategory.dining) ...[
-              Text(
-                'Günün menüsü',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              if (place.dailyMenu.isEmpty)
-                Text(
-                  'Menü bilgisi yok.',
-                  style: Theme.of(context).textTheme.bodySmall,
-                )
-              else
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: WinterColors.snowSurface,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: WinterColors.borderSoft,
-                      width: 1.5,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      for (final item in place.dailyMenu)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 2),
-                          child: Text('• $item'),
-                        ),
-                    ],
-                  ),
-                ),
               const SizedBox(height: 16),
             ],
             Text('Yorum ekle', style: Theme.of(context).textTheme.titleMedium),

@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kampus_yasam/config/app_config.dart';
 import 'package:kampus_yasam/contracts/contracts.dart';
 import 'package:kampus_yasam/routing/dijkstra_route_planner.dart';
 import 'package:latlong2/latlong.dart';
@@ -69,42 +68,29 @@ void main() {
     },
   );
 
-  test(
-    'seed_places.json ve seed_reviews.json şemaya ve grafiğe tam uyumludur',
-    () {
-      final graph = CampusGraph.fromJson(
-        jsonDecode(File('assets/data/campus_graph.json').readAsStringSync())
-            as Map<String, dynamic>,
-      );
-      final nodeIds = {for (final n in graph.nodes) n.id};
+  test('places.json grafiğe uyar ve uydurma içerik taşımaz', () {
+    final graph = CampusGraph.fromJson(
+      jsonDecode(File('assets/data/campus_graph.json').readAsStringSync())
+          as Map<String, dynamic>,
+    );
+    final nodeIds = {for (final n in graph.nodes) n.id};
 
-      for (final wp in AppConfig.demoWaypoints) {
-        expect(nodeIds, contains(wp.nodeId));
-      }
+    final places =
+        jsonDecode(File('assets/data/places.json').readAsStringSync())
+            as List<dynamic>;
+    expect(places.length, greaterThanOrEqualTo(12));
+    final placeIds = <String>{};
+    for (final item in places) {
+      final map = item as Map<String, dynamic>;
+      placeIds.add(map['id'] as String);
+      expect(nodeIds, contains(map['nodeId']));
+    }
 
-      final places =
-          jsonDecode(File('assets/data/seed_places.json').readAsStringSync())
-              as List<dynamic>;
-      expect(places.length, greaterThanOrEqualTo(12));
-      final placeIds = <String>{};
-      for (final item in places) {
-        final map = item as Map<String, dynamic>;
-        placeIds.add(map['id'] as String);
-        expect(nodeIds, contains(map['nodeId']));
-      }
-
-      final reviews =
-          jsonDecode(File('assets/data/seed_reviews.json').readAsStringSync())
-              as List<dynamic>;
-      expect(reviews.length, greaterThanOrEqualTo(14));
-      for (final item in reviews) {
-        final map = item as Map<String, dynamic>;
-        expect(placeIds, contains(map['placeId']));
-        expect(
-          (map['text'] as String).length,
-          lessThanOrEqualTo(ReviewDraft.maxLength),
-        );
-      }
-    },
-  );
+    // Uydurma puan, menü ya da yorum pakete girmez.
+    for (final item in places) {
+      expect((item as Map).keys, isNot(contains('avgRating')));
+      expect(item.keys, isNot(contains('dailyMenu')));
+    }
+    expect(File('assets/data/seed_reviews.json').existsSync(), isFalse);
+  });
 }

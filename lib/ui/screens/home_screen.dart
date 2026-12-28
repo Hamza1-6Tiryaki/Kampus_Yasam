@@ -8,10 +8,10 @@ import '../../map/campus_map.dart';
 import 'assistant_screen.dart';
 import '../sheets/account_sheet.dart';
 import '../sheets/bus_sheet.dart';
-import '../sheets/demo_panel_sheet.dart';
 import '../sheets/place_sheet.dart';
 import '../sheets/report_detail_sheet.dart';
 import '../sheets/report_sheet.dart';
+import '../sheets/settings_sheet.dart';
 import '../theme/winter_theme.dart';
 import '../widgets/community_widgets.dart';
 import '../widgets/member_gate.dart';
@@ -80,9 +80,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
-  Future<void> _openDemoPanel() async {
+  Future<void> _openSettings() async {
     _searchFocus.unfocus();
-    await openSheet<void>(context, const DemoPanelSheet());
+    await openSheet<void>(context, const SettingsSheet());
   }
 
   void _clearSearch() {
@@ -177,6 +177,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ref.read(shownEventProvider.notifier).state = null;
         } else {
           ref.read(destinationProvider.notifier).state = null;
+          ref.read(routeStartProvider.notifier).state = null;
         }
       },
       child: Scaffold(
@@ -287,7 +288,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       for (final (tooltip, icon, onPressed) in [
         if (ref.watch(authServiceProvider) != null)
           ('Hesabım', Icons.person_rounded, _openAccount),
-        ('Sunum paneli', Icons.tune_rounded, _openDemoPanel),
+        ('Ayarlar', Icons.settings_rounded, _openSettings),
       ]) ...[
         const SizedBox(width: 8),
         Material(

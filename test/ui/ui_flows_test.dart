@@ -5,7 +5,7 @@ import 'package:kampus_yasam/contracts/contracts.dart';
 import 'package:kampus_yasam/core/providers.dart';
 import 'package:kampus_yasam/map/map_tiles.dart';
 import 'package:kampus_yasam/ui/screens/home_screen.dart';
-import 'package:kampus_yasam/ui/sheets/demo_panel_sheet.dart';
+import 'package:kampus_yasam/ui/sheets/settings_sheet.dart';
 import 'package:kampus_yasam/ui/sheets/place_sheet.dart';
 import 'package:kampus_yasam/ui/sheets/report_detail_sheet.dart';
 import 'package:kampus_yasam/ui/sheets/report_sheet.dart';
@@ -474,7 +474,7 @@ void main() {
         _wrapApp(
           overrides: [
             fakeBackendProvider.overrideWithValue(backend),
-            demoRoleProvider.overrideWith((ref) => UserRole.student),
+            localRoleProvider.overrideWith((ref) => UserRole.student),
           ],
           home: Scaffold(body: ReportDetailSheet(report: report)),
         ),
@@ -489,7 +489,7 @@ void main() {
         _wrapApp(
           overrides: [
             fakeBackendProvider.overrideWithValue(backend),
-            demoRoleProvider.overrideWith((ref) => UserRole.staff),
+            localRoleProvider.overrideWith((ref) => UserRole.staff),
           ],
           home: Scaffold(body: ReportDetailSheet(report: report)),
         ),
@@ -546,8 +546,6 @@ void main() {
       category: PlaceCategory.dining,
       position: const LatLng(39.9000, 41.2440),
       nodeId: 'n3',
-      avgRating: 4.3,
-      dailyMenu: const ['Mercimek çorbası', 'Izgara tavuk', 'Pirinç pilavı'],
     );
 
     await tester.pumpWidget(
@@ -583,7 +581,7 @@ void main() {
         textScale: 1.5,
         overrides: [
           fakeBackendProvider.overrideWithValue(backend),
-          demoRoleProvider.overrideWith((ref) => UserRole.staff),
+          localRoleProvider.overrideWith((ref) => UserRole.staff),
         ],
         home: Scaffold(body: ReportDetailSheet(report: report)),
       ),
@@ -595,11 +593,11 @@ void main() {
       _wrapApp(
         textScale: 1.5,
         overrides: [fakeBackendProvider.overrideWithValue(backend)],
-        home: const Scaffold(body: DemoPanelSheet()),
+        home: const Scaffold(body: SettingsSheet()),
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.textContaining('Demo'), findsWidgets);
+    expect(find.textContaining('Demo'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

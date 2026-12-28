@@ -188,8 +188,8 @@ void main() {
     await _settle(tester);
     _goToLibrary(c);
     await check('rota');
-    await tester.tap(find.byTooltip('Sunum paneli'));
-    await check('sunum paneli');
+    await tester.tap(find.byTooltip('Ayarlar'));
+    await check('ayarlar');
     await tester.binding.handlePopRoute();
     await _settle(tester);
     await tester.enterText(find.byType(TextField), 'yemek');
@@ -201,7 +201,7 @@ void main() {
     await _settle(tester);
 
     for (final role in UserRole.values) {
-      c.read(demoRoleProvider.notifier).state = role;
+      c.read(localRoleProvider.notifier).state = role;
       await _settle(tester);
       if (role == UserRole.student) {
         await tester.tap(find.byIcon(Icons.event_rounded));
@@ -247,7 +247,7 @@ void main() {
         await _settle(tester);
       }
     }
-    c.read(demoRoleProvider.notifier).state = UserRole.student;
+    c.read(localRoleProvider.notifier).state = UserRole.student;
     await _settle(tester);
     await tester.tap(find.byIcon(Icons.event_rounded));
     await _settle(tester);

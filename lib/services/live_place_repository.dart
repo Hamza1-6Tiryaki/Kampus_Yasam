@@ -3,14 +3,14 @@ import 'dart:async';
 import '../contracts/contracts.dart';
 import 'live_backend.dart';
 
-/// Mekânların kendisi [_seed] içinden, yeni yorumlar sunucudan gelir.
+/// Mekânların kendisi [_local] içinden, yorumlar sunucudan gelir.
 class LivePlaceRepository implements PlaceRepository {
-  LivePlaceRepository(this._seed, this._backend) {
+  LivePlaceRepository(this._local, this._backend) {
     _changes = _backend.watchChanges().listen(_refresh);
     _refresh(LiveTable.reviews);
   }
 
-  final PlaceRepository _seed;
+  final PlaceRepository _local;
   final LiveBackend _backend;
   final _updates = StreamController<void>.broadcast();
   late final StreamSubscription<LiveTable> _changes;
@@ -58,12 +58,12 @@ class LivePlaceRepository implements PlaceRepository {
       });
 
   @override
-  Stream<List<Place>> watchPlaces() => _seed.watchPlaces();
+  Stream<List<Place>> watchPlaces() => _local.watchPlaces();
 
   @override
   Stream<List<Review>> watchReviews(String placeId) => _combine(
-    _seed.watchReviews(placeId),
-    (seed) => [...?_reviews[placeId], ...seed],
+    _local.watchReviews(placeId),
+    (local) => [...?_reviews[placeId], ...local],
   );
 
   @override

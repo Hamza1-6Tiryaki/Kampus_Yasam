@@ -5,9 +5,7 @@
     "name": "Prof. Dr. Fuat Sezgin Merkez Kütüphanesi",
     "category": "library",
     "lat": 39.901188,
-    "lng": 41.2457,
-    "avgRating": 2.3,
-    "dailyMenu": []
+    "lng": 41.2457
   },
   {
     "id": "p_garaj_okuma",
@@ -15,9 +13,7 @@
     "name": "Garaj Okuma Salonu (Çalışma Salonu)",
     "category": "library",
     "lat": 39.897456,
-    "lng": 41.24557,
-    "avgRating": 4.7,
-    "dailyMenu": []
+    "lng": 41.24557
   },
   {
     "id": "p_merkezi_yemekhane",
@@ -25,16 +21,7 @@
     "name": "Merkezi Yemekhane (Mediko Sosyal)",
     "category": "dining",
     "lat": 39.898068,
-    "lng": 41.246658,
-    "avgRating": 3.0,
-    "dailyMenu": [
-      "Ezogelin Çorbası",
-      "Erzurum Usulü Etli Güveç",
-      "Tereyağlı Şehriyeli Pirinç Pilavı",
-      "Kadayıf Dolması / Ayran",
-      "Toplam ~1180 kcal",
-      "Vejetaryen: Zeytinyağlı Sebzeli Güveç + Pirinç Pilavı"
-    ]
+    "lng": 41.246658
   },
   {
     "id": "p_muhendislik_yemek",
@@ -42,16 +29,7 @@
     "name": "Mühendislik Yemek Salonu",
     "category": "dining",
     "lat": 39.90045,
-    "lng": 41.2432,
-    "avgRating": 4.0,
-    "dailyMenu": [
-      "Ezogelin Çorbası",
-      "Erzurum Usulü Etli Güveç",
-      "Tereyağlı Şehriyeli Pirinç Pilavı",
-      "Kadayıf Dolması / Ayran",
-      "Toplam ~1180 kcal",
-      "Vejetaryen: Zeytinyağlı Sebzeli Güveç + Pirinç Pilavı"
-    ]
+    "lng": 41.2432
   },
   {
     "id": "p_muhendislik",
@@ -59,9 +37,7 @@
     "name": "Mühendislik Fakültesi",
     "category": "building",
     "lat": 39.900924,
-    "lng": 41.243549,
-    "avgRating": 4.0,
-    "dailyMenu": []
+    "lng": 41.243549
   },
   {
     "id": "p_kyk_yurtlar",
@@ -69,9 +45,7 @@
     "name": "KYK Kız/Erkek Yurtları Bölgesi",
     "category": "dormitory",
     "lat": 39.894605,
-    "lng": 41.248609,
-    "avgRating": 3.0,
-    "dailyMenu": []
+    "lng": 41.248609
   },
   {
     "id": "p_milli_teknoloji",
@@ -79,9 +53,7 @@
     "name": "Milli Teknoloji Atölyesi / ATA Teknokent",
     "category": "building",
     "lat": 39.89285,
-    "lng": 41.239408,
-    "avgRating": 5.0,
-    "dailyMenu": []
+    "lng": 41.239408
   },
   {
     "id": "p_kampus_kafe",
@@ -89,9 +61,7 @@
     "name": "Kampüs Kafe (Mediko Yanı)",
     "category": "building",
     "lat": 39.898369,
-    "lng": 41.247043,
-    "avgRating": 4.0,
-    "dailyMenu": []
+    "lng": 41.247043
   },
   {
     "id": "p_rektorluk",
@@ -99,9 +69,7 @@
     "name": "Atatürk Üniversitesi Rektörlüğü",
     "category": "building",
     "lat": 39.901561,
-    "lng": 41.247698,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.247698
   },
   {
     "id": "p_edebiyat",
@@ -109,9 +77,7 @@
     "name": "Edebiyat Fakültesi",
     "category": "building",
     "lat": 39.899622,
-    "lng": 41.246191,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.246191
   },
   {
     "id": "p_edebiyat_ek",
@@ -119,9 +85,7 @@
     "name": "Edebiyat Fakültesi Ek Bina",
     "category": "building",
     "lat": 39.898132,
-    "lng": 41.244707,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.244707
   },
   {
     "id": "p_iibf",
@@ -129,9 +93,7 @@
     "name": "İktisadi ve İdari Bilimler Fakültesi (İİBF)",
     "category": "building",
     "lat": 39.899632,
-    "lng": 41.245333,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.245333
   },
   {
     "id": "p_kazim_karabekir",
@@ -139,9 +101,7 @@
     "name": "Kazım Karabekir Eğitim Fakültesi",
     "category": "building",
     "lat": 39.899739,
-    "lng": 41.243737,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.243737
   },
   {
     "id": "p_bilgisayar_bilimleri",
@@ -149,9 +109,7 @@
     "name": "Bilgisayar Bilimleri Araştırma ve Uygulama Merkezi",
     "category": "building",
     "lat": 39.899352,
-    "lng": 41.247597,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.247597
   },
   {
     "id": "p_tip_fakultesi",
@@ -159,9 +117,7 @@
     "name": "Tıp Fakültesi",
     "category": "building",
     "lat": 39.901239,
-    "lng": 41.241136,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.241136
   },
   {
     "id": "p_tip_amfiler",
@@ -169,9 +125,7 @@
     "name": "Tıp Fakültesi Amfiler",
     "category": "building",
     "lat": 39.902708,
-    "lng": 41.24105,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.24105
   },
   {
     "id": "p_arastirma_hastanesi",
@@ -179,9 +133,7 @@
     "name": "Atatürk Üniversitesi Araştırma Hastanesi",
     "category": "building",
     "lat": 39.896758,
-    "lng": 41.241,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.241
   },
   {
     "id": "p_dis_hekimligi",
@@ -189,9 +141,7 @@
     "name": "Diş Hekimliği Fakültesi",
     "category": "building",
     "lat": 39.898373,
-    "lng": 41.242433,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.242433
   },
   {
     "id": "p_fen_bilimleri",
@@ -199,9 +149,7 @@
     "name": "Fen Bilimleri Enstitüsü",
     "category": "building",
     "lat": 39.900611,
-    "lng": 41.241374,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.241374
   },
   {
     "id": "p_saglik_bilimleri",
@@ -209,9 +157,7 @@
     "name": "Sağlık Bilimleri Fakültesi",
     "category": "building",
     "lat": 39.899478,
-    "lng": 41.24009,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.24009
   },
   {
     "id": "p_yabanci_diller",
@@ -219,9 +165,7 @@
     "name": "Yabancı Diller Yüksekokulu",
     "category": "building",
     "lat": 39.900027,
-    "lng": 41.242101,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.242101
   },
   {
     "id": "p_ilahiyat",
@@ -229,9 +173,7 @@
     "name": "İlahiyat Fakültesi",
     "category": "building",
     "lat": 39.899718,
-    "lng": 41.247964,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.247964
   },
   {
     "id": "p_ogrenci_isleri",
@@ -239,9 +181,7 @@
     "name": "Öğrenci İşleri Daire Başkanlığı",
     "category": "building",
     "lat": 39.896961,
-    "lng": 41.244548,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.244548
   },
   {
     "id": "p_nenehatun_km",
@@ -249,9 +189,7 @@
     "name": "Nenehatun Kültür Merkezi",
     "category": "building",
     "lat": 39.898125,
-    "lng": 41.250422,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.250422
   },
   {
     "id": "p_universite_camii",
@@ -259,9 +197,7 @@
     "name": "Üniversite Camii",
     "category": "building",
     "lat": 39.897638,
-    "lng": 41.252137,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.252137
   },
   {
     "id": "p_besyo",
@@ -269,9 +205,7 @@
     "name": "ATAÜNİ Spor Bilimleri Fakültesi (BESYO)",
     "category": "building",
     "lat": 39.898271,
-    "lng": 41.254251,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.254251
   },
   {
     "id": "p_eczacilik",
@@ -279,9 +213,7 @@
     "name": "Eczacılık Fakültesi",
     "category": "building",
     "lat": 39.896448,
-    "lng": 41.236717,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.236717
   },
   {
     "id": "p_hukuk",
@@ -289,9 +221,7 @@
     "name": "Hukuk Fakültesi",
     "category": "building",
     "lat": 39.895739,
-    "lng": 41.233896,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.233896
   },
   {
     "id": "p_mimarlik",
@@ -299,9 +229,7 @@
     "name": "Mimarlık ve Tasarım Fakültesi",
     "category": "building",
     "lat": 39.893207,
-    "lng": 41.231099,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.231099
   },
   {
     "id": "p_iletisim",
@@ -309,9 +237,7 @@
     "name": "İletişim Fakültesi",
     "category": "building",
     "lat": 39.902719,
-    "lng": 41.234563,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.234563
   },
   {
     "id": "p_ziraat",
@@ -319,9 +245,7 @@
     "name": "Ziraat Fakültesi Gıda Mühendisliği",
     "category": "building",
     "lat": 39.902759,
-    "lng": 41.236958,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.236958
   },
   {
     "id": "p_daytam",
@@ -329,9 +253,7 @@
     "name": "Doğu Anadolu Yüksek Teknoloji Merkezi (DAYTAM)",
     "category": "building",
     "lat": 39.901385,
-    "lng": 41.234835,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.234835
   },
   {
     "id": "p_is_bankasi",
@@ -339,9 +261,7 @@
     "name": "Türkiye İş Bankası",
     "category": "building",
     "lat": 39.903385,
-    "lng": 41.253006,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.253006
   },
   {
     "id": "p_vakifbank",
@@ -349,9 +269,7 @@
     "name": "Vakıfbank",
     "category": "building",
     "lat": 39.902945,
-    "lng": 41.252974,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.252974
   },
   {
     "id": "p_cinetekno",
@@ -359,9 +277,7 @@
     "name": "Cinetekno Sinema",
     "category": "building",
     "lat": 39.893107,
-    "lng": 41.239319,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.239319
   },
   {
     "id": "p_tarcin_cafe",
@@ -369,9 +285,7 @@
     "name": "Tarçın Cafe",
     "category": "building",
     "lat": 39.898226,
-    "lng": 41.247257,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.247257
   },
   {
     "id": "p_halkbank",
@@ -379,9 +293,7 @@
     "name": "Halkbank",
     "category": "building",
     "lat": 39.898691,
-    "lng": 41.246746,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.246746
   },
   {
     "id": "p_lojman_camii",
@@ -389,9 +301,7 @@
     "name": "Üniversite Lojmanları Camii",
     "category": "building",
     "lat": 39.900177,
-    "lng": 41.256263,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.256263
   },
   {
     "id": "p_rektorluk_otopark",
@@ -399,9 +309,7 @@
     "name": "Rektörlük Otoparkı",
     "category": "building",
     "lat": 39.901944,
-    "lng": 41.248028,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.248028
   },
   {
     "id": "p_saglik_myo",
@@ -409,9 +317,7 @@
     "name": "Sağlık Meslek Yüksekokulu",
     "category": "building",
     "lat": 39.896385,
-    "lng": 41.256132,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.256132
   },
   {
     "id": "p_market",
@@ -419,9 +325,7 @@
     "name": "Üniversite Market",
     "category": "building",
     "lat": 39.903254,
-    "lng": 41.25305,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.25305
   },
   {
     "id": "p_kyk_il",
@@ -429,9 +333,7 @@
     "name": "KYK İl Müdürlüğü",
     "category": "building",
     "lat": 39.896768,
-    "lng": 41.247811,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.247811
   },
   {
     "id": "p_bowling",
@@ -439,9 +341,7 @@
     "name": "Bowling Salonu",
     "category": "building",
     "lat": 39.898433,
-    "lng": 41.249201,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.249201
   },
   {
     "id": "p_konukevi",
@@ -449,9 +349,7 @@
     "name": "Konukevi",
     "category": "building",
     "lat": 39.903704,
-    "lng": 41.254088,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.254088
   },
   {
     "id": "p_palandoken_derslik",
@@ -459,9 +357,7 @@
     "name": "Palandöken Dershaneleri",
     "category": "building",
     "lat": 39.899571,
-    "lng": 41.242393,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.242393
   },
   {
     "id": "p_kedi_evi",
@@ -469,9 +365,7 @@
     "name": "Kedi Evi",
     "category": "building",
     "lat": 39.902414,
-    "lng": 41.2542,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.2542
   },
   {
     "id": "p_aile_sagligi",
@@ -479,9 +373,7 @@
     "name": "Kampüs Eğitim Aile Sağlığı Merkezi",
     "category": "building",
     "lat": 39.899035,
-    "lng": 41.257718,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.257718
   },
   {
     "id": "p_sok_mini",
@@ -489,9 +381,7 @@
     "name": "Şok Mini",
     "category": "building",
     "lat": 39.900096,
-    "lng": 41.25689,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.25689
   },
   {
     "id": "p_vakif_okullari",
@@ -499,9 +389,7 @@
     "name": "Atatürk Üniversitesi Vakıf Okulları",
     "category": "building",
     "lat": 39.901622,
-    "lng": 41.252218,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.252218
   },
   {
     "id": "p_ata_ciftlik",
@@ -509,9 +397,7 @@
     "name": "Ata Çiftlik Satış Mağazası",
     "category": "building",
     "lat": 39.902831,
-    "lng": 41.254663,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.254663
   },
   {
     "id": "p_astrofizik",
@@ -519,9 +405,7 @@
     "name": "Astrofizik Araştırma ve Uygulama Merkezi",
     "category": "building",
     "lat": 39.897703,
-    "lng": 41.249963,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.249963
   },
   {
     "id": "p_biyocesitlilik",
@@ -529,8 +413,6 @@
     "name": "Biyoçeşitlilik Bilim Müzesi",
     "category": "building",
     "lat": 39.893855,
-    "lng": 41.230653,
-    "avgRating": null,
-    "dailyMenu": []
+    "lng": 41.230653
   }
 ]

@@ -24,7 +24,7 @@ final sampleOverrides = <Override>[
     (ref) => FakeReportRepository(
       ref.watch(fakeBackendProvider),
       ref.watch(sessionProvider).userId,
-      role: ref.watch(demoRoleProvider),
+      role: ref.watch(localRoleProvider),
     ),
   ),
   placeRepositoryProvider.overrideWith(

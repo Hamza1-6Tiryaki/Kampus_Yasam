@@ -91,7 +91,7 @@ void main() {
     expect(voice.spoken.single, contains('Rota değiştirildi, 10 m daha uzun.'));
     expect(_dashedLines(tester), 1);
 
-    container.read(demoRoleProvider.notifier).state = UserRole.staff;
+    container.read(localRoleProvider.notifier).state = UserRole.staff;
     await container.read(reportRepositoryProvider).resolve(id);
     await tester.pumpAndSettle();
     expect(find.text('Mesafe: 715 m'), findsOneWidget);
@@ -139,7 +139,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(warning, findsOneWidget);
 
-    container.read(demoRoleProvider.notifier).state = UserRole.staff;
+    container.read(localRoleProvider.notifier).state = UserRole.staff;
     await container.read(reportRepositoryProvider).resolve(id);
     await tester.pumpAndSettle();
     expect(warning, findsNothing);

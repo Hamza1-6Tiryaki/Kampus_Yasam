@@ -4,7 +4,7 @@
     python tool/kampus_haritasi.py --indir osm.json  # önce indirir
 
 Çıktı: assets/data/campus_graph.json, assets/data/campus_base.json ve
-seed_places.json içindeki konumlar. Veri: © OpenStreetMap katkıcıları (ODbL).
+places.json içindeki konumlar. Veri: © OpenStreetMap katkıcıları (ODbL).
 Sahada doğrulanan merdivenler ve kaldırımlar tool/saha_ekleri.json dosyasına
 yazılır; sokak numaraları docs/kaldirim_kontrol.png üzerindedir.
 """
@@ -27,7 +27,7 @@ QUERY = f"""[out:json][timeout:60];
 way["leisure"]({BOX});way["natural"="water"]({BOX});
 node["barrier"]({BOX});node["highway"="bus_stop"]({BOX}););out body geom;"""
 
-# seed_places.json içinde olmayan, OSM'de adıyla kayıtlı yerler.
+# places.json içinde olmayan, OSM'de adıyla kayıtlı yerler.
 EXTRA_PLACES = {
     1503565644: ("astrofizik", "Astrofizik Araştırma ve Uygulama Merkezi"),
     1503566158: ("biyocesitlilik", "Biyoçeşitlilik Bilim Müzesi"),
@@ -265,7 +265,7 @@ def main():
         del links[key]
 
     # --- mekân girişleri: binanın yola en yakın kenarı
-    places = json.loads((DATA / "seed_places.json").read_text(encoding="utf-8"))
+    places = json.loads((DATA / "places.json").read_text(encoding="utf-8"))
     place_list = places if isinstance(places, list) else places["places"]
     known = {p["id"] for p in place_list}
     for e in osm["elements"]:
@@ -274,14 +274,12 @@ def main():
         slug, name = EXTRA_PLACES[e["id"]]
         g = e.get("geometry") or [{"lat": e["lat"], "lon": e["lon"]}]
         known.add(f"p_{slug}")
-        # Ölçülmüş puan yok; uydurulmaz.
         place_list.append({
             "id": f"p_{slug}", "nodeId": f"n_{slug}", "name": name, "category": "building",
             "lat": round(sum(p["lat"] for p in g) / len(g), 6),
             "lng": round(sum(p["lon"] for p in g) / len(g), 6),
-            "avgRating": None, "dailyMenu": [],
         })
-    (DATA / "seed_places.json").write_text(
+    (DATA / "places.json").write_text(
         json.dumps(places, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     terminals, report = {}, []
     for place in place_list:

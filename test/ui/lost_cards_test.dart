@@ -23,7 +23,7 @@ Future<ProviderContainer> _start(
       overrides: [
         ...sampleOverrides,
         tilesEnabledProvider.overrideWith((ref) => false),
-        demoRoleProvider.overrideWith((ref) => role),
+        localRoleProvider.overrideWith((ref) => role),
       ],
       child: const KampusYasamApp(),
     ),

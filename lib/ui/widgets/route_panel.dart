@@ -120,6 +120,7 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
 
   /// Rota en yakın kampüs noktasından başlar; kullanıcı oradan uzaksa bilmeli.
   bool _isFarFrom(CampusRoute? route, LatLng? position) =>
+      ref.read(routeStartProvider) == null &&
       route != null &&
       position != null &&
       const Distance()(position, route.points.first) > 150;
@@ -263,7 +264,10 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
     }
   }
 
-  void _close() => ref.read(destinationProvider.notifier).state = null;
+  void _close() {
+    ref.read(destinationProvider.notifier).state = null;
+    ref.read(routeStartProvider.notifier).state = null;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -271,6 +275,7 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
     final routeAsync = ref.watch(routeResultProvider);
     ref.watch(reportsProvider);
     final position = ref.watch(positionProvider);
+    final start = ref.watch(routeStartProvider);
     final routeVisible = ref
         .watch(visibleLayersProvider)
         .contains(MapLayer.route);
@@ -335,6 +340,19 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
                   ),
                 ],
               ),
+              if (start != null)
+                Row(
+                  children: [
+                    const Icon(Icons.trip_origin_rounded, size: 18),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text('Başlangıç: ${start.name}')),
+                    TextButton(
+                      onPressed: () =>
+                          ref.read(routeStartProvider.notifier).state = null,
+                      child: const Text('Konumumdan başla'),
+                    ),
+                  ],
+                ),
               const SizedBox(height: 8),
               TravelModeBar(walkMeters: routeAsync.valueOrNull?.route?.meters),
               const SizedBox(height: 8),
@@ -397,7 +415,7 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            position.isLoading
+                            start == null && position.isLoading
                                 ? 'Konumun bekleniyor...'
                                 : 'Rota hesaplanıyor...',
                           ),
@@ -406,14 +424,14 @@ class _RoutePanelState extends ConsumerState<RoutePanel> {
                     ),
                   ),
                   error: (_, _) => NoticeBox(
-                    position.hasError
+                    start == null && position.hasError
                         ? 'Konumuna ulaşılamıyor. Konum iznini ve GPS\'i kontrol et.'
                         : 'Rota şu an hesaplanamıyor.',
                     child: Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: OutlinedButton(
                         onPressed: () => ref.invalidate(
-                          position.hasError
+                          start == null && position.hasError
                               ? locationSourceProvider
                               : routeResultProvider,
                         ),

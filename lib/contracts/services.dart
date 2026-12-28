@@ -59,7 +59,7 @@ abstract interface class VoiceGuide {
   Future<void> stop();
 }
 
-/// Gerçek GPS ya da Sunum Modu'ndaki sabit konum.
+/// Telefonun GPS konumu.
 abstract interface class LocationSource {
   Stream<LatLng> watchPosition();
 }

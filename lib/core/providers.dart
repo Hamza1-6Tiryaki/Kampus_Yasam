@@ -20,24 +20,21 @@ final installIdProvider = Provider<String>(
   (ref) => throw StateError('Kurulum kimliği yüklenmedi.'),
 );
 
-/// Puan, menü ve hazır yorumlar örnek olduğu sürece true;
-/// mekân kartı bunu açıkça yazar.
-const usesSampleContent = true;
-
-/// Sunucusuz çalışırken denenen rol. Sunucu varsa rol hesaptan gelir.
-final demoRoleProvider = StateProvider((ref) => UserRole.student);
+/// Sunucusuz çalışırken geçerli rol. Sunucu varsa rol hesaptan gelir.
+final localRoleProvider = StateProvider((ref) => UserRole.student);
 
 final accountRoleProvider = Provider<UserRole>((ref) {
   if (ref.watch(authServiceProvider) == null) {
-    return ref.watch(demoRoleProvider);
+    return ref.watch(localRoleProvider);
   }
   return ref.watch(accountProvider).valueOrNull?.isStaff ?? false
       ? UserRole.staff
       : UserRole.student;
 });
 
-/// Sunum Modu'nda seçilen sabit nokta; null ise gerçek GPS.
-final demoWaypointProvider = StateProvider<DemoWaypoint?>((ref) => null);
+/// Rotanın başlayacağı mekân; null ise GPS konumu. Yalnızca rotayı etkiler,
+/// ihbarlar her zaman GPS konumundan gönderilir.
+final routeStartProvider = StateProvider<Place?>((ref) => null);
 
 final sessionProvider = Provider<SessionService>((ref) {
   final session = LocalSession(
@@ -336,12 +333,9 @@ final reviewsProvider = StreamProvider.family<List<Review>, String>(
   (ref, placeId) => ref.watch(placeRepositoryProvider).watchReviews(placeId),
 );
 
-final positionProvider = StreamProvider<LatLng>((ref) {
-  final source = ref.watch(locationSourceProvider);
-  final waypoint = ref.watch(demoWaypointProvider);
-  if (source is CampusLocationSource) source.setSimulatedWaypoint(waypoint);
-  return source.watchPosition();
-});
+final positionProvider = StreamProvider<LatLng>(
+  (ref) => ref.watch(locationSourceProvider).watchPosition(),
+);
 
 final visibleLayersProvider = StateProvider<Set<MapLayer>>(
   (ref) => MapLayer.values.toSet(),
@@ -364,18 +358,17 @@ final routeResultProvider = FutureProvider<RouteResult?>((ref) async {
   final toNodeId = destination?.nodeId;
   if (toNodeId == null) return null;
   final options = ref.watch(routeOptionsProvider);
-  final waypoint = ref.watch(demoWaypointProvider);
-  final (graph, planner, position, reports) = await (
-    ref.watch(campusGraphProvider.future),
+  final start = ref.watch(routeStartProvider);
+  final (planner, position, reports) = await (
     ref.watch(routePlannerProvider.future),
-    ref.watch(positionProvider.future),
+    start == null
+        ? ref.watch(positionProvider.future)
+        : Future.value(start.position),
     ref.watch(reportsProvider.future),
   ).wait;
-  // Aynı binada birden çok mekân olabilir; seçilen sunum noktası kendi
-  // kapısından başlar.
-  final fromNodeId = graph.nodes.any((n) => n.id == waypoint?.nodeId)
-      ? waypoint!.nodeId
-      : planner.nearestNodeId(position);
+  // Aynı binada birden çok mekân olabilir; seçilen mekân kendi kapısından
+  // başlar.
+  final fromNodeId = start?.nodeId ?? planner.nearestNodeId(position);
   final now = DateTime.now().toUtc();
   final route = planner.plan(
     fromNodeId: fromNodeId,
@@ -428,12 +421,14 @@ final transitPlansProvider = FutureProvider<Map<TravelMode, TransitPlan>>((
   final toNodeId = destination?.nodeId;
   if (destination == null || toNodeId == null) return const {};
   final options = ref.watch(routeOptionsProvider);
-  final waypoint = ref.watch(demoWaypointProvider);
+  final start = ref.watch(routeStartProvider);
   final (transit, graph, planner, position, reports) = await (
     ref.watch(_transitPlannersProvider.future),
     ref.watch(campusGraphProvider.future),
     ref.watch(routePlannerProvider.future),
-    ref.watch(positionProvider.future),
+    start == null
+        ? ref.watch(positionProvider.future)
+        : Future.value(start.position),
     ref.watch(reportsProvider.future),
   ).wait;
   final now = DateTime.now().toUtc();
@@ -461,17 +456,12 @@ final transitPlansProvider = FutureProvider<Map<TravelMode, TransitPlan>>((
     return WalkLeg(points: route.points, meters: route.meters, route: route);
   }
 
-  final start = (
-    position,
-    nodes.containsKey(waypoint?.nodeId)
-        ? waypoint!.nodeId
-        : planner.nearestNodeId(position),
-  );
+  final origin = (position, start?.nodeId ?? planner.nearestNodeId(position));
   final end = (destination.position, toNodeId);
   (LatLng, String) at(BusStop stop) =>
       (stop.position, planner.nearestNodeId(stop.position));
   final direct =
-      walk(start, end) ??
+      walk(origin, end) ??
       TransitPlanner.estimateWalk(position, destination.position);
   final result = <TravelMode, TransitPlan>{};
   for (final network in transit) {
@@ -480,7 +470,7 @@ final transitPlansProvider = FutureProvider<Map<TravelMode, TransitPlan>>((
       to: destination.position,
       directWalkMeters: direct.meters,
       walk: (from, to) =>
-          walk(from == null ? start : at(from), to == null ? end : at(to)),
+          walk(from == null ? origin : at(from), to == null ? end : at(to)),
     );
     if (plan != null) result[network.mode] = plan;
   }

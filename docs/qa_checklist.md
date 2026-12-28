@@ -34,11 +34,11 @@ Aşağıdaki 6 akış, **Samsung A71** (öğrenci, ekrana yansıtılan cihaz) ve
 
 | Sahne | Aktör / Cihaz | Test Adımı | Beklenen Sonuç & Kabul Kriteri | Durum |
 |---|---|---|---|---|
-| **1. Giriş, Konum & 455 m Rota** | Telefon 1 (Samsung A71 — Öğrenci) | Üniversite e-postasıyla giriş yapılı (şifre ve onay kodu yok). Sunum Paneli'nden konum **Merkezi Yemekhane**, hedef **Prof. Dr. Fuat Sezgin Merkez Kütüphanesi** seçili. **Sıcak** ve **Engelsiz** birlikte açık. Bir mekân kartına bak. | Haritada 54 nokta, 79 yol, 7 merdivenli yol, 37 mekân görünür. Canlı bildirim girilmediyse mekân yoğunluğunda **"Tahmini"** yazar. Rota kapalı ve rampalı koridordan **455 m** (`e_09 → e_08 → e_07 → e_06 → e_05`) çizilir. | [ ] |
+| **1. Giriş, Konum & 455 m Rota** | Telefon 1 (Samsung A71 — Öğrenci) | Üniversite e-postasıyla giriş yapılı (şifre ve onay kodu yok). **Merkezi Yemekhane** kartında **Rotaya buradan başla** seçili, hedef **Prof. Dr. Fuat Sezgin Merkez Kütüphanesi** seçili. **Sıcak** ve **Engelsiz** birlikte açık. Bir mekân kartına bak. | Haritada 54 nokta, 79 yol, 7 merdivenli yol, 37 mekân görünür. Canlı bildirim girilmediyse mekân yoğunluğunda **"Tahmini"** yazar. Rota kapalı ve rampalı koridordan **455 m** (`e_09 → e_08 → e_07 → e_06 → e_05`) çizilir. | [ ] |
 | **2. Cihaz İçi Fotoğraf Filtresi** | Telefon 2 (OPPO A3) | `İhbar et` ile canlı kamera aç (galeri seçeneği yok). Önce alakasız bir nesne (yüz, yiyecek veya ekran) çek. | Cihaz içi ML Kit alakasız fotoğrafı telefonda eler; **reddedilen fotoğraf telefondan çıkmaz**. *(ML Kit buzu tanımaz; görevi alakasız görselleri elemektir.)* | [ ] |
-| **3. Tek Kişi İhbarı (Eşik Kalkanı)** | Telefon 2 (OPPO A3) → Telefon 1 (Samsung A71) | OPPO A3 ile önceden *"İhbar göndermeden dene"* ile test edilmiş buz görselini çekip `e_07` (Edebiyat Fakültesi – Mediko–Edebiyat Kapalı Yürüyüş Koridoru arası) için **Buzlanma / Kaygan Yol** ihbarı gönder. Samsung A71'i kontrol et. | İhbar iki telefonda da haritada görünür (`Onay bekleyen ihbar`, `confirmCount = 1`). Samsung A71'deki **455 m** rota **kesinlikle değişmez**. OPPO A3 kendi ihbarına ikinci onay veremez (çift oy engeli). | [ ] |
+| **3. Tek Kişi İhbarı (Eşik Kalkanı)** | Telefon 2 (OPPO A3) → Telefon 1 (Samsung A71) | OPPO A3 ile önceden ihbar formunda denenmiş buz görselini çekip `e_07` (Edebiyat Fakültesi – Mediko–Edebiyat Kapalı Yürüyüş Koridoru arası) için **Buzlanma / Kaygan Yol** ihbarı gönder. Samsung A71'i kontrol et. | İhbar iki telefonda da haritada görünür (`Onay bekleyen ihbar`, `confirmCount = 1`). Samsung A71'deki **455 m** rota **kesinlikle değişmez**. OPPO A3 kendi ihbarına ikinci onay veremez (çift oy engeli). | [ ] |
 | **4. İkinci Onay, 571 m Rota & Türkçe Ses** | Telefon 1 (Samsung A71) | Samsung A71'de (farklı üniversite e-postasıyla) `e_07` ihbarına dokunup **"Hâlâ var"** butonuna bas. | `confirmCount = 2` (`Onaylı ihbar`) olur. Yol baştan sona değişir: **455 m → 571 m** (**116 m daha uzun**), eski yol kesikli görünür. Ekranda şu uyarı çıkar ve Türkçe ses aynı cümleyi okur: **"Dikkat! Yolunda buzlanma var. Rota değiştirildi, 116 m daha uzun."** | [ ] |
-| **5. Görevli Çözümü (Kapalı Döngü)** | Telefon 2 (OPPO A3 — Görevli) → Telefon 1 | Samsung A71'de (öğrenci) çözüm yetkisi olmadığını doğrula. OPPO A3'te (Sunum Paneli'nde **Görevli** açık ve `staff` tablosunda kayıtlı) `e_07` ihbarına dokunup **"Tuzlandı / Çözüldü"** bas. | İhbar haritadan kapanır. Samsung A71 rotası tekrar **455 m**'lik en kısa sıcak ve engelsiz koridora döner. *(Not: "görevli tarafından çözüldü" sesli anonsu yoktur.)* | [ ] |
+| **5. Görevli Çözümü (Kapalı Döngü)** | Telefon 2 (OPPO A3 — Görevli) → Telefon 1 | Samsung A71'de (öğrenci) çözüm yetkisi olmadığını doğrula. OPPO A3'te (onaylı görevli hesabıyla) `e_07` ihbarına dokunup **"Tuzlandı / Çözüldü"** bas. | İhbar haritadan kapanır. Samsung A71 rotası tekrar **455 m**'lik en kısa sıcak ve engelsiz koridora döner. *(Not: "görevli tarafından çözüldü" sesli anonsu yoktur.)* | [ ] |
 | **6. 30 m Yakın İhbar Tekilleştirme** | Telefon 1 veya 2 | Açık bir ihbarın 30 m yakınına aynı türde yeni ihbar açmayı dene. | Yeni pin oluşturmak yerine mevcut ihbar için **"Hâlâ var"** / **"Temizlendi"** doğrulama kartı açılır. | [ ] |
 
 ---
@@ -88,7 +88,7 @@ adb -s <SAMSUNG_A71_SERIAL> install -r build/app/outputs/flutter-apk/app-arm64-v
 adb -s <OPPO_A3_SERIAL> install -r build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 ```
 
-Kurulumdan sonra OPPO A3'te `Sunum Paneli (Demo)` içindeki sunucu kimliğinin Supabase `staff` tablosunda ekli olduğunu doğrulayın.
+Kurulumdan sonra OPPO A3'te onaylı görevli hesabıyla giriş yapıldığını doğrulayın.
 
 ---
 
@@ -98,11 +98,11 @@ Kurulumdan sonra OPPO A3'te `Sunum Paneli (Demo)` içindeki sunucu kimliğinin S
 
 - [ ] **Eski İhbarlar Temizlendi:** Haritada kalan önceki test ihbarları OPPO A3 (Görevli) üzerinden **"Tuzlandı / Çözüldü"** basılarak kapatıldı.
 - [ ] **İki Telefonda Farklı Üniversite E-postası:** Samsung A71 ve OPPO A3'te birbirinden farklı `@ogr.atauni.edu.tr` / `@atauni.edu.tr` adresleri girili (aksi hâlde kişi başına tek oy kuralı 2. onayı engeller).
-- [ ] **Samsung A71 Konum ve Rota Hazır:** Sunum Paneli'nde konum **Merkezi Yemekhane**, hedef **Prof. Dr. Fuat Sezgin Merkez Kütüphanesi**, **Sıcak + Engelsiz** açık (**455 m** rota ekranda hazır).
-- [ ] **OPPO A3'te Görevli Rolü Hazır:** Sunum Paneli'nde **Görevli** rolü açık ve sunucu kimliği Supabase `staff` tablosunda kayıtlı (`Tuzlandı / Çözüldü` düğmesi çalışıyor).
-- [ ] **Uygulama Kapatılmayacak:** Her iki telefonda da uygulama sahne öncesi kapatılmayacak (uygulama kapatılırsa Sunum Modu konumu ve rota seçimleri sıfırlanır).
+- [ ] **Samsung A71 Konum ve Rota Hazır:** **Merkezi Yemekhane** kartında **Rotaya buradan başla** seçili, hedef **Prof. Dr. Fuat Sezgin Merkez Kütüphanesi**, **Sıcak + Engelsiz** açık (**455 m** rota ekranda hazır).
+- [ ] **OPPO A3'te Görevli Rolü Hazır:** Onaylı görevli hesabıyla giriş yapılı (`Tuzlandı / Çözüldü` düğmesi çalışıyor).
+- [ ] **Uygulama Kapatılmayacak:** Her iki telefonda da uygulama sahne öncesi kapatılmayacak (uygulama kapatılırsa rota başlangıcı ve seçimleri sıfırlanır).
 - [ ] **OPPO A3'te Çıkış Yapılmayacak:** `Çıkış yap` düğmesine basılmayacak (çıkış yapılırsa yeni anonim kimlik oluşur ve `staff` görevli yetkisi kaybolur).
-- [ ] **Buz Fotoğrafı Önceden Denendi:** Kullanılacak buz/kar fotoğrafı OPPO A3'te Sunum Paneli'ndeki **"İhbar göndermeden dene"** düğmesiyle test edilip onaydan geçtiği doğrulandı.
+- [ ] **Buz Fotoğrafı Önceden Denendi:** Kullanılacak buz/kar fotoğrafı OPPO A3'te ihbar formunda çekip göndermeden test edilip onaydan geçtiği doğrulandı.
 - [ ] **Alakasız Fotoğraf Nesnesi Hazır:** Masada yüz, yiyecek veya ekran/klavye gibi ML Kit'in eleyeceği test nesnesi hazır.
 - [ ] **Yedek Hotspot Hazır:** Salon Wi-Fi/Eduroam kopmasına karşı 4.5G kişisel erişim noktası açık/hazır ve her iki telefonda kayıtlı.
 - [ ] **Ekran, Ses ve Bildirim Ayarları:**

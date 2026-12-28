@@ -420,10 +420,11 @@ void main() {
     expect(find.text('Misafir olarak haritaya bak'), findsOneWidget);
   });
 
-  testWidgets('sunucu varken demo panelinden görevli olunamaz', (tester) async {
+  testWidgets('ayarlarda rol ya da konum değiştirilemez', (tester) async {
     await _open(tester, _FakeAuth(account: const Account(email: _mail)));
-    await _tap(tester, find.byTooltip('Sunum paneli'));
-    expect(find.text('Konumum'), findsOneWidget);
+    await _tap(tester, find.byTooltip('Ayarlar'));
+    expect(find.text('Hakkında'), findsOneWidget);
+    expect(find.textContaining('GPS'), findsNothing);
     expect(find.text('Görevli'), findsNothing);
   });
 

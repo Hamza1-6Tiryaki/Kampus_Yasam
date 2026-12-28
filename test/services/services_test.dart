@@ -401,100 +401,80 @@ void main() {
   });
 
   group('CampusPlaceRepository', () {
-    test(
-      'gerçek seed_places.json (52 mekân) ve seed_reviews.json (14 yorum) yüklenir',
-      () async {
-        final now = DateTime.utc(2026, 12, 27, 12, 10);
-        final repo = CampusPlaceRepository(clock: () => now);
-        addTearDown(repo.dispose);
+    test('52 mekân yüklenir, hazır yorum yoktur', () async {
+      final now = DateTime.utc(2026, 12, 27, 12, 10);
+      final repo = CampusPlaceRepository(clock: () => now);
+      addTearDown(repo.dispose);
 
-        final placesJson = _readProjectAsset(AppConfig.seedPlacesAsset);
-        final reviewsJson = _readProjectAsset(AppConfig.seedReviewsAsset);
-        repo.loadFromJsonStrings(placesJson, reviewsJson);
+      repo.loadFromJson(_readProjectAsset(AppConfig.placesAsset));
 
-        final places = await repo.watchPlaces().first;
-        expect(places, hasLength(52));
-        final ids = {for (final p in places) p.id};
-        expect(
-          ids,
-          containsAll([
-            'p_fuat_sezgin',
-            'p_garaj_okuma',
-            'p_merkezi_yemekhane',
-            'p_tip_fakultesi',
-            'p_iibf',
-            'p_hukuk',
-            'p_ogrenci_isleri',
-            'p_arastirma_hastanesi',
-          ]),
-        );
-
-        var totalReviews = 0;
-        for (final place in places) {
-          final reviews = await repo.watchReviews(place.id).first;
-          totalReviews += reviews.length;
-        }
-        expect(totalReviews, 14);
-      },
-    );
-
-    test(
-      'addReview 140 karakter sınırını zorlar, avgRating günceller ve başa ekler',
-      () async {
-        final now = DateTime.utc(2026, 12, 27, 12, 20);
-        final repo = CampusPlaceRepository(clock: () => now);
-        addTearDown(repo.dispose);
-
-        repo.loadFromJsonStrings(
-          _readProjectAsset(AppConfig.seedPlacesAsset),
-          _readProjectAsset(AppConfig.seedReviewsAsset),
-        );
-
-        // 141 karakter reddedilir
-        final tooLong = 'a' * (ReviewDraft.maxLength + 1);
-        expect(
-          () => repo.addReview(
-            'p_garaj_okuma',
-            ReviewDraft(text: tooLong, rating: 5),
-          ),
-          throwsArgumentError,
-        );
-
-        // Boş metin reddedilir
-        expect(
-          () => repo.addReview(
-            'p_garaj_okuma',
-            const ReviewDraft(text: '   ', rating: 4),
-          ),
-          throwsArgumentError,
-        );
-
-        // Tam 140 karakter kabul edilir
-        final exact140 = 'Prizler boş ve salon çok sakin! '.padRight(
-          ReviewDraft.maxLength,
-          '.',
-        );
-        await repo.addReview(
+      final places = await repo.watchPlaces().first;
+      expect(places, hasLength(52));
+      final ids = {for (final p in places) p.id};
+      expect(
+        ids,
+        containsAll([
+          'p_fuat_sezgin',
           'p_garaj_okuma',
-          ReviewDraft(
-            text: exact140,
-            rating: 1,
-            tags: const ['Sakin', 'Priz Var'],
-          ),
-        );
+          'p_merkezi_yemekhane',
+          'p_tip_fakultesi',
+          'p_iibf',
+          'p_hukuk',
+          'p_ogrenci_isleri',
+          'p_arastirma_hastanesi',
+        ]),
+      );
 
-        final reviews = await repo.watchReviews('p_garaj_okuma').first;
-        expect(reviews, hasLength(4));
-        expect(reviews.first.text, exact140);
-        expect(reviews.first.rating, 1);
+      for (final place in places) {
+        expect(await repo.watchReviews(place.id).first, isEmpty);
+      }
+    });
 
-        // Önceki seed yorumları: 5, 5, 4; yeni yorum: 1 -> toplam 15 / 4 = 3.75 -> 3.8
-        final garaj = (await repo.watchPlaces().first).firstWhere(
-          (p) => p.id == 'p_garaj_okuma',
-        );
-        expect(garaj.avgRating, 3.8);
-      },
-    );
+    test('addReview 140 karakter sınırını zorlar ve yorumu ekler', () async {
+      final now = DateTime.utc(2026, 12, 27, 12, 20);
+      final repo = CampusPlaceRepository(clock: () => now);
+      addTearDown(repo.dispose);
+
+      repo.loadFromJson(_readProjectAsset(AppConfig.placesAsset));
+
+      // 141 karakter reddedilir
+      final tooLong = 'a' * (ReviewDraft.maxLength + 1);
+      expect(
+        () => repo.addReview(
+          'p_garaj_okuma',
+          ReviewDraft(text: tooLong, rating: 5),
+        ),
+        throwsArgumentError,
+      );
+
+      // Boş metin reddedilir
+      expect(
+        () => repo.addReview(
+          'p_garaj_okuma',
+          const ReviewDraft(text: '   ', rating: 4),
+        ),
+        throwsArgumentError,
+      );
+
+      // Tam 140 karakter kabul edilir
+      final exact140 = 'Prizler boş ve salon çok sakin! '.padRight(
+        ReviewDraft.maxLength,
+        '.',
+      );
+      await repo.addReview(
+        'p_garaj_okuma',
+        ReviewDraft(
+          text: exact140,
+          rating: 1,
+          tags: const ['Sakin', 'Priz Var'],
+        ),
+      );
+
+      final reviews = await repo.watchReviews('p_garaj_okuma').first;
+      expect(reviews, hasLength(1));
+      expect(reviews.first.text, exact140);
+      expect(reviews.first.rating, 1);
+    });
   });
 
   test('puan ve rozetler eldeki ihbarlardan özetlenir', () {
@@ -550,7 +530,7 @@ void main() {
     },
   );
 
-  test('Sunum Modu konumu sabitler, kapanınca gerçek GPS döner', () async {
+  test('ilk ölçüme kadar konum uydurulmaz, sonra GPS izlenir', () async {
     final gps = StreamController<LatLng>();
     final location = CampusLocationSource(gps.stream);
     addTearDown(location.dispose);
@@ -558,33 +538,11 @@ void main() {
     final sub = location.watchPosition().listen(positions.add);
     addTearDown(sub.cancel);
     await pumpEventQueue();
-    expect(positions, isEmpty, reason: 'ölçüm gelmeden konum uydurulmaz');
-
-    final waypoint = AppConfig.demoWaypoints.first;
-    location.setSimulatedWaypoint(waypoint);
-    const realFix = LatLng(39.898068, 41.246658);
-    gps.add(realFix);
+    expect(positions, isEmpty);
+    const fix = LatLng(39.898068, 41.246658);
+    gps.add(fix);
     await pumpEventQueue();
-    expect(positions, [waypoint.position]);
-    location.setSimulatedWaypoint(null);
-    await pumpEventQueue();
-    expect(positions.last, realFix);
-  });
-
-  test('Sunum Modu sırasında bozulan GPS, mod kapanınca bildirilir', () async {
-    final gps = StreamController<LatLng>();
-    final location = CampusLocationSource(gps.stream);
-    addTearDown(location.dispose);
-    final errors = <Object>[];
-    final sub = location.watchPosition().listen((_) {}, onError: errors.add);
-    addTearDown(sub.cancel);
-    location.setSimulatedWaypoint(AppConfig.demoWaypoints.first);
-    gps.addError('izin yok');
-    await pumpEventQueue();
-    expect(errors, isEmpty);
-    location.setSimulatedWaypoint(null);
-    await pumpEventQueue();
-    expect(errors, ['izin yok']);
+    expect(positions, [fix]);
   });
 
   test('yerel oturumda rol değişikliği dinleyene ulaşır', () async {

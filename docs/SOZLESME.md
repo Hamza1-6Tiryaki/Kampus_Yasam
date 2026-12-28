@@ -72,8 +72,8 @@ doğrulanmalıdır.
 Demo güzergâhında başlangıçla hedef arasında **en az iki ayrı yol** olmalı ve ikinci yol
 merdivensiz olmalı; yoksa rota kayamaz.
 
-Mekânlar için gerekenler: `id`, `nodeId`, `name`, `category`, `lat`, `lng`, `dailyMenu`,
-`hourlyEstimate` (24 yüzde değeri).
+Mekânlar için gerekenler: `id`, `nodeId`, `name`, `category`, `lat`, `lng`.
+Puan, yorum ve menü pakete konmaz; yorumlar sunucudan gelir.
 
 ## Codex ile Antigravity arası
 

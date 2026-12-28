@@ -76,7 +76,7 @@ void main() {
   testWidgets('görevli ihbar açamaz, öğrenci açabilir', (tester) async {
     final container = await _open(tester);
     expect(find.text('İhbar et'), findsOneWidget);
-    container.read(demoRoleProvider.notifier).state = UserRole.staff;
+    container.read(localRoleProvider.notifier).state = UserRole.staff;
     await tester.pumpAndSettle();
     expect(find.text('İhbar et'), findsNothing);
     await tester.longPressAt(tester.getCenter(find.byType(FlutterMap)));

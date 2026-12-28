@@ -554,9 +554,9 @@ void main() {
       expect(tester.takeException(), isNull, reason: 'ihbar');
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Sunum paneli'));
+      await tester.tap(find.byTooltip('Ayarlar'));
       await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull, reason: 'sunum paneli');
+      expect(tester.takeException(), isNull, reason: 'ayarlar');
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'örnek');

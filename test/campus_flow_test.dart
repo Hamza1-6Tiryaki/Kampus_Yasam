@@ -1,13 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kampus_yasam/config/app_config.dart';
 import 'package:kampus_yasam/contracts/contracts.dart';
 import 'package:kampus_yasam/core/providers.dart';
 import 'package:kampus_yasam/services/services.dart';
 
 import 'support/fake_services.dart';
 
-/// Jüri demosu, uygulamanın gerçek servisleri ve gerçek kampüs verisiyle:
+/// Uygulamanın gerçek servisleri ve gerçek kampüs verisiyle bütün akış:
 /// ihbar, ikinci onay, rota kayması, görevlinin çözmesi.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -29,8 +28,6 @@ void main() {
       );
       addTearDown(phone1.dispose);
       phone1.listen(routeResultProvider, (_, _) {});
-      phone1.read(demoWaypointProvider.notifier).state = AppConfig.demoWaypoints
-          .firstWhere((w) => w.nodeId == 'n_kyk_yurtlar');
       phone1.read(routeOptionsProvider.notifier).state = const RouteOptions(
         warm: true,
         accessible: true,
@@ -41,6 +38,8 @@ void main() {
         (p) => p.isNotEmpty,
       );
       expect(places.length, greaterThanOrEqualTo(35));
+      final yurt = places.firstWhere((p) => p.nodeId == 'n_kyk_yurtlar');
+      phone1.read(routeStartProvider.notifier).state = yurt;
       phone1.read(destinationProvider.notifier).state = places.firstWhere(
         (p) => p.nodeId == 'n_fuat_sezgin',
       );
@@ -50,13 +49,12 @@ void main() {
         return (await phone1.read(routeResultProvider.future))!.route!;
       }
 
-      // Yemekhane ile aynı binadaki kafe karışmaz.
-      final yurt = phone1.read(demoWaypointProvider);
-      for (final point in AppConfig.demoWaypoints) {
-        phone1.read(demoWaypointProvider.notifier).state = point;
-        expect((await route()).nodeIds.first, point.nodeId);
+      // Yakın kapılar karışmaz: rota seçilen mekânın kendi kapısından başlar.
+      for (final place in places) {
+        phone1.read(routeStartProvider.notifier).state = place;
+        expect((await route()).nodeIds.first, place.nodeId);
       }
-      phone1.read(demoWaypointProvider.notifier).state = yurt;
+      phone1.read(routeStartProvider.notifier).state = yurt;
 
       final original = await route();
       expect(original.nodeIds.first, 'n_kyk_yurtlar');
@@ -90,20 +88,10 @@ void main() {
     },
   );
 
-  test(
-    'GPS yokken konum uydurulmaz; Sunum Modu kapanınca eskiye dönülmez',
-    () async {
-      final source = CampusLocationSource(Stream.error(Exception('izin yok')));
-      addTearDown(source.dispose);
-      await pumpEventQueue();
-      await expectLater(source.watchPosition().first, throwsException);
-      source.setSimulatedWaypoint(AppConfig.demoWaypoints.first);
-      expect(
-        await source.watchPosition().first,
-        AppConfig.demoWaypoints.first.position,
-      );
-      source.setSimulatedWaypoint(null);
-      await expectLater(source.watchPosition().first, throwsException);
-    },
-  );
+  test('GPS yokken konum uydurulmaz', () async {
+    final source = CampusLocationSource(Stream.error(Exception('izin yok')));
+    addTearDown(source.dispose);
+    await pumpEventQueue();
+    await expectLater(source.watchPosition().first, throwsException);
+  });
 }

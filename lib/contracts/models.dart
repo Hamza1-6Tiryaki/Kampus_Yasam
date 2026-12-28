@@ -127,8 +127,6 @@ class Place {
     required this.category,
     required this.position,
     this.nodeId,
-    this.avgRating,
-    this.dailyMenu = const [],
   });
 
   final String id;
@@ -138,8 +136,6 @@ class Place {
 
   /// campus_graph.json içindeki giriş düğümü; rota hedefi budur.
   final String? nodeId;
-  final double? avgRating;
-  final List<String> dailyMenu;
 }
 
 class Review {

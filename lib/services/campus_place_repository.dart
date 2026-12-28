@@ -7,8 +7,8 @@ import 'package:latlong2/latlong.dart';
 import '../config/app_config.dart';
 import '../contracts/contracts.dart';
 
-/// Mekânlar ve hazır yorumlar uygulamayla gelir. Sunucu yoksa yeni yorumlar da
-/// yalnızca burada, bellekte durur.
+/// Mekânlar uygulamayla gelir. Sunucu yoksa yorumlar yalnızca burada, bellekte
+/// durur.
 class CampusPlaceRepository implements PlaceRepository {
   CampusPlaceRepository({DateTime Function()? clock})
     : _clock = clock ?? (() => DateTime.now().toUtc());
@@ -25,55 +25,15 @@ class CampusPlaceRepository implements PlaceRepository {
 
   DateTime _nowUtc() => _clock().toUtc();
 
-  /// Flutter [AssetBundle] üzerinden başlangıç mekân ve yorum verilerini yükler.
-  Future<void> loadFromAssetBundle({
-    AssetBundle? bundle,
-    String placesAssetPath = AppConfig.seedPlacesAsset,
-    String reviewsAssetPath = AppConfig.seedReviewsAsset,
-  }) async {
-    final targetBundle = bundle ?? rootBundle;
-    final placesJson = await targetBundle.loadString(placesAssetPath);
-    final reviewsJson = await targetBundle.loadString(reviewsAssetPath);
-    loadFromJsonStrings(placesJson, reviewsJson);
-  }
+  Future<void> loadFromAssetBundle() async =>
+      loadFromJson(await rootBundle.loadString(AppConfig.placesAsset));
 
-  /// Widget binding gerektirmeden JSON metinlerinden mekân ve yorumları yükler.
-  void loadFromJsonStrings(String placesJson, String reviewsJson) {
-    final decodedPlaces = jsonDecode(placesJson);
-    if (decodedPlaces is! List) {
-      throw const FormatException(
-        'seed_places.json bir JSON dizisi olmalıdır.',
-      );
-    }
-
-    final decodedReviews = jsonDecode(reviewsJson);
-    if (decodedReviews is! List) {
-      throw const FormatException(
-        'seed_reviews.json bir JSON dizisi olmalıdır.',
-      );
-    }
-
+  void loadFromJson(String json) {
     _places.clear();
-    _reviews.clear();
-
-    for (final item in decodedPlaces) {
-      if (item is! Map<String, dynamic>) continue;
-      final place = _parsePlaceJson(item);
+    for (final item in jsonDecode(json) as List) {
+      final place = _parsePlace(item as Map<String, dynamic>);
       _places[place.id] = place;
     }
-
-    for (final item in decodedReviews) {
-      if (item is! Map<String, dynamic>) continue;
-      final placeId = item['placeId'] as String?;
-      if (placeId == null || placeId.isEmpty) continue;
-      final review = _parseReviewJson(item);
-      (_reviews[placeId] ??= []).add(review);
-    }
-
-    for (final list in _reviews.values) {
-      list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    }
-
     _notify();
   }
 
@@ -107,8 +67,7 @@ class CampusPlaceRepository implements PlaceRepository {
 
   @override
   Future<void> addReview(String placeId, ReviewDraft draft) async {
-    final existing = _places[placeId];
-    if (existing == null) {
+    if (!_places.containsKey(placeId)) {
       throw StateError('Mekân bulunamadı: $placeId');
     }
 
@@ -143,12 +102,7 @@ class CampusPlaceRepository implements PlaceRepository {
       createdAt: now,
     );
 
-    final list = _reviews[placeId] ??= [];
-    list.insert(0, review);
-
-    final sum = list.fold<int>(0, (acc, item) => acc + item.rating);
-    final updatedAvg = double.parse((sum / list.length).toStringAsFixed(1));
-    _places[placeId] = _copyPlace(existing, avgRating: updatedAvg);
+    (_reviews[placeId] ??= []).insert(0, review);
     _notify();
   }
 
@@ -157,49 +111,15 @@ class CampusPlaceRepository implements PlaceRepository {
   List<Review> _snapshotReviews(String placeId) =>
       List<Review>.unmodifiable(_reviews[placeId] ?? const []);
 
-  Place _copyPlace(Place source, {double? avgRating}) => Place(
-    id: source.id,
-    name: source.name,
-    category: source.category,
-    position: source.position,
-    nodeId: source.nodeId,
-    avgRating: avgRating ?? source.avgRating,
-    dailyMenu: source.dailyMenu,
-  );
-
-  static Place _parsePlaceJson(Map<String, dynamic> json) {
-    final categoryName = json['category'] as String;
-    final category = PlaceCategory.values.firstWhere(
-      (c) => c.name == categoryName,
-      orElse: () => PlaceCategory.building,
-    );
-
-    return Place(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      category: category,
-      position: LatLng(
-        (json['lat'] as num).toDouble(),
-        (json['lng'] as num).toDouble(),
-      ),
-      nodeId: json['nodeId'] as String?,
-      avgRating: (json['avgRating'] as num?)?.toDouble(),
-      dailyMenu: [
-        for (final item in (json['dailyMenu'] as List? ?? const []))
-          item.toString(),
-      ],
-    );
-  }
-
-  static Review _parseReviewJson(Map<String, dynamic> json) => Review(
+  static Place _parsePlace(Map<String, dynamic> json) => Place(
     id: json['id'] as String,
-    text: json['text'] as String,
-    rating: (json['rating'] as num).toInt(),
-    createdAt: DateTime.parse(json['createdAt'] as String).toUtc(),
-    tags: [
-      for (final tag in (json['tags'] as List? ?? const [])) tag.toString(),
-    ],
-    photoUrl: json['photoUrl'] as String?,
+    name: json['name'] as String,
+    category: PlaceCategory.values.byName(json['category'] as String),
+    position: LatLng(
+      (json['lat'] as num).toDouble(),
+      (json['lng'] as num).toDouble(),
+    ),
+    nodeId: json['nodeId'] as String?,
   );
 
   void _notify() {

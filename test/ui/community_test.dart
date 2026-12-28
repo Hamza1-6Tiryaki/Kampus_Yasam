@@ -26,7 +26,7 @@ Future<ProviderContainer> _start(
       overrides: [
         ...sampleOverrides,
         tilesEnabledProvider.overrideWith((ref) => false),
-        demoRoleProvider.overrideWith((ref) => role),
+        localRoleProvider.overrideWith((ref) => role),
         ...overrides,
       ],
       child: const KampusYasamApp(),
@@ -201,7 +201,7 @@ void main() {
     expect(find.text('Yaklaşan etkinlik yok'), findsOneWidget);
 
     // Etkinlik sayfasındayken görevli olunca haritaya dönülür.
-    c.read(demoRoleProvider.notifier).state = UserRole.staff;
+    c.read(localRoleProvider.notifier).state = UserRole.staff;
     await tester.pumpAndSettle();
     expect(find.text('Etkinlikler'), findsNothing);
     expect(find.text('Başvurular'), findsOneWidget);
@@ -237,7 +237,7 @@ void main() {
     expect(find.text('Şikâyet · Isınma'), findsOneWidget);
     expect(find.text('Yanıtla'), findsNothing);
 
-    c.read(demoRoleProvider.notifier).state = UserRole.staff;
+    c.read(localRoleProvider.notifier).state = UserRole.staff;
     await tester.pumpAndSettle();
     expect(find.text('Yeni başvuru'), findsNothing);
     await _tap(tester, find.text('Yanıtla'));
@@ -248,7 +248,7 @@ void main() {
     await _tap(tester, find.text('Çözüldü'));
     await _tap(tester, find.text('Kaydet'));
 
-    c.read(demoRoleProvider.notifier).state = UserRole.student;
+    c.read(localRoleProvider.notifier).state = UserRole.student;
     await tester.pumpAndSettle();
     expect(find.text('Çözüldü'), findsOneWidget);
     expect(find.textContaining('Petek değiştirildi.'), findsOneWidget);
@@ -270,14 +270,14 @@ void main() {
             placeId: 'ornek-durak',
           ),
         );
-    c.read(demoRoleProvider.notifier).state = UserRole.staff;
+    c.read(localRoleProvider.notifier).state = UserRole.staff;
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.forum_rounded));
     await tester.pumpAndSettle();
     await _tap(tester, find.text('Yanıtla'));
     await tester.tap(find.byTooltip('Kapat'));
     await tester.pumpAndSettle();
-    c.read(demoRoleProvider.notifier).state = UserRole.student;
+    c.read(localRoleProvider.notifier).state = UserRole.student;
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.event_rounded));
     await tester.pumpAndSettle();

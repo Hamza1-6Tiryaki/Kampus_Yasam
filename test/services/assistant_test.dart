@@ -42,8 +42,7 @@ void main() {
     });
     final places = {
       for (final p
-          in jsonDecode(File(AppConfig.seedPlacesAsset).readAsStringSync())
-              as List)
+          in jsonDecode(File(AppConfig.placesAsset).readAsStringSync()) as List)
         (p as Map<String, dynamic>)['id'],
     };
     for (final unit in knowledge.units.values) {
