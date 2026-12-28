@@ -302,9 +302,15 @@ await test('görevli @atauni.edu.tr ve şifreyle kayıt olup giriş yapabilir, @
   );
   assert.equal(
     (await as(staffReg, `select public.staff_register('Personel@Atauni.edu.tr', 'Gorevli123') as r`))[0].r,
-    'ok',
+    'pending',
   );
-  assert.equal((await as(staffReg, 'select public.is_staff() as r'))[0].r, true);
+  assert.equal((await as(staffReg, 'select public.is_staff() as r'))[0].r, false);
+  await assert.rejects(report(staffReg), /üniversite e-postan/, 'onaysız kayıt üye de yapmaz');
+  assert.equal(
+    (await as(staffReLogin, `select public.staff_sign_in('personel@atauni.edu.tr', 'Gorevli123') as r`))[0].r,
+    'pending',
+  );
+  await db.exec(`update public.staff_accounts set approved = true where email = 'personel@atauni.edu.tr'`);
   assert.equal(
     (await as(staffReg, `select public.staff_register('personel@atauni.edu.tr', 'Baska123') as r`))[0].r,
     'exists',
@@ -486,6 +492,87 @@ await test('kayıp kart: ad gizli, yeri yalnızca adı eşleşen görür, alınc
   assert.deepEqual(all, [{ masked_name: 'I••• İ•••' }], 'eski kayıt silinir');
   for (let i = 0; i < 4; i++) await found(finder, 'Işıl İnce');
   await assert.rejects(found(finder, 'Işıl İnce'), /en fazla 5/);
+});
+await test('yönetici: kodla girer, görevli onaylar, içerik kaldırır, engeller, duyurur', async () => {
+  const [admin, person, bad, badAgain] = ['f1', 'f2', 'f3', 'f4'].map((x) => `00000000-0000-0000-0000-0000000000${x}`);
+  for (const [u, mail] of [[admin, 'yonet@ogr.atauni.edu.tr'], [person, null],
+    [bad, 'kotu@ogr.atauni.edu.tr'], [badAgain, 'kotu+2@ogr.atauni.edu.tr']]) {
+    await db.query('insert into auth.users (id, email) values ($1, $2)', [u, mail]);
+  }
+  const call = async (user, sql, params = []) => Object.values((await as(user, `select public.${sql}`, params))[0])[0];
+  await assert.rejects(call(admin, `create_admin_code('Ben')`), /permission denied/);
+  const code = (await db.query(`select public.create_admin_code('Hamza') as c`)).rows[0].c;
+  assert.match(code, /^([0-9A-F]{4}-){3}[0-9A-F]{4}$/);
+
+  // Yetkisiz kimse, görevli de, panel işlemi yapamaz.
+  const x = phone1;
+  for (const user of [bad, staff, guest]) {
+    for (const [sql, params] of [['admin_overview()'], ['admin_set_staff($1, $2)', ['a', 'approve']],
+      ['admin_remove($1, $2)', ['event', x]], ['admin_unblock($1)', [x]], ['admin_announce($1, 1)', ['Selam']]]) {
+      await assert.rejects(call(user, sql, params), /yönetici olmalısın/, sql);
+    }
+  }
+  for (const t of ['admins', 'admin_codes', 'admin_log', 'blocked_people', 'announcements']) {
+    await assert.rejects(as(admin, `select * from public.${t}`), /permission denied/);
+  }
+  await assert.rejects(as(admin, 'select * from public.admin_content()'), /permission denied/);
+  for (let i = 0; i < 5; i++) assert.equal(await call(bad, `admin_sign_in('yanlis')`), 'wrong');
+  assert.equal(await call(bad, 'admin_sign_in($1)', [code]), 'wait');
+  assert.equal(await call(admin, 'admin_sign_in($1)', [code.toLowerCase()]), 'ok', 'başkası kilitlemez');
+  assert.equal(await call(admin, 'is_admin()'), true);
+
+  // Görevli onayı ve yetki alma
+  assert.equal(await call(person, `staff_register('usta@atauni.edu.tr', 'Sifre123')`), 'pending');
+  const enter = () => call(person, `staff_sign_in('usta@atauni.edu.tr', 'Sifre123')`);
+  let o = await call(admin, 'admin_overview()');
+  assert.equal(o.staff.find((s) => s.email === 'usta@atauni.edu.tr').approved, false);
+  await call(admin, `admin_set_staff('usta@atauni.edu.tr', 'approve')`);
+  assert.equal(await enter(), 'ok');
+  assert.equal(await call(person, 'is_staff()'), true);
+  await call(admin, `admin_set_staff('usta@atauni.edu.tr', 'revoke')`);
+  assert.equal(await call(person, 'is_staff()'), false);
+  assert.equal(await enter(), 'pending');
+  await assert.rejects(call(admin, `admin_set_staff('yok@atauni.edu.tr', 'approve')`), /bulunamadı/);
+
+  // İçerik kaldırma ve engelleme
+  const fake = await report(bad);
+  await as(bad, `select public.add_review('p_a', 'küfür', 1)`);
+  o = await call(admin, 'admin_overview()');
+  const review = o.content.find((c) => c.detail === 'küfür');
+  assert.ok(o.content.some((c) => c.id === fake && c.kind === 'report'));
+  assert.ok(!JSON.stringify(o.content).includes('kotu@'), 'içerikte yazanın kimliği yok');
+  await call(admin, 'admin_remove($1, $2)', ['report', fake]);
+  assert.equal(await read(fake), undefined);
+  assert.equal((await call(bad, 'my_gamification_stats()')).points, 15, 'sahte ihbar puan bırakmaz');
+  await call(admin, 'admin_remove($1, $2, true)', ['review', review.id]);
+  await assert.rejects(call(admin, 'admin_remove($1, $2)', ['review', review.id]), /zaten kaldırılmış/);
+  for (const user of [bad, badAgain]) await assert.rejects(report(user), /engellendi/);
+  assert.ok((await as(bad, 'select id from public.reports')).length >= 0, 'engelli okuyabilir');
+  const staffReport = (await db.query(`insert into public.reports (type, lat, lng, severity, created_by, expires_at)
+    values ('ice', 39.9, 41.245, 3, '${staff}', now() + interval '1 hour') returning id`)).rows[0].id;
+  await assert.rejects(call(admin, 'admin_remove($1, $2, true)', ['report', staffReport]), /görevli engellenemez/);
+  assert.ok(await read(staffReport), 'engellenemeyince içerik de silinmez');
+  await call(admin, 'admin_remove($1, $2)', ['report', staffReport]);
+  o = await call(admin, 'admin_overview()');
+  assert.equal(o.blocked[0].person, 'kotu@ogr.atauni.edu.tr');
+  await call(admin, 'admin_unblock($1)', [o.blocked[0].id]);
+  await report(bad);
+
+  // Duyuru
+  const current = (user) => as(user, 'select text from public.active_announcement()');
+  await assert.rejects(call(admin, `admin_announce('Kar tatili', 999)`), /7 gün/);
+  await call(admin, `admin_announce('Kar tatili', 5)`);
+  await call(admin, `admin_announce(' Yemekhane kapalı ', 5)`);
+  assert.deepEqual(await current(guest), [{ text: 'Yemekhane kapalı' }]);
+  await call(admin, `admin_announce('', 1)`);
+  assert.equal((await current(guest)).length, 0);
+  o = await call(admin, 'admin_overview()');
+  assert.equal(o.log[0].action, 'Duyuru kaldırıldı');
+  assert.equal(o.log[0].admin, 'Hamza');
+
+  // Kod silinince yetki düşer.
+  await db.exec(`delete from public.admin_codes where label = 'Hamza'`);
+  await assert.rejects(call(admin, 'admin_overview()'), /yönetici olmalısın/);
 });
 await test('10 dakikada 10 ihbardan fazlası engellenir', async () => {
   for (let i = 0; i < 10; i++) await report(staff);

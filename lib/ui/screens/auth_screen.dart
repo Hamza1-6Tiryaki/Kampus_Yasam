@@ -134,7 +134,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       Text(
                         _isRegister
                             ? _isStaff
-                                  ? 'Kurum e-postan (@atauni.edu.tr) ve şifrenle görevli hesabı oluştur.'
+                                  ? 'Kurum e-postan (@atauni.edu.tr) ve şifrenle kayıt ol. Yönetici onaylayınca giriş yapabilirsin.'
                                   : 'Öğrenci e-postan (@ogr.atauni.edu.tr) ve şifrenle hesap oluştur.'
                             : _isStaff
                             ? 'Kurum e-postan (@atauni.edu.tr) ve şifrenle görevli girişi yap.'

@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
 import '../../services/services.dart';
+import '../screens/admin_screen.dart';
 import '../screens/auth_screen.dart';
 import '../widgets/gamification_card.dart';
+import 'admin_login_sheet.dart';
 
 class AccountSheet extends ConsumerStatefulWidget {
   const AccountSheet({super.key});
@@ -49,6 +51,22 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
         builder: (_) => AuthScreen(initialMode: initialMode),
       ),
     );
+  }
+
+  Future<void> _openAdmin({required bool isAdmin}) async {
+    final navigator = Navigator.of(context);
+    if (!isAdmin) {
+      final signedIn = await showModalBottomSheet<bool>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        builder: (_) => const AdminLoginSheet(),
+      );
+      if (signedIn != true || !mounted) return;
+    }
+    navigator
+      ..pop()
+      ..push(MaterialPageRoute<void>(builder: (_) => const AdminScreen()));
   }
 
   @override
@@ -114,6 +132,20 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
               onPressed: _busy ? null : _signOut,
               child: const Text('Çıkış yap'),
             ),
+          ],
+          if (ref.watch(adminRepositoryProvider) != null) ...[
+            const SizedBox(height: 8),
+            if (ref.watch(isAdminProvider).valueOrNull ?? false)
+              FilledButton.icon(
+                onPressed: () => _openAdmin(isAdmin: true),
+                icon: const Icon(Icons.admin_panel_settings_rounded),
+                label: const Text('Yönetim paneli'),
+              )
+            else
+              TextButton(
+                onPressed: () => _openAdmin(isAdmin: false),
+                child: const Text('Yönetici girişi'),
+              ),
           ],
           if (_error case final error?) ...[
             const SizedBox(height: 12),

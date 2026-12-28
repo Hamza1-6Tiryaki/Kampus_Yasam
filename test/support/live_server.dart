@@ -11,6 +11,7 @@ class LiveServer {
   final requests = <Map<String, dynamic>>[];
   final lostCards = <Map<String, dynamic>>[];
   final searches = <String, String>{};
+  Map<String, dynamic>? announcement;
   final reviews = <Map<String, dynamic>>[];
   final changes = StreamController<LiveTable>.broadcast();
 }
@@ -65,6 +66,7 @@ class LivePhone implements LiveBackend {
             };
           }(),
       ],
+      LiveTable.announcement => [?server.announcement],
       LiveTable.lostCardSearch => [
         if (server.searches[userId] case final name?) {'name': name},
       ],

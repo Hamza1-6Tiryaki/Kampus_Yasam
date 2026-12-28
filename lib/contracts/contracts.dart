@@ -1,6 +1,7 @@
 /// Ortak sözleşmeler. Bu klasörü yalnızca Claude Code değiştirir.
 library;
 
+export 'admin.dart';
 export 'bus.dart';
 export 'community.dart';
 export 'graph.dart';

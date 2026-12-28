@@ -182,6 +182,38 @@ final searchedCardNameProvider = StreamProvider<String?>(
   (ref) => ref.watch(lostCardRepositoryProvider).watchSearchedName(),
 );
 
+/// Yönetim paneli yalnızca sunucuyla çalışır; yoksa null.
+final adminRepositoryProvider = Provider<AdminRepository?>((ref) {
+  final backend = ref.watch(liveBackendProvider);
+  return backend == null ? null : LiveAdminRepository(backend);
+});
+
+final isAdminProvider = FutureProvider<bool>((ref) async {
+  ref.watch(accountProvider);
+  try {
+    return await ref.watch(adminRepositoryProvider)?.isAdmin() ?? false;
+  } catch (_) {
+    return false;
+  }
+});
+
+final adminOverviewProvider = FutureProvider.autoDispose<AdminOverview>(
+  (ref) => ref.watch(adminRepositoryProvider)!.loadOverview(),
+);
+
+/// Yöneticinin yayındaki duyurusu; yoksa null.
+final announcementProvider = StreamProvider<Announcement?>((ref) {
+  final backend = ref.watch(liveBackendProvider);
+  if (backend == null) return Stream.value(null);
+  final list = LiveList(
+    backend,
+    LiveTable.announcement,
+    (row) => Announcement(id: row['id'] as String, text: row['text'] as String),
+  );
+  ref.onDispose(list.dispose);
+  return list.watch().map((rows) => rows.firstOrNull);
+});
+
 /// Etkinlik görseli galeriden seçilir; ihbar fotoğrafı gibi canlı çekim
 /// istenmez.
 final eventImagePickerProvider = Provider<Future<String?> Function()>(

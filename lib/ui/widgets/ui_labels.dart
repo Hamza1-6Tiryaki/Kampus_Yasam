@@ -120,6 +120,13 @@ IconData eventCategoryIcon(EventCategory category) => switch (category) {
   EventCategory.other => Icons.event_rounded,
 };
 
+String adminContentLabel(AdminContentKind kind) => switch (kind) {
+  AdminContentKind.event => 'Etkinlik',
+  AdminContentKind.review => 'Yorum',
+  AdminContentKind.report => 'İhbar',
+  AdminContentKind.card => 'Kayıp kart',
+};
+
 String lostCardKindLabel(LostCardKind kind) => switch (kind) {
   LostCardKind.student => 'Öğrenci kartı',
   LostCardKind.identity => 'Kimlik kartı',

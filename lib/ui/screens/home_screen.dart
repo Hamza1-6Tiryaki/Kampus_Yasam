@@ -432,6 +432,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   ],
                                 ),
                               ),
+                              if (destination == null) const AnnouncementBar(),
                               if (selectedLine != null)
                                 SelectedBusLineBar(line: selectedLine),
                               if (shownEvent != null && destination == null)

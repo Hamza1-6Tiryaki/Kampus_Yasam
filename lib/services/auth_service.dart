@@ -39,7 +39,8 @@ abstract interface class AuthService {
   /// `@ogr.atauni.edu.tr` e-postası ve şifreyle öğrenci girişi yapar.
   Future<void> signInAsStudent(String email, String password);
 
-  /// Kurum e-postası (`@atauni.edu.tr`) ve şifreyle yeni görevli hesabı açar.
+  /// Kurum e-postası (`@atauni.edu.tr`) ve şifreyle görevli kaydı açar; giriş için
+  /// yönetici onayı gerekir.
   Future<void> registerStaff(String email, String password);
 
   /// Kurum e-postası (`@atauni.edu.tr`) ve görevli şifresiyle giriş yapar.
@@ -288,7 +289,11 @@ class SupabaseAuthService implements AuthService {
         return;
       }
       if (!hadSession) await _auth.signOut();
-      throw const AuthFailure('Bu kurum e-postası zaten kayıtlı. Giriş yap.');
+      throw AuthFailure(
+        result == 'pending'
+            ? 'Kaydın alındı. Yönetici onaylayınca giriş yapabilirsin.'
+            : 'Bu kurum e-postası zaten kayıtlı. Giriş yap.',
+      );
     });
   }
 
@@ -322,7 +327,9 @@ class SupabaseAuthService implements AuthService {
       }
       if (!hadSession) await _auth.signOut();
       throw AuthFailure(
-        result == 'wait'
+        result == 'pending'
+            ? 'Kaydın yönetici onayı bekliyor.'
+            : result == 'wait'
             ? 'Çok fazla yanlış şifre denendi. 15 dakika sonra tekrar dene.'
             : 'E-posta veya şifre yanlış.',
       );

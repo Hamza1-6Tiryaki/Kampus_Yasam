@@ -83,6 +83,56 @@ class ShownEventBar extends ConsumerWidget {
   }
 }
 
+/// Kapatılan duyuru, uygulama açık kaldığı sürece yeniden görünmez.
+final _dismissedAnnouncementProvider = StateProvider<String?>((ref) => null);
+
+/// Haritanın üstünde yönetici duyurusu.
+class AnnouncementBar extends ConsumerWidget {
+  const AnnouncementBar({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final announcement = ref.watch(announcementProvider).valueOrNull;
+    if (announcement == null ||
+        ref.watch(_dismissedAnnouncementProvider) == announcement.id) {
+      return const SizedBox.shrink();
+    }
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.only(left: 12),
+      decoration: BoxDecoration(
+        color: WinterColors.primarySoft,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: WinterColors.primary, width: 1.5),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.campaign_rounded, color: WinterColors.primary),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                announcement.text,
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
+          IconButton(
+            onPressed: () =>
+                ref.read(_dismissedAnnouncementProvider.notifier).state =
+                    announcement.id,
+            tooltip: 'Duyuruyu kapat',
+            icon: const Icon(Icons.close_rounded),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class InfoPill extends StatelessWidget {
   const InfoPill({
     super.key,
