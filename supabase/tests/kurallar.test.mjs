@@ -131,7 +131,19 @@ await test('profil e-postası onay kodu olmadan kaydedilir ve yazma yetkisi veri
   await db.query(`insert into auth.users (id, email) values ($1, null)`, [anonMember]);
   await assert.rejects(
     as(anonMember, `select public.set_profile_email('kisi@gmail.com')`),
-    /Üniversite e-postanı yaz/,
+    /Öğrenci e-postanı yaz/,
+  );
+  await assert.rejects(
+    as(anonMember, `select public.set_profile_email('hoca@atauni.edu.tr')`),
+    /Öğrenci e-postanı yaz/,
+  );
+  await assert.rejects(
+    as(staff, `select public.set_profile_email('ali@ogr.atauni.edu.tr')`),
+    /Kurum e-postanı yaz/,
+  );
+  assert.equal(
+    (await as(staff, `select public.set_profile_email('gorevli@atauni.edu.tr') as e`))[0].e,
+    'gorevli@atauni.edu.tr',
   );
   await assert.rejects(
     as(anonMember, `insert into public.profiles values ('${anonMember}', 'a@ogr.atauni.edu.tr')`),

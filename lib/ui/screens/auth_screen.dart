@@ -144,6 +144,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final canPop = Navigator.of(context).canPop();
     final isStaff = entry == _Entry.staff;
     final isEditing = widget.initialEmail != null;
+    final editingStaff =
+        isEditing && (ref.watch(accountProvider).valueOrNull?.isStaff ?? false);
+    final requireStaffEmail = isStaff || editingStaff;
     final text = Theme.of(context).textTheme;
     return Scaffold(
       appBar: canPop
@@ -176,11 +179,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       const SizedBox(height: 8),
                       Text(
                         isEditing
-                            ? 'Profilindeki üniversite e-postasını güncelle.'
+                            ? editingStaff
+                                  ? 'Profilindeki kurum e-postasını güncelle.'
+                                  : 'Profilindeki öğrenci e-postasını güncelle.'
                             : isStaff
                             ? 'Kurum e-postanı ve sana verilen görevli kodunu yaz.'
                             : 'İhbar göndermek, onaylamak ve yorum yazmak için '
-                                  'üniversite e-postanı profiline ekle.',
+                                  '@ogr.atauni.edu.tr öğrenci e-postanı profiline ekle.',
                         style: text.bodyMedium,
                       ),
                       const SizedBox(height: 24),
@@ -196,21 +201,20 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         autocorrect: false,
                         autofillHints: const [AutofillHints.email],
                         decoration: InputDecoration(
-                          labelText: isStaff
+                          labelText: requireStaffEmail
                               ? 'Kurum e-postası'
-                              : 'Üniversite e-postası',
-                          hintText: isStaff
+                              : 'Öğrenci e-postası',
+                          hintText: requireStaffEmail
                               ? 'ad.soyad@atauni.edu.tr'
                               : 'ad.soyad@ogr.atauni.edu.tr',
                         ),
-                        validator: (value) => isStaff
+                        validator: (value) => requireStaffEmail
                             ? SupabaseAuthService.isStaffEmail(value ?? '')
                                   ? null
                                   : '@atauni.edu.tr adresini yaz'
-                            : SessionServiceImpl.isValidAtauniEmail(value ?? '')
+                            : SupabaseAuthService.isStudentEmail(value ?? '')
                             ? null
-                            : '@ogr.atauni.edu.tr ya da @atauni.edu.tr '
-                                  'adresini yaz',
+                            : '@ogr.atauni.edu.tr adresini yaz',
                       ),
                       if (isStaff) ...[
                         const SizedBox(height: 12),

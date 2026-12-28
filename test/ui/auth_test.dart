@@ -76,6 +76,7 @@ class _SlowAuth extends _FakeAuth {
 }
 
 const _mail = 'ayse@ogr.atauni.edu.tr';
+const _studentMail2 = 'zeynep@ogr.atauni.edu.tr';
 const _mail2 = 'mehmet@atauni.edu.tr';
 
 Future<void> _open(WidgetTester tester, _FakeAuth auth) async {
@@ -114,7 +115,13 @@ void main() {
 
       await tester.enterText(find.byKey(const Key('eposta')), 'ayse@gmail.com');
       await _tap(tester, _button);
-      expect(find.textContaining('adresini yaz'), findsOneWidget);
+      expect(find.text('@ogr.atauni.edu.tr adresini yaz'), findsOneWidget);
+      expect(auth.calls, isEmpty);
+
+      // Kurum e-postası (@ogr. olmayan) öğrenci girişinden kabul edilmez.
+      await tester.enterText(find.byKey(const Key('eposta')), _mail2);
+      await _tap(tester, _button);
+      expect(find.text('@ogr.atauni.edu.tr adresini yaz'), findsOneWidget);
       expect(auth.calls, isEmpty);
 
       await tester.enterText(find.byKey(const Key('eposta')), _mail);
@@ -129,10 +136,15 @@ void main() {
       await _tap(tester, find.text('E-postayı değiştir'));
       await tester.enterText(find.byKey(const Key('eposta')), _mail2);
       await _tap(tester, find.text('E-postayı güncelle'));
-      expect(auth.calls, ['eposta $_mail', 'eposta $_mail2']);
+      expect(find.text('@ogr.atauni.edu.tr adresini yaz'), findsOneWidget);
+      expect(auth.calls, ['eposta $_mail']);
+
+      await tester.enterText(find.byKey(const Key('eposta')), _studentMail2);
+      await _tap(tester, find.text('E-postayı güncelle'));
+      expect(auth.calls, ['eposta $_mail', 'eposta $_studentMail2']);
 
       await _tap(tester, find.byTooltip('Hesabım'));
-      expect(find.text(_mail2), findsOneWidget);
+      expect(find.text(_studentMail2), findsOneWidget);
       await _tap(tester, find.text('Çıkış yap'));
       expect(find.text('Misafir olarak haritaya bak'), findsOneWidget);
       expect(_reportButton, findsNothing);
@@ -246,6 +258,16 @@ void main() {
   testWidgets('oturumu açık olan doğrudan haritaya girer', (tester) async {
     await _open(tester, _FakeAuth(account: const Account(email: _mail)));
     expect(_reportButton, findsOneWidget);
+  });
+
+  test('öğrenci ve görevli e-posta kuralları birbirini dışlar', () {
+    expect(SupabaseAuthService.isStudentEmail(_mail), isTrue);
+    expect(SupabaseAuthService.isStudentEmail(_mail2), isFalse);
+    expect(SupabaseAuthService.isStudentEmail('ayse@gmail.com'), isFalse);
+
+    expect(SupabaseAuthService.isStaffEmail(_mail2), isTrue);
+    expect(SupabaseAuthService.isStaffEmail(_mail), isFalse);
+    expect(SupabaseAuthService.isStaffEmail('ayse@gmail.com'), isFalse);
   });
 
   for (final (size, scale) in const [

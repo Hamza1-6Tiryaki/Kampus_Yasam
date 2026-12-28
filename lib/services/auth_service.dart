@@ -188,7 +188,8 @@ class SupabaseAuthService implements AuthService {
 
   @override
   Future<void> saveProfileEmail(String email) {
-    final address = _universityEmail(email);
+    final isStaff = _account?.isStaff ?? false;
+    final address = isStaff ? _staffEmail(email) : _studentEmail(email);
     return _run(() async {
       // Onay e-postası/kodu gönderilmez: oturum yoksa anonim oturum açılır,
       // misafirin mevcut kimliği korunur ve e-posta public.profiles tablosuna yazılır.
@@ -258,6 +259,11 @@ class SupabaseAuthService implements AuthService {
       SessionServiceImpl.isValidAtauniEmail(email) &&
       !email.trim().toLowerCase().endsWith('@ogr.atauni.edu.tr');
 
+  /// Öğrenciler yalnızca @ogr.atauni.edu.tr adresiyle girebilir.
+  static bool isStudentEmail(String email) =>
+      SessionServiceImpl.isValidAtauniEmail(email) &&
+      email.trim().toLowerCase().endsWith('@ogr.atauni.edu.tr');
+
   @override
   Future<void> continueAsGuest() => _run(_auth.signInAnonymously);
 
@@ -273,12 +279,18 @@ class SupabaseAuthService implements AuthService {
     if (!_profileChanges.isClosed) _profileChanges.add(null);
   });
 
-  static String _universityEmail(String input) {
+  static String _studentEmail(String input) {
     final email = input.trim().toLowerCase();
-    if (!SessionServiceImpl.isValidAtauniEmail(email)) {
-      throw const AuthFailure(
-        'Üniversite e-postanı yaz: @ogr.atauni.edu.tr ya da @atauni.edu.tr',
-      );
+    if (!isStudentEmail(email)) {
+      throw const AuthFailure('Öğrenci e-postanı yaz: @ogr.atauni.edu.tr');
+    }
+    return email;
+  }
+
+  static String _staffEmail(String input) {
+    final email = input.trim().toLowerCase();
+    if (!isStaffEmail(email)) {
+      throw const AuthFailure('Kurum e-postanı yaz: @atauni.edu.tr');
     }
     return email;
   }
