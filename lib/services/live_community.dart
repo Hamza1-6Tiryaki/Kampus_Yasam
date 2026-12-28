@@ -112,6 +112,7 @@ class LiveEventRepository implements EventRepository {
     organizer: row['organizer'] as String,
     startsAt: DateTime.parse(row['starts_at'] as String).toUtc(),
     endsAt: DateTime.parse(row['ends_at'] as String).toUtc(),
+    isMine: row['is_mine'] as bool,
   );
 
   Future<void> dispose() => _list.dispose();

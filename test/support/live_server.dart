@@ -89,11 +89,12 @@ class LivePhone implements LiveBackend {
         }
         server.reports[id]!['status'] = 'resolved';
         server.changes.add(LiveTable.reports);
-      case 'publish_event' || 'answer_request' when !isStaff:
+      case 'answer_request' when !isStaff:
         throw const NotAllowedException('Bu işlem için görevli olmalısın.');
       case 'publish_event':
         server.events.add({
           'id': 'e${server.events.length}',
+          'is_mine': true,
           for (final MapEntry(:key, :value) in p.entries)
             key.substring(2): value,
         });

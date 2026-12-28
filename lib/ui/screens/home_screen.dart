@@ -174,10 +174,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final lineResults = _filterLines([...?ring?.lines, ...?network?.lines]);
     final selectedLine = ref.watch(selectedBusLineProvider);
     final shownEvent = ref.watch(shownEventProvider);
-    // Geri tuşu başka sekmedeyken haritadaki seçimi silmesin.
-    final onMap = ref.watch(homeTabProvider) == 0;
     // Görevli ihbar açmaz; gelenleri doğrular ve çözer.
     final canReport = ref.watch(userRoleProvider).valueOrNull != UserRole.staff;
+    // Geri tuşu başka sekmedeyken haritadaki seçimi silmesin.
+    final tab = ref.watch(homeTabProvider);
+    final onMap = tab == 0 || tab == 1 && !canReport;
     final hasQuery = _query.trim().isNotEmpty;
     final offline = ref.watch(connectedProvider).valueOrNull == false;
     final queued = ref.watch(queuedReportCountProvider).valueOrNull ?? 0;

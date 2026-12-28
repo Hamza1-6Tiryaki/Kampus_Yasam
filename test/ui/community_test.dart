@@ -67,7 +67,7 @@ void main() {
   testWidgets('etkinlik haritada gösterilir, oradan yol tarifi alınır', (
     tester,
   ) async {
-    final c = await _start(tester, role: UserRole.staff);
+    final c = await _start(tester);
     await c.read(eventRepositoryProvider).publish(_event());
     await tester.tap(find.text('Etkinlikler'));
     await tester.pumpAndSettle();
@@ -99,7 +99,7 @@ void main() {
   testWidgets('geri tuşu başka sayfadan haritaya döner, hedefi silmez', (
     tester,
   ) async {
-    final c = await _start(tester, role: UserRole.staff);
+    final c = await _start(tester);
     await c.read(eventRepositoryProvider).publish(_event());
     await tester.tap(find.text('Etkinlikler'));
     await tester.pumpAndSettle();
@@ -112,7 +112,7 @@ void main() {
   });
 
   testWidgets('biten etkinlik ve bilinmeyen yer', (tester) async {
-    final c = await _start(tester, role: UserRole.staff);
+    final c = await _start(tester);
     final events = c.read(eventRepositoryProvider);
     await events.publish(
       _event(
@@ -137,17 +137,14 @@ void main() {
     expect(find.text('Süren'), findsOneWidget, reason: 'düğme kapalıdır');
   });
 
-  testWidgets('öğrenci etkinlik ekleyemez, görevli formdan ekler', (
+  testWidgets('öğrenci etkinlik ekler ve kaldırır, görevlide sayfa yoktur', (
     tester,
   ) async {
     final c = await _start(tester);
     await tester.tap(find.text('Etkinlikler'));
     await tester.pumpAndSettle();
     expect(find.text('Yaklaşan etkinlik yok'), findsOneWidget);
-    expect(find.text('Etkinlik ekle'), findsNothing);
 
-    c.read(demoRoleProvider.notifier).state = UserRole.staff;
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Etkinlik ekle'));
     await tester.pumpAndSettle();
     await _tap(tester, find.text('Yayınla'));
@@ -175,6 +172,20 @@ void main() {
     await tester.tap(find.text('Kaldır'));
     await tester.pumpAndSettle();
     expect(find.text('Yaklaşan etkinlik yok'), findsOneWidget);
+
+    // Etkinlik sayfasındayken görevli olunca haritaya dönülür.
+    c.read(demoRoleProvider.notifier).state = UserRole.staff;
+    await tester.pumpAndSettle();
+    expect(find.text('Etkinlikler'), findsNothing);
+    expect(find.text('Başvurular'), findsOneWidget);
+    expect(find.text('© OpenStreetMap katkıcıları'), findsOneWidget);
+    await expectLater(
+      c.read(eventRepositoryProvider).publish(_event()),
+      throwsA(isA<NotAllowedException>()),
+    );
+    await tester.tap(find.text('Başvurular'));
+    await tester.pumpAndSettle();
+    expect(find.text('Gelen başvurular'), findsOneWidget);
   });
 
   testWidgets('öğrenci şikâyet gönderir, görevli yanıtlar, öğrenci görür', (
@@ -220,7 +231,7 @@ void main() {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final c = await _start(tester, role: UserRole.staff, textScale: 1.5);
+    final c = await _start(tester, textScale: 1.5);
     await c.read(eventRepositoryProvider).publish(_event());
     await c
         .read(requestRepositoryProvider)
@@ -232,10 +243,14 @@ void main() {
             placeId: 'ornek-durak',
           ),
         );
+    c.read(demoRoleProvider.notifier).state = UserRole.staff;
+    await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.forum_rounded));
     await tester.pumpAndSettle();
     await _tap(tester, find.text('Yanıtla'));
     await tester.tap(find.byTooltip('Kapat'));
+    await tester.pumpAndSettle();
+    c.read(demoRoleProvider.notifier).state = UserRole.student;
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.event_rounded));
     await tester.pumpAndSettle();
@@ -280,9 +295,9 @@ void main() {
 
   test('canlı: hiç yüklenemezse hata, bağlantı gelince liste', () async {
     final server = LiveServer();
-    final staff = LivePhone(server, 's', isStaff: true);
+    final friend = LivePhone(server, 'b');
     final phone = LivePhone(server, 'a')..online = false;
-    await LiveEventRepository(staff).publish(_event());
+    await LiveEventRepository(friend).publish(_event());
     final events = LiveEventRepository(phone);
     await expectLater(events.watchEvents().first, throwsA(anything));
     phone.online = true;

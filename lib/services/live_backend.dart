@@ -132,16 +132,9 @@ class SupabaseBackend implements LiveBackend {
             .select('id, place_id, text, rating, tags, created_at')
             .order('created_at', ascending: false)
             .limit(300),
-      LiveTable.events =>
-        _client
-            .from('events')
-            .select(
-              'id, title, description, category, place_id, location_note, '
-              'organizer, starts_at, ends_at',
-            )
-            .gt('ends_at', DateTime.now().toUtc().toIso8601String())
-            .order('starts_at')
-            .limit(100),
+      LiveTable.events => _client.rpc<List<Map<String, dynamic>>>(
+        'list_events',
+      ),
       // Kimin ne yazdığını göstermeden, izin verilenleri döndürür.
       LiveTable.requests => _client.rpc<List<Map<String, dynamic>>>(
         'list_requests',

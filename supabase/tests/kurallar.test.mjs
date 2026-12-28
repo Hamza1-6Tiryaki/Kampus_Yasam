@@ -364,20 +364,27 @@ await test('mekân durumu bildirimi kapalıdır', async () => {
 const event = (user, start = '1 hour', end = '3 hours', place = 'p_fuat_sezgin') => as(user,
   `select public.publish_event(' Konser ', '', 'culture', $1, 'Salon', 'Müzik Topluluğu',
     now() + $2::interval, now() + $3::interval) as id`, [place, start, end]);
-await test('etkinliği yalnızca görevli ekler ve kaldırır, herkes görür', async () => {
-  await assert.rejects(event(phone1), /görevli/);
-  const [{ id: e }] = await event(staff);
-  const seen = await as(phone1, 'select id, title from public.events');
-  assert.deepEqual(seen, [{ id: e, title: 'Konser' }]);
+await test('etkinliği öğrenci ekler, yalnızca ekleyen kaldırır, herkes görür', async () => {
+  const list = (user) => as(user, 'select * from public.list_events()');
+  const remove = (user, e) => as(user, 'select public.delete_event($1)', [e]);
+  await assert.rejects(event(staff), /yalnızca öğrenciler/);
+  await assert.rejects(event(guest), /üniversite e-postan/);
+  const [{ id: e }] = await event(phone1);
+  const [mine] = await list(phone1);
+  assert.deepEqual([mine.id, mine.title, mine.is_mine], [e, 'Konser', true]);
+  for (const user of [phone2, staff, guest]) assert.equal((await list(user))[0].is_mine, false);
+  assert.ok(!('created_by' in mine));
   await assert.rejects(as(phone1, 'select created_by from public.events'), /permission denied/);
   await assert.rejects(as(phone1, 'delete from public.events'), /permission denied/);
-  await assert.rejects(as(phone1, 'select public.delete_event($1)', [e]), /görevli/);
-  await assert.rejects(as(null, 'select id from public.events', [], 'anon'), /permission denied/);
-  await assert.rejects(event(staff, '-3 hours', '-1 hour'), /geçmiş/);
-  await assert.rejects(event(staff, '3 hours', '1 hour'), /check constraint/);
-  await assert.rejects(event(staff, '1 hour', '15 days 2 hours'), /check constraint/);
-  await as(staff, 'select public.delete_event($1)', [e]);
-  assert.equal((await as(phone1, 'select id from public.events')).length, 0);
+  for (const user of [phone2, staff]) await assert.rejects(remove(user, e), /kendi eklediğin/);
+  await assert.rejects(as(null, 'select * from public.list_events()', [], 'anon'), /permission denied/);
+  await assert.rejects(event(phone1, '-3 hours', '-1 hour'), /geçmiş/);
+  await assert.rejects(event(phone1, '3 hours', '1 hour'), /check constraint/);
+  await assert.rejects(event(phone1, '1 hour', '15 days 2 hours'), /check constraint/);
+  for (let i = 0; i < 2; i++) await event(phone1);
+  await assert.rejects(event(phone1), /en fazla 3/);
+  await remove(phone1, e);
+  assert.equal((await list(phone1)).length, 2);
 });
 await test('başvuruyu sahibi ve görevli okur, kimlik görünmez, yanıt ulaşır', async () => {
   const submit = (user, text = 'Kalorifer yanmıyor.') => as(user,

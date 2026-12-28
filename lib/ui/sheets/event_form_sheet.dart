@@ -6,7 +6,7 @@ import '../../core/providers.dart';
 import '../widgets/community_widgets.dart';
 import '../widgets/ui_labels.dart';
 
-/// Görevlinin etkinlik ekleme formu. Başarılıysa mesajla kapanır.
+/// Öğrencinin etkinlik ekleme formu. Başarılıysa mesajla kapanır.
 class EventFormSheet extends ConsumerStatefulWidget {
   const EventFormSheet({super.key});
 

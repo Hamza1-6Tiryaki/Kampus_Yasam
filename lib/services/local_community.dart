@@ -39,7 +39,11 @@ class LocalCommunity implements EventRepository, RequestRepository {
 
   @override
   Future<void> publish(CampusEvent event) async {
-    _requireStaff();
+    if (isStaff()) {
+      throw const NotAllowedException(
+        'Etkinlikleri yalnızca öğrenciler ekler.',
+      );
+    }
     _events.add(
       CampusEvent(
         id: 'e${_nextId++}',
@@ -51,6 +55,7 @@ class LocalCommunity implements EventRepository, RequestRepository {
         organizer: event.organizer,
         startsAt: event.startsAt,
         endsAt: event.endsAt,
+        isMine: true,
       ),
     );
     _changes.add(null);
@@ -58,7 +63,6 @@ class LocalCommunity implements EventRepository, RequestRepository {
 
   @override
   Future<void> remove(String eventId) async {
-    _requireStaff();
     _events.removeWhere((e) => e.id == eventId);
     _changes.add(null);
   }

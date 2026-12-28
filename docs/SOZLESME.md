@@ -12,7 +12,7 @@ Beklenen davranışın örneği `test/support/fake_services.dart`, testi `test/c
 - 2 farklı kullanıcı "Temizlendi" derse ihbar kapanır.
 - Zamanlar UTC'dir. Süreler: ring 10 dk; tehlike ve arıza 4 saat, ikinci kişi onaylayınca 12 saat.
 - Görevli yetkisi, tek oy ve süre kuralları sunucuda uygulanır (`supabase/migrations/`).
-- Etkinlikleri yalnızca görevli ekler. Şikâyet ve talebi yalnızca gönderen ve görevliler okur;
+- Etkinlikleri öğrenciler ekler, ekleyen kaldırır (`0015_ogrenci_etkinlikleri.sql`); görevlide etkinlik sayfası yoktur. Şikâyet ve talebi yalnızca gönderen ve görevliler okur;
   uygulama görevliye gönderenin kimliğini göstermez (`0011_etkinlik_ve_basvuru.sql`).
 - `supabase.env.json` depoya eklenmez; ekip içinde ayrıca paylaşılır.
 

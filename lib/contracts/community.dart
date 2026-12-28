@@ -1,6 +1,6 @@
 enum EventCategory { culture, sport, academic, career, community, other }
 
-/// Görevlinin eklediği kampüs etkinliği. Zamanlar UTC'dir.
+/// Bir öğrencinin eklediği kampüs etkinliği. Zamanlar UTC'dir.
 class CampusEvent {
   const CampusEvent({
     required this.id,
@@ -12,6 +12,7 @@ class CampusEvent {
     required this.endsAt,
     this.description = '',
     this.locationNote = '',
+    this.isMine = false,
   });
 
   static const titleMax = 80;
@@ -31,6 +32,9 @@ class CampusEvent {
   final String organizer;
   final DateTime startsAt;
   final DateTime endsAt;
+
+  /// Kaldırma düğmesi yalnızca ekleyene görünür.
+  final bool isMine;
 
   bool isOngoingAt(DateTime now) =>
       !now.isBefore(startsAt) && now.isBefore(endsAt);
@@ -103,10 +107,10 @@ abstract interface class EventRepository {
   /// Bitmemiş etkinlikler, başlangıç sırasıyla. Hiç yüklenemediyse hata verir.
   Stream<List<CampusEvent>> watchEvents();
 
-  /// Yalnızca görevli. [CampusEvent.id] yok sayılır.
+  /// Yalnızca öğrenci. [CampusEvent.id] ve [CampusEvent.isMine] yok sayılır.
   Future<void> publish(CampusEvent event);
 
-  /// Yalnızca görevli.
+  /// Yalnızca ekleyen.
   Future<void> remove(String eventId);
 }
 

@@ -8,8 +8,10 @@ import '../../core/providers.dart';
 import '../sheets/event_form_sheet.dart';
 import '../theme/winter_theme.dart';
 import '../widgets/community_widgets.dart';
+import '../widgets/member_gate.dart';
 import '../widgets/ui_labels.dart';
 
+/// Öğrencilerin eklediği etkinlikler; görevlide bu sayfa yoktur.
 class EventsScreen extends ConsumerStatefulWidget {
   const EventsScreen({super.key});
 
@@ -41,6 +43,7 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
     ..showSnackBar(SnackBar(content: Text(message)));
 
   Future<void> _add() async {
+    if (!await ensureMember(context, ref) || !mounted) return;
     final message = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
@@ -87,7 +90,6 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isStaff = ref.watch(userRoleProvider).valueOrNull == UserRole.staff;
     final places = {
       for (final p in ref.watch(placesProvider).valueOrNull ?? const <Place>[])
         p.id: p,
@@ -95,15 +97,13 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
     final now = DateTime.now();
     return Scaffold(
       appBar: AppBar(title: const Text('Etkinlikler')),
-      floatingActionButton: isStaff
-          ? FloatingActionButton.extended(
-              onPressed: _add,
-              backgroundColor: WinterColors.primary,
-              foregroundColor: Colors.white,
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Etkinlik ekle'),
-            )
-          : null,
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _add,
+        backgroundColor: WinterColors.primary,
+        foregroundColor: Colors.white,
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('Etkinlik ekle'),
+      ),
       body: ref
           .watch(eventsProvider)
           .when(
@@ -121,25 +121,33 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
                   if (now.isBefore(e.endsAt)) e,
               ];
               if (events.isEmpty) {
-                return PageMessage(
+                return const PageMessage(
                   icon: Icons.event_busy_rounded,
                   title: 'Yaklaşan etkinlik yok',
-                  message: isStaff
-                      ? 'İlk etkinliği aşağıdaki düğmeyle ekleyebilirsin.'
-                      : 'Yeni etkinlik eklenince burada görünür.',
+                  message: 'İlk etkinliği aşağıdaki düğmeyle ekleyebilirsin.',
                 );
               }
               return ListView.separated(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-                itemCount: events.length,
+                itemCount: events.length + 1,
                 separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (_, i) => _EventCard(
-                  event: events[i],
-                  place: places[events[i].placeId],
-                  now: now,
-                  onShow: (place) => showEventOnMap(ref, events[i], place),
-                  onRemove: isStaff ? () => _remove(events[i]) : null,
-                ),
+                itemBuilder: (_, i) => i == events.length
+                    ? Text(
+                        'Etkinlikleri öğrenciler ekler; bilgileri uygulama '
+                        'doğrulamaz.',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      )
+                    : _EventCard(
+                        event: events[i],
+                        place: places[events[i].placeId],
+                        now: now,
+                        onShow: (place) =>
+                            showEventOnMap(ref, events[i], place),
+                        onRemove: events[i].isMine
+                            ? () => _remove(events[i])
+                            : null,
+                      ),
               );
             },
           ),

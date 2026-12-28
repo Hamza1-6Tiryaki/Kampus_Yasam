@@ -202,9 +202,10 @@ void main() {
 
     for (final role in UserRole.values) {
       c.read(demoRoleProvider.notifier).state = role;
-      await tester.tap(find.byIcon(Icons.event_rounded));
-      await check('etkinlikler $role');
-      if (role == UserRole.staff) {
+      await _settle(tester);
+      if (role == UserRole.student) {
+        await tester.tap(find.byIcon(Icons.event_rounded));
+        await check('etkinlikler');
         final now = DateTime.now().toUtc();
         await c
             .read(eventRepositoryProvider)
@@ -246,6 +247,8 @@ void main() {
         await _settle(tester);
       }
     }
+    c.read(demoRoleProvider.notifier).state = UserRole.student;
+    await _settle(tester);
     await tester.tap(find.byIcon(Icons.event_rounded));
     await _settle(tester);
     await tester.tap(find.text('Haritada göster'));
