@@ -251,6 +251,8 @@ void main() {
     await _settle(tester);
     await tester.tap(find.byIcon(Icons.event_rounded));
     await _settle(tester);
+    await tester.tap(find.text('Konser'));
+    await check('etkinlik tanıtımı');
     await tester.tap(find.text('Haritada göster'));
     await check('haritada etkinlik');
     handle.dispose();

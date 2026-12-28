@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../contracts/contracts.dart';
 import 'live_backend.dart';
+import 'media_service.dart';
 
 /// Sunucudaki bir tablonun telefondaki son hâli.
 class _LiveList<T> {
@@ -71,9 +72,14 @@ class _LiveList<T> {
 }
 
 class LiveEventRepository implements EventRepository {
-  LiveEventRepository(this._backend);
+  LiveEventRepository(this._backend, {this.media});
 
   final LiveBackend _backend;
+  final MediaService? media;
+
+  /// Yayın başarısız olup yeniden denenince görsel bir daha yüklenmesin.
+  (String, String)? _uploaded;
+
   late final _list = _LiveList(_backend, LiveTable.events, _parse);
 
   @override
@@ -81,6 +87,8 @@ class LiveEventRepository implements EventRepository {
 
   @override
   Future<void> publish(CampusEvent event) async {
+    final image = event.imageUrl;
+    final imageUrl = image == null ? null : await _upload(image);
     await _backend.call('publish_event', {
       'p_title': event.title,
       'p_description': event.description,
@@ -90,7 +98,9 @@ class LiveEventRepository implements EventRepository {
       'p_organizer': event.organizer,
       'p_starts_at': event.startsAt.toUtc().toIso8601String(),
       'p_ends_at': event.endsAt.toUtc().toIso8601String(),
+      'p_image_url': ?imageUrl,
     });
+    _uploaded = null;
     await _list.refresh();
   }
 
@@ -98,6 +108,18 @@ class LiveEventRepository implements EventRepository {
   Future<void> remove(String eventId) async {
     await _backend.call('delete_event', {'p_id': eventId});
     await _list.refresh();
+  }
+
+  Future<String> _upload(String path) async {
+    if (_uploaded case (final from, final url) when from == path) return url;
+    final result = await media?.uploadPhoto(path);
+    if (result == null || !result.isRemote) {
+      throw const NotAllowedException(
+        'Görsel yüklenemedi. İnternetini kontrol et ya da görseli kaldır.',
+      );
+    }
+    _uploaded = (path, result.urlOrLocalPath);
+    return result.urlOrLocalPath;
   }
 
   static CampusEvent _parse(Map<String, dynamic> row) => CampusEvent(
@@ -112,6 +134,7 @@ class LiveEventRepository implements EventRepository {
     organizer: row['organizer'] as String,
     startsAt: DateTime.parse(row['starts_at'] as String).toUtc(),
     endsAt: DateTime.parse(row['ends_at'] as String).toUtc(),
+    imageUrl: row['image_url'] as String?,
     isMine: row['is_mine'] as bool,
   );
 

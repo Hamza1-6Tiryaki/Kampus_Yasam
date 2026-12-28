@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -21,6 +23,7 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
   final _description = TextEditingController();
   EventCategory _category = EventCategory.culture;
   Place? _place;
+  String? _image;
   late DateTime _start;
   late DateTime _end;
   bool _busy = false;
@@ -77,6 +80,15 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
     });
   }
 
+  Future<void> _pickImage() async {
+    try {
+      final path = await ref.read(eventImagePickerProvider)();
+      if (path != null && mounted) setState(() => _image = path);
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Görsel açılamadı.');
+    }
+  }
+
   String? _problem() {
     if (_title.text.trim().length < 3) return 'Etkinliğin adını yaz.';
     if (_organizer.text.trim().length < 2) return 'Düzenleyeni yaz.';
@@ -111,6 +123,7 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
               organizer: _organizer.text.trim(),
               startsAt: _start.toUtc(),
               endsAt: _end.toUtc(),
+              imageUrl: _image,
             ),
           );
       if (mounted) Navigator.of(context).pop('Etkinlik yayınlandı.');
@@ -129,6 +142,41 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
   Widget build(BuildContext context) => FormSheet(
     title: 'Etkinlik ekle',
     children: [
+      if (_image case final image?) ...[
+        ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.file(
+            File(image),
+            height: 160,
+            cacheWidth: 1080,
+            fit: BoxFit.cover,
+            semanticLabel: 'Seçilen görsel',
+            errorBuilder: (_, _, _) => const SizedBox(
+              height: 160,
+              child: Center(child: Text('Görsel önizlenemiyor.')),
+            ),
+          ),
+        ),
+        Wrap(
+          alignment: WrapAlignment.end,
+          children: [
+            TextButton(
+              onPressed: _busy ? null : _pickImage,
+              child: const Text('Değiştir'),
+            ),
+            TextButton(
+              onPressed: _busy ? null : () => setState(() => _image = null),
+              child: const Text('Görseli kaldır'),
+            ),
+          ],
+        ),
+      ] else
+        OutlinedButton.icon(
+          onPressed: _busy ? null : _pickImage,
+          icon: const Icon(Icons.add_photo_alternate_rounded),
+          label: const Text('Tanıtım görseli ekle (isteğe bağlı)'),
+        ),
+      const SizedBox(height: 12),
       TextField(
         controller: _title,
         maxLength: CampusEvent.titleMax,

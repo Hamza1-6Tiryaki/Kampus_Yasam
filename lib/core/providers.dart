@@ -133,7 +133,16 @@ final _localCommunityProvider = Provider<LocalCommunity>((ref) {
 final eventRepositoryProvider = Provider<EventRepository>((ref) {
   final backend = ref.watch(liveBackendProvider);
   if (backend == null) return ref.watch(_localCommunityProvider);
-  final repository = LiveEventRepository(backend);
+  final repository = LiveEventRepository(
+    backend,
+    // Afişteki yazılar okunsun diye ihbar fotoğrafından büyük.
+    media: SupabaseStorageMediaService(
+      compressor: compressPhoto,
+      maxDimensionPx: 1280,
+      quality: 80,
+      timeout: const Duration(seconds: 25),
+    ),
+  );
   ref.onDispose(repository.dispose);
   return repository;
 });
@@ -147,6 +156,12 @@ final requestRepositoryProvider = Provider<RequestRepository>((ref) {
   ref.onDispose(repository.dispose);
   return repository;
 });
+
+/// Etkinlik görseli galeriden seçilir; ihbar fotoğrafı gibi canlı çekim
+/// istenmez.
+final eventImagePickerProvider = Provider<Future<String?> Function()>(
+  (ref) => pickGalleryImage,
+);
 
 final eventsProvider = StreamProvider<List<CampusEvent>>(
   (ref) => ref.watch(eventRepositoryProvider).watchEvents(),

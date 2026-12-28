@@ -12,6 +12,7 @@ class CampusEvent {
     required this.endsAt,
     this.description = '',
     this.locationNote = '',
+    this.imageUrl,
     this.isMine = false,
   });
 
@@ -32,6 +33,9 @@ class CampusEvent {
   final String organizer;
   final DateTime startsAt;
   final DateTime endsAt;
+
+  /// Tanıtım görselinin bağlantısı; yayınlarken telefondaki dosyanın yolu.
+  final String? imageUrl;
 
   /// Kaldırma düğmesi yalnızca ekleyene görünür.
   final bool isMine;

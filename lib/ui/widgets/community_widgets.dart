@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -118,6 +120,62 @@ class InfoPill extends StatelessWidget {
       ],
     ),
   );
+}
+
+class OngoingPill extends StatelessWidget {
+  const OngoingPill({super.key});
+
+  @override
+  Widget build(BuildContext context) => const InfoPill(
+    label: 'Şu an sürüyor',
+    background: WinterColors.safeSoft,
+    border: WinterColors.safe,
+  );
+}
+
+/// Etkinliğin görseli; yoksa ya da açılamazsa türünün simgesi.
+class EventImage extends StatelessWidget {
+  const EventImage({
+    super.key,
+    required this.event,
+    this.fit = BoxFit.cover,
+    this.cacheWidth,
+  });
+
+  final CampusEvent event;
+  final BoxFit fit;
+  final int? cacheWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final placeholder = ColoredBox(
+      color: WinterColors.primarySoft,
+      child: Center(
+        child: Icon(
+          eventCategoryIcon(event.category),
+          size: 32,
+          color: WinterColors.primary,
+        ),
+      ),
+    );
+    final url = event.imageUrl;
+    if (url == null) return placeholder;
+    final ImageProvider source = url.startsWith('https://')
+        ? NetworkImage(url)
+        : FileImage(File(url));
+    return Image(
+      image: ResizeImage.resizeIfNeeded(cacheWidth, null, source),
+      fit: fit,
+      excludeFromSemantics: true,
+      frameBuilder: (_, child, frame, isSync) => frame == null && !isSync
+          ? const ColoredBox(
+              color: WinterColors.primarySoft,
+              child: Center(child: CircularProgressIndicator()),
+            )
+          : child,
+      errorBuilder: (_, _, _) => placeholder,
+    );
+  }
 }
 
 /// Liste boşken ya da yüklenemezken ortada görünen açıklama.

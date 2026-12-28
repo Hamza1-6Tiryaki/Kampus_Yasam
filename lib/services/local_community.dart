@@ -55,6 +55,7 @@ class LocalCommunity implements EventRepository, RequestRepository {
         organizer: event.organizer,
         startsAt: event.startsAt,
         endsAt: event.endsAt,
+        imageUrl: event.imageUrl,
         isMine: true,
       ),
     );

@@ -108,9 +108,13 @@ class FlutterTtsBackend implements TtsBackend {
   Future<void> stop() => _tts.stop();
 }
 
-/// Yalnızca kamera; galeriden seçim yoktur.
+/// İhbar fotoğrafı: yalnızca kamera, galeriden seçim yoktur.
 Future<String?> captureLivePhoto() async =>
     (await ImagePicker().pickImage(source: ImageSource.camera))?.path;
+
+/// Etkinlik afişi için galeriden tek görsel.
+Future<String?> pickGalleryImage() async =>
+    (await ImagePicker().pickImage(source: ImageSource.gallery))?.path;
 
 Future<String> compressPhoto(
   String inputPath, {

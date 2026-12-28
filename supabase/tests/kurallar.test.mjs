@@ -386,6 +386,17 @@ await test('etkinliği öğrenci ekler, yalnızca ekleyen kaldırır, herkes gö
   await remove(phone1, e);
   assert.equal((await list(phone1)).length, 2);
 });
+await test('etkinlik görseli yalnızca ekleyenin kendi yüklediği dosyadır', async () => {
+  const publish = (image) => as(phone2, `select public.publish_event('Sergi', '', 'culture', 'p',
+    '', 'Resim Topluluğu', now(), now() + interval '1 hour', $1)`, [image]);
+  const url = (user) => `https://abc.supabase.co/storage/v1/object/public/report-photos/${user}/1_a.jpg`;
+  for (const bad of ['https://kotu.com/a.jpg', url(phone1), url(phone2) + '?x=1', '/data/afis.jpg']) {
+    await assert.rejects(publish(bad), /görseli geçersiz/, bad);
+  }
+  await publish(url(phone2));
+  const row = (await as(guest, 'select * from public.list_events()')).find((e) => e.title === 'Sergi');
+  assert.equal(row.image_url, url(phone2));
+});
 await test('başvuruyu sahibi ve görevli okur, kimlik görünmez, yanıt ulaşır', async () => {
   const submit = (user, text = 'Kalorifer yanmıyor.') => as(user,
     `select public.submit_request('complaint', 'heating', 'p_fuat_sezgin', $1) as id`, [text]);

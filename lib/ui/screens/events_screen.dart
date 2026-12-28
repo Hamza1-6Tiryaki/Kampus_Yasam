@@ -10,6 +10,7 @@ import '../theme/winter_theme.dart';
 import '../widgets/community_widgets.dart';
 import '../widgets/member_gate.dart';
 import '../widgets/ui_labels.dart';
+import 'event_detail_screen.dart';
 
 /// Öğrencilerin eklediği etkinlikler; görevlide bu sayfa yoktur.
 class EventsScreen extends ConsumerStatefulWidget {
@@ -53,39 +54,13 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
     if (message != null && mounted) _snack(message);
   }
 
-  Future<void> _remove(CampusEvent event) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Etkinlik kaldırılsın mı?'),
-        content: Text('"${event.title}" herkesin listesinden silinir.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Vazgeç'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Kaldır'),
-          ),
-        ],
+  Future<void> _open(CampusEvent event) async {
+    final message = await Navigator.of(context).push(
+      MaterialPageRoute<String>(
+        builder: (_) => EventDetailScreen(event: event),
       ),
     );
-    if (confirmed != true || !mounted) return;
-    String message;
-    try {
-      await ref.read(eventRepositoryProvider).remove(event.id);
-      final shown = ref.read(shownEventProvider);
-      if (shown?.event.id == event.id) {
-        ref.read(shownEventProvider.notifier).state = null;
-      }
-      message = 'Etkinlik kaldırıldı.';
-    } on NotAllowedException catch (e) {
-      message = e.message;
-    } catch (_) {
-      message = 'Etkinlik kaldırılamadı. İnternetini kontrol et.';
-    }
-    if (mounted) _snack(message);
+    if (message != null && mounted) _snack(message);
   }
 
   @override
@@ -130,7 +105,7 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
               return ListView.separated(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                 itemCount: events.length + 1,
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (_, i) => i == events.length
                     ? Text(
                         'Etkinlikleri öğrenciler ekler; bilgileri uygulama '
@@ -142,11 +117,7 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
                         event: events[i],
                         place: places[events[i].placeId],
                         now: now,
-                        onShow: (place) =>
-                            showEventOnMap(ref, events[i], place),
-                        onRemove: events[i].isMine
-                            ? () => _remove(events[i])
-                            : null,
+                        onTap: () => _open(events[i]),
                       ),
               );
             },
@@ -155,91 +126,73 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
   }
 }
 
+/// Kısa özet; ayrıntılar dokununca açılan tanıtım sayfasındadır.
 class _EventCard extends StatelessWidget {
   const _EventCard({
     required this.event,
     required this.place,
     required this.now,
-    required this.onShow,
-    required this.onRemove,
+    required this.onTap,
   });
 
   final CampusEvent event;
   final Place? place;
   final DateTime now;
-  final ValueChanged<Place> onShow;
-  final VoidCallback? onRemove;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final place = this.place;
-    Widget line(IconData icon, String text) => Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 18, color: WinterColors.inkMuted),
-          const SizedBox(width: 8),
-          Expanded(child: Text(text)),
-        ],
-      ),
-    );
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              children: [
-                InfoPill(
-                  icon: eventCategoryIcon(event.category),
-                  label: eventCategoryLabel(event.category),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: SizedBox.square(
+                  dimension: 72,
+                  child: EventImage(event: event, cacheWidth: 300),
                 ),
-                if (event.isOngoingAt(now))
-                  const InfoPill(
-                    label: 'Şu an sürüyor',
-                    background: WinterColors.safeSoft,
-                    border: WinterColors.safe,
-                  ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text(event.title, style: textTheme.titleLarge),
-            line(Icons.schedule_rounded, formatEventTime(event, now)),
-            line(
-              Icons.place_rounded,
-              [
-                place?.name ?? 'Yeri haritada bulunamadı',
-                if (event.locationNote.isNotEmpty) event.locationNote,
-              ].join(' · '),
-            ),
-            line(Icons.groups_rounded, event.organizer),
-            if (event.description.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Text(event.description),
-            ],
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              onPressed: place == null ? null : () => onShow(place),
-              icon: const Icon(Icons.map_rounded),
-              label: const Text('Haritada göster'),
-            ),
-            if (onRemove != null) ...[
-              const SizedBox(height: 4),
-              TextButton.icon(
-                style: TextButton.styleFrom(
-                  foregroundColor: WinterColors.hazard,
-                ),
-                onPressed: onRemove,
-                icon: const Icon(Icons.delete_outline_rounded),
-                label: const Text('Etkinliği kaldır'),
               ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      event.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      event.isOngoingAt(now)
+                          ? 'Şu an sürüyor · ${formatClock(event.endsAt)} bitiş'
+                          : formatEventTime(event, now),
+                      style: textTheme.bodySmall?.copyWith(
+                        color: event.isOngoingAt(now)
+                            ? WinterColors.safe
+                            : WinterColors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      place?.name ?? 'Yeri haritada bulunamadı',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded),
             ],
-          ],
+          ),
         ),
       ),
     );
