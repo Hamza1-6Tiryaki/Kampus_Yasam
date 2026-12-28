@@ -104,7 +104,6 @@ class GamificationCard extends ConsumerWidget {
               Text(
                 'İhbar: ${stats.totalReportCount} · '
                 'Onay: ${stats.confirmVoteCount} · '
-                'Durum: ${stats.placePulseCount} · '
                 'Yorum: ${stats.reviewCount}',
                 style: textTheme.bodySmall,
               ),

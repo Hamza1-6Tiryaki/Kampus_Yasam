@@ -126,23 +126,6 @@ class FakePlaceRepository implements PlaceRepository {
       _db._watch(() => [...?_db._reviews[placeId]]);
 
   @override
-  Future<void> submitPulse(String placeId, PlacePulse pulse) async {
-    final p = _db._places[placeId]!;
-    _db._places[placeId] = Place(
-      id: p.id,
-      name: p.name,
-      category: p.category,
-      position: p.position,
-      nodeId: p.nodeId,
-      avgRating: p.avgRating,
-      dailyMenu: p.dailyMenu,
-      hourlyEstimate: p.hourlyEstimate,
-      pulse: pulse,
-    );
-    _db._changes.add(null);
-  }
-
-  @override
   Future<void> addReview(String placeId, ReviewDraft draft) async {
     (_db._reviews[placeId] ??= []).insert(
       0,

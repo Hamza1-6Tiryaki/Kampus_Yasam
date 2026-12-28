@@ -672,63 +672,6 @@ void main() {
           totalReviews += reviews.length;
         }
         expect(totalReviews, 14);
-
-        // Ölçülmemiş durum uydurulmaz.
-        expect(places.every((p) => p.pulse == null), isTrue);
-      },
-    );
-
-    test(
-      'submitPulse anlık durumu günceller ve 45 dk sonra bayat nabzı düşürür',
-      () async {
-        var now = DateTime.utc(2026, 12, 27, 12, 0);
-        final gamification = GamificationService();
-        final session = SessionServiceImpl(userId: 'nabiz_ogrenci');
-        final repo = CampusPlaceRepository(
-          session: session,
-          clock: () => now,
-          gamification: gamification,
-        );
-        addTearDown(() {
-          repo.dispose();
-          session.dispose();
-          gamification.dispose();
-        });
-
-        repo.loadFromJsonStrings(
-          _readProjectAsset(AppConfig.seedPlacesAsset),
-          _readProjectAsset(AppConfig.seedReviewsAsset),
-        );
-
-        await repo.submitPulse(
-          'p_garaj_okuma',
-          PlacePulse(
-            updatedAt: now,
-            occupancyPercent: 25,
-            hasFreeOutlets: true,
-            isQuiet: true,
-          ),
-        );
-
-        expect(
-          gamification.statsFor('nabiz_ogrenci').points,
-          AppConfig.pointsPlacePulse,
-        );
-
-        // 44 dk sonra hâlâ taze
-        now = now.add(const Duration(minutes: 44));
-        var garaj = (await repo.watchPlaces().first).firstWhere(
-          (p) => p.id == 'p_garaj_okuma',
-        );
-        expect(garaj.pulse, isNotNull);
-        expect(garaj.pulse!.occupancyPercent, 25);
-
-        // 45 dk (PlacePulse.ttl) dolduğunda bayat nabız null döner
-        now = now.add(const Duration(minutes: 1));
-        garaj = (await repo.watchPlaces().first).firstWhere(
-          (p) => p.id == 'p_garaj_okuma',
-        );
-        expect(garaj.pulse, isNull);
       },
     );
 
@@ -879,10 +822,10 @@ void main() {
           isFalse,
         );
 
-        // Doğrulama oyu (+5) + 2 nabız (+20) + 1 yorum (+15) -> +40, toplam 80
+        // Doğrulama oyu (+5) + 3 yorum (+45) -> +50, toplam 90
         service.recordConfirmVote(uid);
-        service.recordPlacePulse(uid);
-        service.recordPlacePulse(uid);
+        service.recordReview(uid);
+        service.recordReview(uid);
         expect(
           service
               .statsFor(uid)
@@ -891,19 +834,18 @@ void main() {
         );
         service.recordReview(uid);
 
-        // Görevli çözüm bonusu (+30) -> toplam 110
+        // Görevli çözüm bonusu (+30) -> toplam 120
         service.recordStaffResolvedBonus(uid);
 
         final finalStats = service.statsFor(uid);
         final expectedPoints =
             AppConfig.pointsNewReport * 2 +
             AppConfig.pointsConfirmReport +
-            AppConfig.pointsPlacePulse * 2 +
-            AppConfig.pointsNewReview +
+            AppConfig.pointsNewReview * 3 +
             AppConfig.pointsStaffResolvedBonus;
 
         expect(finalStats.points, expectedPoints);
-        expect(finalStats.points, 110);
+        expect(finalStats.points, 120);
         expect(
           finalStats.unlockedBadgeIds,
           containsAll([
@@ -916,7 +858,7 @@ void main() {
         expect(finalStats.badges.every((b) => b.unlocked), isTrue);
         expect(history.length, greaterThanOrEqualTo(7));
         expect(history.first.points, 0);
-        expect(history.last.points, 110);
+        expect(history.last.points, 120);
       },
     );
   });

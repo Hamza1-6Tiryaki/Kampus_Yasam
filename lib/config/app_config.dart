@@ -61,7 +61,6 @@ class AppConfig {
   // --- Kampüs Puanı & 3 Temel Rozet (Altın Kesme Kuralı) ---
   static const int pointsNewReport = 20;
   static const int pointsConfirmReport = 5;
-  static const int pointsPlacePulse = 10;
   static const int pointsNewReview = 15;
   static const int pointsStaffResolvedBonus = 30;
 

@@ -120,50 +120,43 @@ void main() {
     expect(await phone.watchActive().first, hasLength(1));
   });
 
-  test('geç gelen eski mekân durumu yenisini ezmez', () async {
-    Map<String, dynamic> pulse(int percent) => {
+  test('geç gelen eski yorum listesi yenisini ezmez', () async {
+    Map<String, dynamic> review(String text) => {
+      'id': text,
       'place_id': 'ornek-kutuphane',
-      'occupancy_percent': percent,
-      'updated_at': DateTime.now().toUtc().toIso8601String(),
+      'text': text,
+      'rating': 5,
+      'tags': const <String>[],
+      'created_at': DateTime.now().toUtc().toIso8601String(),
     };
     final backend = _ManualBackend();
     final phone = LivePlaceRepository(
       FakePlaceRepository(FakeBackend()),
       backend,
     );
-    backend.changes.add(LiveTable.pulses);
+    backend.changes.add(LiveTable.reviews);
     await pumpEventQueue();
-    final [old, fresh] = backend.pending[LiveTable.pulses]!;
-    fresh.complete([pulse(90)]);
+    final [old, fresh] = backend.pending[LiveTable.reviews]!;
+    fresh.complete([review('yeni')]);
     await pumpEventQueue();
-    old.complete([pulse(10)]);
+    old.complete([review('eski')]);
     await pumpEventQueue();
-    final place = (await phone.watchPlaces().first).firstWhere(
-      (p) => p.id == 'ornek-kutuphane',
-    );
-    expect(place.pulse!.occupancyPercent, 90);
+    final reviews = await phone.watchReviews('ornek-kutuphane').first;
+    expect(reviews.single.text, 'yeni');
   });
 
-  test('mekân durumu ve yorum diğer telefonda görünür', () async {
+  test('yorum diğer telefonda görünür', () async {
     final server = LiveServer();
     LivePlaceRepository phone(String id) => LivePlaceRepository(
       FakePlaceRepository(FakeBackend()),
       LivePhone(server, id),
     );
     final phone1 = phone('a'), phone2 = phone('b');
-    await phone2.submitPulse(
-      'ornek-kutuphane',
-      PlacePulse(updatedAt: DateTime.now().toUtc(), occupancyPercent: 25),
-    );
     await phone2.addReview(
       'ornek-kutuphane',
       const ReviewDraft(text: 'Sakin', rating: 5),
     );
     await pumpEventQueue();
-    final place = (await phone1.watchPlaces().first).firstWhere(
-      (p) => p.id == 'ornek-kutuphane',
-    );
-    expect(place.pulse!.occupancyPercent, 25);
     final reviews = await phone1.watchReviews('ornek-kutuphane').first;
     expect(reviews.single.text, 'Sakin');
   });

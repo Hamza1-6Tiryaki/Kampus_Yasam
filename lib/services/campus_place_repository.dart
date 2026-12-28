@@ -15,10 +15,8 @@ import 'gamification_service.dart';
 ///   ([loadFromAssetBundle] veya saf testler için [loadFromJsonStrings]).
 /// - [ReviewDraft.maxLength] (140 karakter) kuralını ve puan aralığını (1..5)
 ///   zorunlu kılar, yeni yorum eklendikçe [Place.avgRating] değerini günceller.
-/// - [PlacePulse.ttl] (45 dk) süresi dolan nabız verilerini otomatik olarak
-///   gösterimden düşürür.
 /// - Yemekhane israf önleme ("Bugün Yemekhaneye Gideceğim") sayacını yönetir.
-/// - Mekan nabzı ve yorum aksiyonlarında [GamificationService] puanı yazar.
+/// - Yorum eklenince [GamificationService] puanı yazar.
 class CampusPlaceRepository implements PlaceRepository {
   CampusPlaceRepository({
     SessionService? session,
@@ -139,29 +137,6 @@ class CampusPlaceRepository implements PlaceRepository {
   });
 
   @override
-  Future<void> submitPulse(String placeId, PlacePulse pulse) async {
-    final existing = _places[placeId];
-    if (existing == null) {
-      throw StateError('Mekân bulunamadı: $placeId');
-    }
-
-    final normalizedPulse = PlacePulse(
-      updatedAt: pulse.updatedAt.toUtc(),
-      occupancyPercent: pulse.occupancyPercent?.clamp(0, 100),
-      hasFreeOutlets: pulse.hasFreeOutlets,
-      isQuiet: pulse.isQuiet,
-      queueMinutes: pulse.queueMinutes != null && pulse.queueMinutes! < 0
-          ? 0
-          : pulse.queueMinutes,
-    );
-
-    _places[placeId] = _copyPlace(existing, pulse: normalizedPulse);
-    _notify();
-
-    _gamification?.recordPlacePulse(_currentUserId);
-  }
-
-  @override
   Future<void> addReview(String placeId, ReviewDraft draft) async {
     final existing = _places[placeId];
     if (existing == null) {
@@ -261,45 +236,21 @@ class CampusPlaceRepository implements PlaceRepository {
     return _diningAttendanceByPlace[placeId]?.contains(entryKey) ?? false;
   }
 
-  List<Place> _snapshotPlaces() {
-    final now = _nowUtc();
-    return [for (final place in _places.values) _projectPlaceAt(place, now)];
-  }
+  List<Place> _snapshotPlaces() => [..._places.values];
 
   List<Review> _snapshotReviews(String placeId) =>
       List<Review>.unmodifiable(_reviews[placeId] ?? const []);
 
-  /// [PlacePulse.ttl] (45 dk) süresini aşan nabız bilgisini null döndürür.
-  Place _projectPlaceAt(Place place, DateTime now) {
-    final pulse = place.pulse;
-    if (pulse == null || pulse.isFreshAt(now)) {
-      return place;
-    }
-    return Place(
-      id: place.id,
-      name: place.name,
-      category: place.category,
-      position: place.position,
-      nodeId: place.nodeId,
-      avgRating: place.avgRating,
-      dailyMenu: place.dailyMenu,
-      hourlyEstimate: place.hourlyEstimate,
-      pulse: null,
-    );
-  }
-
-  Place _copyPlace(Place source, {double? avgRating, PlacePulse? pulse}) =>
-      Place(
-        id: source.id,
-        name: source.name,
-        category: source.category,
-        position: source.position,
-        nodeId: source.nodeId,
-        avgRating: avgRating ?? source.avgRating,
-        dailyMenu: source.dailyMenu,
-        hourlyEstimate: source.hourlyEstimate,
-        pulse: pulse ?? source.pulse,
-      );
+  Place _copyPlace(Place source, {double? avgRating}) => Place(
+    id: source.id,
+    name: source.name,
+    category: source.category,
+    position: source.position,
+    nodeId: source.nodeId,
+    avgRating: avgRating ?? source.avgRating,
+    dailyMenu: source.dailyMenu,
+    hourlyEstimate: source.hourlyEstimate,
+  );
 
   static String _dayKey(DateTime utc) {
     final y = utc.year.toString().padLeft(4, '0');
@@ -314,21 +265,6 @@ class CampusPlaceRepository implements PlaceRepository {
       (c) => c.name == categoryName,
       orElse: () => PlaceCategory.building,
     );
-
-    PlacePulse? pulse;
-    final rawPulse = json['pulse'];
-    if (rawPulse is Map<String, dynamic>) {
-      final updatedAtRaw = rawPulse['updatedAt'] as String?;
-      if (updatedAtRaw != null && updatedAtRaw.isNotEmpty) {
-        pulse = PlacePulse(
-          updatedAt: DateTime.parse(updatedAtRaw).toUtc(),
-          occupancyPercent: (rawPulse['occupancyPercent'] as num?)?.toInt(),
-          hasFreeOutlets: rawPulse['hasFreeOutlets'] as bool?,
-          isQuiet: rawPulse['isQuiet'] as bool?,
-          queueMinutes: (rawPulse['queueMinutes'] as num?)?.toInt(),
-        );
-      }
-    }
 
     return Place(
       id: json['id'] as String,
@@ -348,7 +284,6 @@ class CampusPlaceRepository implements PlaceRepository {
         for (final item in (json['hourlyEstimate'] as List? ?? const []))
           (item as num).toInt(),
       ],
-      pulse: pulse,
     );
   }
 

@@ -120,27 +120,6 @@ class ReportDraft {
   );
 }
 
-/// Mekânın anlık durumu. Bilinmeyen alan null kalır.
-class PlacePulse {
-  const PlacePulse({
-    required this.updatedAt,
-    this.occupancyPercent,
-    this.hasFreeOutlets,
-    this.isQuiet,
-    this.queueMinutes,
-  });
-
-  static const ttl = Duration(minutes: 45);
-
-  final DateTime updatedAt;
-  final int? occupancyPercent;
-  final bool? hasFreeOutlets;
-  final bool? isQuiet;
-  final int? queueMinutes;
-
-  bool isFreshAt(DateTime now) => now.difference(updatedAt) < ttl;
-}
-
 class Place {
   const Place({
     required this.id,
@@ -151,7 +130,6 @@ class Place {
     this.avgRating,
     this.dailyMenu = const [],
     this.hourlyEstimate = const [],
-    this.pulse,
   });
 
   final String id;
@@ -166,7 +144,6 @@ class Place {
 
   /// Boş ya da 24 elemanlı, yüzde cinsinden tahmini doluluk.
   final List<int> hourlyEstimate;
-  final PlacePulse? pulse;
 }
 
 class Review {

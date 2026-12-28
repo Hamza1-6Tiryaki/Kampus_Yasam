@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/providers.dart';
 import 'ui/screens/auth_screen.dart';
-import 'ui/screens/home_screen.dart';
+import 'ui/screens/main_screen.dart';
 import 'ui/theme/winter_theme.dart';
 
 class KampusYasamApp extends ConsumerWidget {
@@ -18,8 +19,12 @@ class KampusYasamApp extends ConsumerWidget {
       title: 'Kampüs Yaşam',
       debugShowCheckedModeBanner: false,
       theme: winterTheme(),
+      // Takvim ve saat seçici de Türkçe olsun.
+      locale: const Locale('tr'),
+      supportedLocales: const [Locale('tr')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: !hasAccounts || account.valueOrNull != null
-          ? const HomeScreen()
+          ? const MainScreen()
           : account.isLoading
           ? const Scaffold()
           : const AuthScreen(),

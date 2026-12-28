@@ -25,7 +25,6 @@ abstract interface class ReportRepository {
 abstract interface class PlaceRepository {
   Stream<List<Place>> watchPlaces();
   Stream<List<Review>> watchReviews(String placeId);
-  Future<void> submitPulse(String placeId, PlacePulse pulse);
   Future<void> addReview(String placeId, ReviewDraft draft);
 }
 

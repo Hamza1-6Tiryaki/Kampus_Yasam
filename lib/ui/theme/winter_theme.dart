@@ -183,6 +183,26 @@ ThemeData winterTheme() {
       ),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
     ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: WinterColors.surface,
+      surfaceTintColor: Colors.transparent,
+      indicatorColor: WinterColors.primary,
+      height: 68,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (states) => IconThemeData(
+          color: states.contains(WidgetState.selected)
+              ? Colors.white
+              : WinterColors.ink,
+        ),
+      ),
+      labelTextStyle: WidgetStateProperty.all(
+        const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: WinterColors.ink,
+        ),
+      ),
+    ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
@@ -220,6 +240,7 @@ MapStyle campusMapStyle(BuildContext context) => MapStyle(
   placeMarker: (context, place) => _PlacePin(place: place),
   reportMarker: (context, report) => _ReportPin(report: report),
   userMarker: (context) => const _UserLocationPin(),
+  eventMarker: (context, event) => _EventPin(event: event),
   markerSize: const Size.square(48),
 );
 
@@ -408,6 +429,41 @@ class _StairsPin extends StatelessWidget {
         child: const Icon(
           Icons.stairs_rounded,
           color: WinterColors.hazard,
+          size: 24,
+        ),
+      ),
+    ),
+  );
+}
+
+class _EventPin extends StatelessWidget {
+  const _EventPin({required this.event});
+
+  final CampusEvent event;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: 'Etkinlik: ${event.title}',
+    child: Center(
+      child: Container(
+        width: 46,
+        height: 46,
+        decoration: BoxDecoration(
+          color: WinterColors.pending,
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 3),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x880E1B2A),
+              blurRadius: 6,
+              offset: Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Icon(
+          eventCategoryIcon(event.category),
+          color: Colors.white,
           size: 24,
         ),
       ),

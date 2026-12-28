@@ -28,7 +28,6 @@ void main() {
                 hazardReportCount: 1,
                 totalReportCount: 1,
                 confirmVoteCount: 1,
-                placePulseCount: 2,
                 reviewCount: 1,
               ),
             ),

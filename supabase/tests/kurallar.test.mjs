@@ -113,7 +113,6 @@ await test('geçersiz değerler ve kampüs dışı reddedilir', async () => {
     await assert.rejects(as(phone1, `select public.submit_report(${args})`), /check constraint/, args);
   }
   await assert.rejects(as(phone1, `select public.add_review('p', $1, 5)`, ['ş'.repeat(141)]), /check constraint/);
-  await assert.rejects(as(phone1, `select public.submit_pulse('p', 150)`), /check constraint/);
 });
 await test('misafir ve üniversite dışı hesap okur ama yazamaz', async () => {
   const r = await report(phone1);
@@ -121,7 +120,7 @@ await test('misafir ve üniversite dışı hesap okur ama yazamaz', async () => 
     assert.equal((await as(user, 'select id from public.reports where id = $1', [r])).length, 1);
     await assert.rejects(report(user), /üniversite e-postan/);
     await assert.rejects(vote(user, r, true), /üniversite e-postan/);
-    await assert.rejects(as(user, `select public.submit_pulse('p', 10)`), /üniversite e-postan/);
+    await assert.rejects(as(user, `select public.submit_request('request', 'other', null, 'uzun bir metin')`), /üniversite e-postan/);
     await assert.rejects(as(user, `select public.add_review('p', 'x', 5)`), /üniversite e-postan/);
     await assert.rejects(as(user, 'select public.resolve_report($1)', [r]), /üniversite e-postan/);
   }
@@ -297,11 +296,53 @@ await test('eski oylar geçişte korunur', async () => {
   await old.exec(readFileSync(new URL(files.find((f) => f.startsWith('0005')), folder), 'utf8'));
   assert.equal((await old.query('select * from public.report_votes')).rows.length, 2);
 });
-await test('mekân durumu güncellenir', async () => {
-  await as(phone1, `select public.submit_pulse('p_fuat_sezgin', 90, false)`);
-  await as(phone2, `select public.submit_pulse('p_fuat_sezgin', 25)`);
-  const rows = await as(phone3, 'select * from public.place_pulses');
-  assert.deepEqual([rows.length, rows[0].occupancy_percent, rows[0].has_free_outlets], [1, 25, null]);
+await test('mekân durumu bildirimi kapalıdır', async () => {
+  await assert.rejects(as(phone1, `select public.submit_pulse('p', 10)`), /permission denied/);
+});
+const event = (user, start = '1 hour', end = '3 hours', place = 'p_fuat_sezgin') => as(user,
+  `select public.publish_event(' Konser ', '', 'culture', $1, 'Salon', 'Müzik Topluluğu',
+    now() + $2::interval, now() + $3::interval) as id`, [place, start, end]);
+await test('etkinliği yalnızca görevli ekler ve kaldırır, herkes görür', async () => {
+  await assert.rejects(event(phone1), /görevli/);
+  const [{ id: e }] = await event(staff);
+  const seen = await as(phone1, 'select id, title from public.events');
+  assert.deepEqual(seen, [{ id: e, title: 'Konser' }]);
+  await assert.rejects(as(phone1, 'select created_by from public.events'), /permission denied/);
+  await assert.rejects(as(phone1, 'delete from public.events'), /permission denied/);
+  await assert.rejects(as(phone1, 'select public.delete_event($1)', [e]), /görevli/);
+  await assert.rejects(as(null, 'select id from public.events', [], 'anon'), /permission denied/);
+  await assert.rejects(event(staff, '-3 hours', '-1 hour'), /geçmiş/);
+  await assert.rejects(event(staff, '3 hours', '1 hour'), /check constraint/);
+  await assert.rejects(event(staff, '1 hour', '15 days 2 hours'), /check constraint/);
+  await as(staff, 'select public.delete_event($1)', [e]);
+  assert.equal((await as(phone1, 'select id from public.events')).length, 0);
+});
+await test('başvuruyu sahibi ve görevli okur, kimlik görünmez, yanıt ulaşır', async () => {
+  const submit = (user, text = 'Kalorifer yanmıyor.') => as(user,
+    `select public.submit_request('complaint', 'heating', 'p_fuat_sezgin', $1) as id`, [text]);
+  const list = (user) => as(user, 'select * from public.list_requests()');
+  const answer = (user, r, status, reply = '') =>
+    as(user, 'select public.answer_request($1, $2, $3)', [r, status, reply]);
+  const [{ id: r }] = await submit(phone1);
+  assert.equal((await list(phone2)).length, 0);
+  assert.equal((await list(phone1))[0].is_mine, true);
+  const [seen] = await list(staff);
+  assert.equal(seen.is_mine, false);
+  assert.ok(!('created_by' in seen));
+  for (const user of [phone1, staff]) {
+    await assert.rejects(as(user, 'select * from public.requests'), /permission denied/);
+  }
+  await assert.rejects(as(null, 'select * from public.list_requests()', [], 'anon'), /permission denied/);
+  await assert.rejects(answer(phone1, r, 'done'), /görevli/);
+  await assert.rejects(answer(staff, r, 'declined', '  '), /neden/);
+  await assert.rejects(answer(staff, r, 'yok'), /check constraint/);
+  await answer(staff, r, 'done', 'Onarıldı');
+  const [mine] = await list(phone1);
+  assert.deepEqual([mine.status, mine.reply], ['done', 'Onarıldı']);
+  await assert.rejects(submit(phone1, ' kısa      '), /check constraint/);
+  for (let i = 0; i < 4; i++) await submit(phone1);
+  await assert.rejects(submit(phone1), /en fazla 5/);
+  assert.equal((await list(staff)).at(-1).id, r, 'kapanan başvuru sona iner');
 });
 await test('10 dakikada 10 ihbardan fazlası engellenir', async () => {
   for (let i = 0; i < 10; i++) await report(staff);
@@ -323,7 +364,6 @@ await test('kampüs puanı gerçek katkılardan sunucuda hesaplanır', async () 
 
   const r = await report(puan1, 'ice'); // +20
   await vote(puan2, r, true); // puan2 +5 (başkasının ihbarını doğruladı)
-  await as(puan1, `select public.submit_pulse('p_fuat_sezgin', 65, true)`); // +10
   await as(puan1, `select public.add_review('p_fuat_sezgin', 'Sıcak ve sakin', 5)`); // +15
   await as(staff, 'select public.resolve_report($1)', [r]); // puan1 +30 görevli bonusu
 
@@ -338,7 +378,7 @@ await test('kampüs puanı gerçek katkılardan sunucuda hesaplanır', async () 
       stats1.reviewCount,
       stats1.staffResolvedBonusCount,
     ],
-    [75, 1, 1, 0, 1, 1, 1],
+    [65, 1, 1, 0, 0, 1, 1],
   );
 
   const stats2 = (await as(puan2, 'select public.my_gamification_stats() as s'))[0].s;

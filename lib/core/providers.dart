@@ -122,6 +122,40 @@ final placeRepositoryProvider = Provider<PlaceRepository>((ref) {
   return local;
 });
 
+final _localCommunityProvider = Provider<LocalCommunity>((ref) {
+  final local = LocalCommunity(
+    isStaff: () => ref.read(accountRoleProvider) == UserRole.staff,
+  );
+  ref.onDispose(local.dispose);
+  return local;
+});
+
+final eventRepositoryProvider = Provider<EventRepository>((ref) {
+  final backend = ref.watch(liveBackendProvider);
+  if (backend == null) return ref.watch(_localCommunityProvider);
+  final repository = LiveEventRepository(backend);
+  ref.onDispose(repository.dispose);
+  return repository;
+});
+
+final requestRepositoryProvider = Provider<RequestRepository>((ref) {
+  final backend = ref.watch(liveBackendProvider);
+  if (backend == null) return ref.watch(_localCommunityProvider);
+  // Hesap değişince öncekinin başvuruları telefonda kalmasın.
+  ref.watch(accountProvider);
+  final repository = LiveRequestRepository(backend);
+  ref.onDispose(repository.dispose);
+  return repository;
+});
+
+final eventsProvider = StreamProvider<List<CampusEvent>>(
+  (ref) => ref.watch(eventRepositoryProvider).watchEvents(),
+);
+
+final requestsProvider = StreamProvider<List<CampusRequest>>(
+  (ref) => ref.watch(requestRepositoryProvider).watchRequests(),
+);
+
 /// Kamera ve cihaz içi filtre; hiçbir şey göndermez.
 final photoFilterProvider = Provider<PhotoCapture>(
   (ref) => MlPhotoCapture(
@@ -177,6 +211,17 @@ final ringNetworkProvider = FutureProvider<BusNetwork>((ref) async {
 
 /// Güzergâhı haritada açık olan hat.
 final selectedBusLineProvider = StateProvider<BusLine?>((ref) => null);
+
+/// Etkinlikler sayfasından "Haritada göster" denen etkinlik. Aynı etkinliğe
+/// yeniden dokununca harita yine oraya gitsin diye eşitliği tanımlı değildir.
+class ShownEvent {
+  ShownEvent(this.event, this.place);
+
+  final CampusEvent event;
+  final Place place;
+}
+
+final shownEventProvider = StateProvider<ShownEvent?>((ref) => null);
 
 final reportsProvider = StreamProvider<List<Report>>(
   (ref) => ref.watch(reportRepositoryProvider).watchActive(),

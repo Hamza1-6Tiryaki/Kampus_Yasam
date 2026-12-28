@@ -23,7 +23,6 @@ class GamificationStatsLoader {
         hazardReportCount: _asInt(raw['hazardReportCount']),
         totalReportCount: _asInt(raw['totalReportCount']),
         confirmVoteCount: _asInt(raw['confirmVoteCount']),
-        placePulseCount: _asInt(raw['placePulseCount']),
         reviewCount: _asInt(raw['reviewCount']),
         staffResolvedBonusCount: _asInt(raw['staffResolvedBonusCount']),
       );

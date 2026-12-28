@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'community.dart';
 import 'models.dart';
 
 /// Haritanın görünümü. Değerleri Antigravity (lib/ui/) üretir,
@@ -16,6 +17,7 @@ class MapStyle {
     required this.placeMarker,
     required this.reportMarker,
     required this.userMarker,
+    this.eventMarker = _noEventMarker,
     this.markerSize = const Size.square(48),
     this.buildingColor = const Color(0xFFE3D9CF),
     this.roadColor = const Color(0xFFFFFFFF),
@@ -43,6 +45,7 @@ class MapStyle {
   final Widget Function(BuildContext context, Place place) placeMarker;
   final Widget Function(BuildContext context, Report report) reportMarker;
   final WidgetBuilder userMarker;
+  final Widget Function(BuildContext context, CampusEvent event) eventMarker;
   final Size markerSize;
 
   /// Karo yokken çizilen zeminin renkleri.
@@ -55,4 +58,7 @@ class MapStyle {
 
   /// Onay bekleyen ihbarların toplu balonu.
   final Color pendingColor;
+
+  static Widget _noEventMarker(BuildContext _, CampusEvent _) =>
+      const SizedBox.shrink();
 }

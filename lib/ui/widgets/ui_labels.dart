@@ -101,3 +101,99 @@ IconData travelModeIcon(TravelMode mode) => switch (mode) {
   TravelMode.ring => Icons.airport_shuttle_rounded,
   TravelMode.bus => Icons.directions_bus_rounded,
 };
+
+String eventCategoryLabel(EventCategory category) => switch (category) {
+  EventCategory.culture => 'Kültür ve sanat',
+  EventCategory.sport => 'Spor',
+  EventCategory.academic => 'Akademik',
+  EventCategory.career => 'Kariyer',
+  EventCategory.community => 'Topluluk',
+  EventCategory.other => 'Diğer',
+};
+
+IconData eventCategoryIcon(EventCategory category) => switch (category) {
+  EventCategory.culture => Icons.theater_comedy_rounded,
+  EventCategory.sport => Icons.sports_basketball_rounded,
+  EventCategory.academic => Icons.school_rounded,
+  EventCategory.career => Icons.work_rounded,
+  EventCategory.community => Icons.groups_rounded,
+  EventCategory.other => Icons.event_rounded,
+};
+
+String requestKindLabel(RequestKind kind) => switch (kind) {
+  RequestKind.complaint => 'Şikâyet',
+  RequestKind.request => 'Talep',
+};
+
+String requestCategoryLabel(RequestCategory category) => switch (category) {
+  RequestCategory.building => 'Bina ve derslik',
+  RequestCategory.cleaning => 'Temizlik',
+  RequestCategory.heating => 'Isınma',
+  RequestCategory.dining => 'Yemekhane',
+  RequestCategory.transport => 'Ulaşım',
+  RequestCategory.safety => 'Güvenlik',
+  RequestCategory.other => 'Diğer',
+};
+
+String requestStatusLabel(RequestStatus status) => switch (status) {
+  RequestStatus.received => 'Alındı',
+  RequestStatus.inReview => 'İnceleniyor',
+  RequestStatus.done => 'Çözüldü',
+  RequestStatus.declined => 'Yapılamadı',
+};
+
+const _months = [
+  'Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', //
+  'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara',
+];
+
+/// Telefonun saatine göre: "3 Oca".
+String formatDay(DateTime time) {
+  final local = time.toLocal();
+  return '${local.day} ${_months[local.month - 1]}';
+}
+
+String formatClock(DateTime time) {
+  final local = time.toLocal();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${two(local.hour)}:${two(local.minute)}';
+}
+
+/// "Bugün 14:00 - 16:00" ya da "3 Oca 09:00 - 5 Oca 17:00".
+String formatEventTime(CampusEvent event, DateTime now) {
+  final start = DateUtils.dateOnly(event.startsAt.toLocal());
+  final today = DateUtils.dateOnly(now.toLocal());
+  String day(DateTime date, DateTime time) => switch (DateTime.utc(
+    date.year,
+    date.month,
+    date.day,
+  ).difference(DateTime.utc(today.year, today.month, today.day)).inDays) {
+    0 => 'Bugün',
+    1 => 'Yarın',
+    _ => formatDay(time),
+  };
+  final end = DateUtils.dateOnly(event.endsAt.toLocal());
+  return '${day(start, event.startsAt)} ${formatClock(event.startsAt)} - '
+      '${start == end ? '' : '${day(end, event.endsAt)} '}'
+      '${formatClock(event.endsAt)}';
+}
+
+/// Aramada büyük/küçük harf ve Türkçe karakter farkı gözetilmez:
+/// "muhendislik" yazan "Mühendislik"i bulur.
+String foldTurkish(String input) {
+  const plain = {
+    'ı': 'i',
+    'ö': 'o',
+    'ü': 'u',
+    'ş': 's',
+    'ç': 'c',
+    'ğ': 'g',
+    'â': 'a',
+    'î': 'i',
+    'û': 'u',
+  };
+  return input
+      .replaceAll('İ', 'i')
+      .toLowerCase()
+      .replaceAllMapped(RegExp('[ıöüşçğâîû]'), (m) => plain[m[0]]!);
+}

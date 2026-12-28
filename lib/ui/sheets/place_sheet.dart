@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -21,69 +19,13 @@ class PlaceSheet extends ConsumerStatefulWidget {
 class _PlaceSheetState extends ConsumerState<PlaceSheet> {
   final _reviewController = TextEditingController();
   int _rating = 5;
-  bool? _hasFreeOutlets;
-  bool? _isQuiet;
-  int? _queueMinutes;
-  bool _submittingPulse = false;
   bool _submittingReview = false;
   String? _feedback;
 
-  late final Timer _freshnessTimer;
-
-  @override
-  void initState() {
-    super.initState();
-    // Kart açıkken süresi dolan bilgi "Canlı" görünmesin.
-    _freshnessTimer = Timer.periodic(
-      const Duration(minutes: 1),
-      (_) => setState(() {}),
-    );
-  }
-
   @override
   void dispose() {
-    _freshnessTimer.cancel();
     _reviewController.dispose();
     super.dispose();
-  }
-
-  bool get _hasPulseSelection =>
-      _hasFreeOutlets != null || _isQuiet != null || _queueMinutes != null;
-
-  Future<void> _submitPulse(String placeId) async {
-    if (!_hasPulseSelection || _submittingPulse) return;
-    if (!await ensureMember(context, ref) || !mounted) return;
-    setState(() {
-      _submittingPulse = true;
-      _feedback = null;
-    });
-    try {
-      await ref
-          .read(placeRepositoryProvider)
-          .submitPulse(
-            placeId,
-            PlacePulse(
-              updatedAt: DateTime.now().toUtc(),
-              hasFreeOutlets: _hasFreeOutlets,
-              isQuiet: _isQuiet,
-              queueMinutes: _queueMinutes,
-            ),
-          );
-      if (mounted) {
-        setState(() {
-          _hasFreeOutlets = null;
-          _isQuiet = null;
-          _queueMinutes = null;
-          _feedback = 'Mekân durumu güncellendi.';
-        });
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() => _feedback = 'Durum gönderilemedi.');
-      }
-    } finally {
-      if (mounted) setState(() => _submittingPulse = false);
-    }
   }
 
   Future<void> _submitReview(String placeId) async {
@@ -128,24 +70,12 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
     final reviews = reviewsAsync.valueOrNull ?? const <Review>[];
 
     final nowUtc = DateTime.now().toUtc();
-    final pulse = place.pulse;
-    final isFresh = pulse != null && pulse.isFreshAt(nowUtc);
     final double? displayRating =
         place.avgRating ??
         (reviews.isEmpty
             ? null
             : reviews.map((r) => r.rating).reduce((a, b) => a + b) /
                   reviews.length);
-
-    final outletsText = isFresh && pulse.hasFreeOutlets != null
-        ? (pulse.hasFreeOutlets! ? 'Var' : 'Yok')
-        : 'Bilgi yok';
-    final quietText = isFresh && pulse.isQuiet != null
-        ? (pulse.isQuiet! ? 'Sessiz' : 'Gürültülü')
-        : 'Bilgi yok';
-    final queueText = isFresh && pulse.queueMinutes != null
-        ? (pulse.queueMinutes == 0 ? 'Yok' : '${pulse.queueMinutes} dk')
-        : 'Bilgi yok';
 
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final maxHeight = MediaQuery.sizeOf(context).height * 0.88;
@@ -240,140 +170,8 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
               ),
               const SizedBox(height: 16),
             ],
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(
-                  'Mekân durumu',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                if (isFresh)
-                  _TagPill(
-                    icon: Icons.bolt_rounded,
-                    label:
-                        'Canlı · ${formatRelativeTime(pulse.updatedAt, nowUtc)}',
-                    background: WinterColors.safeSoft,
-                    border: WinterColors.safe,
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                _MetricTile(
-                  label: 'Priz',
-                  value: outletsText,
-                  badge: isFresh && pulse.hasFreeOutlets != null
-                      ? 'Canlı'
-                      : null,
-                  icon: Icons.power_rounded,
-                ),
-                _MetricTile(
-                  label: 'Sessizlik',
-                  value: quietText,
-                  badge: isFresh && pulse.isQuiet != null ? 'Canlı' : null,
-                  icon: Icons.volume_off_rounded,
-                ),
-                _MetricTile(
-                  label: 'Kuyruk',
-                  value: queueText,
-                  badge: isFresh && pulse.queueMinutes != null ? 'Canlı' : null,
-                  icon: Icons.schedule_rounded,
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Hızlı durum bildir',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Bir seçeneğe dokun, ardından gönder.',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                _QuickChip(
-                  label: 'Priz var',
-                  selected: _hasFreeOutlets == true,
-                  onTap: () => setState(
-                    () =>
-                        _hasFreeOutlets = _hasFreeOutlets == true ? null : true,
-                  ),
-                ),
-                _QuickChip(
-                  label: 'Priz yok',
-                  selected: _hasFreeOutlets == false,
-                  onTap: () => setState(
-                    () => _hasFreeOutlets = _hasFreeOutlets == false
-                        ? null
-                        : false,
-                  ),
-                ),
-                _QuickChip(
-                  label: 'Sessiz',
-                  selected: _isQuiet == true,
-                  onTap: () =>
-                      setState(() => _isQuiet = _isQuiet == true ? null : true),
-                ),
-                _QuickChip(
-                  label: 'Gürültülü',
-                  selected: _isQuiet == false,
-                  onTap: () => setState(
-                    () => _isQuiet = _isQuiet == false ? null : false,
-                  ),
-                ),
-                _QuickChip(
-                  label: 'Kuyruk yok',
-                  selected: _queueMinutes == 0,
-                  onTap: () => setState(
-                    () => _queueMinutes = _queueMinutes == 0 ? null : 0,
-                  ),
-                ),
-                _QuickChip(
-                  label: '10 dk kuyruk',
-                  selected: _queueMinutes == 10,
-                  onTap: () => setState(
-                    () => _queueMinutes = _queueMinutes == 10 ? null : 10,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              onPressed: _hasPulseSelection && !_submittingPulse
-                  ? () => _submitPulse(place.id)
-                  : null,
-              icon: const Icon(Icons.send_rounded),
-              label: Text(
-                _submittingPulse ? 'Gönderiliyor...' : 'Durumu gönder',
-              ),
-            ),
-            if (_feedback != null) ...[
-              const SizedBox(height: 8),
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  _feedback!,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: WinterColors.primary,
-                  ),
-                ),
-              ),
-            ],
             if (place.dailyMenu.isNotEmpty ||
                 place.category == PlaceCategory.dining) ...[
-              const SizedBox(height: 16),
               Text(
                 'Günün menüsü',
                 style: Theme.of(context).textTheme.titleMedium,
@@ -406,28 +204,29 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
                     ],
                   ),
                 ),
+              const SizedBox(height: 16),
             ],
-            const SizedBox(height: 16),
             Text('Yorum ekle', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 6),
             Wrap(
               spacing: 2,
               children: [
                 for (var star = 1; star <= 5; star++)
-                  Semantics(
-                    button: true,
-                    selected: _rating == star,
-                    label: '$star yıldız',
-                    child: IconButton(
-                      onPressed: () => setState(() => _rating = star),
-                      icon: Icon(
-                        star <= _rating
-                            ? Icons.star_rounded
-                            : Icons.star_border_rounded,
-                        color: star <= _rating
-                            ? WinterColors.pending
-                            : WinterColors.inkMuted,
-                        size: 28,
+                  MergeSemantics(
+                    child: Semantics(
+                      selected: _rating == star,
+                      child: IconButton(
+                        tooltip: '$star yıldız',
+                        onPressed: () => setState(() => _rating = star),
+                        icon: Icon(
+                          star <= _rating
+                              ? Icons.star_rounded
+                              : Icons.star_border_rounded,
+                          color: star <= _rating
+                              ? WinterColors.pending
+                              : WinterColors.inkMuted,
+                          size: 28,
+                        ),
                       ),
                     ),
                   ),
@@ -452,6 +251,19 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
                 _submittingReview ? 'Kaydediliyor...' : 'Yorumu paylaş',
               ),
             ),
+            if (_feedback != null) ...[
+              const SizedBox(height: 8),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  _feedback!,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: WinterColors.primary,
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             Text(
               'Yorumlar (${reviews.length})',
@@ -523,95 +335,6 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
   }
 }
 
-class _MetricTile extends StatelessWidget {
-  const _MetricTile({
-    required this.label,
-    required this.value,
-    required this.icon,
-    this.badge,
-  });
-
-  final String label;
-  final String value;
-  final IconData icon;
-  final String? badge;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: '$label: $value${badge != null ? ', $badge' : ''}',
-    child: Container(
-      constraints: const BoxConstraints(minWidth: 140),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: WinterColors.snowSurface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: WinterColors.border, width: 1.2),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 16, color: WinterColors.inkMuted),
-              const SizedBox(width: 4),
-              Flexible(
-                child: Text(
-                  label,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Wrap(
-            spacing: 6,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  color: WinterColors.ink,
-                ),
-              ),
-              if (badge != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: badge == 'Canlı'
-                        ? WinterColors.safeSoft
-                        : WinterColors.pendingSoft,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: badge == 'Canlı'
-                          ? WinterColors.safe
-                          : WinterColors.pending,
-                    ),
-                  ),
-                  child: Text(
-                    badge!,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      color: WinterColors.ink,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
 class _TagPill extends StatelessWidget {
   const _TagPill({
     required this.icon,
@@ -649,52 +372,6 @@ class _TagPill extends StatelessWidget {
           ),
         ),
       ],
-    ),
-  );
-}
-
-class _QuickChip extends StatelessWidget {
-  const _QuickChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    selected: selected,
-    label: label,
-    child: Material(
-      color: selected ? WinterColors.primary : WinterColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: selected ? WinterColors.primary : WinterColors.border,
-          width: 1.5,
-        ),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            child: Text(
-              label,
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: selected ? Colors.white : WinterColors.ink,
-              ),
-            ),
-          ),
-        ),
-      ),
     ),
   );
 }

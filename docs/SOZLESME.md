@@ -10,8 +10,10 @@ Beklenen davranışın örneği `test/support/fake_services.dart`, testi `test/c
 
 - `confirmCount` farklı kullanıcı sayısıdır ve ihbarı açan kişiyle 1'den başlar. 2 olunca ihbar doğrulanır.
 - 2 farklı kullanıcı "Temizlendi" derse ihbar kapanır.
-- Zamanlar UTC'dir. Süreler: ring 10 dk, mekân durumu 45 dk, tehlike ve arıza 12 saat.
+- Zamanlar UTC'dir. Süreler: ring 10 dk; tehlike ve arıza 4 saat, ikinci kişi onaylayınca 12 saat.
 - Görevli yetkisi, tek oy ve süre kuralları sunucuda uygulanır (`supabase/migrations/`).
+- Etkinlikleri yalnızca görevli ekler. Şikâyet ve talebi yalnızca gönderen ve görevliler okur;
+  uygulama görevliye gönderenin kimliğini göstermez (`0011_etkinlik_ve_basvuru.sql`).
 - `supabase.env.json` depoya eklenmez; ekip içinde ayrıca paylaşılır.
 
 ### Supabase
@@ -34,7 +36,7 @@ Telefonlar arası senkron Supabase ile yapılır. Ayar verilmezse uygulama çal�
 
 - Şifre ve onay e-postası yoktur; kullanıcı üniversite e-postasını profiline yazar (`set_profile_email`).
   Adresin gerçekten o kişiye ait olduğu doğrulanmaz, jüriye doğrulanıyor denmemeli.
-- Misafir haritaya bakar ve rota alır. İhbar, oy, mekân durumu ve yorum `@ogr.atauni.edu.tr` ya da
+- Misafir haritaya bakar ve rota alır. İhbar, oy, yorum ve başvuru `@ogr.atauni.edu.tr` ya da
   `@atauni.edu.tr` adresi ister; bunu sunucu da denetler. `staff` tablosundakiler muaftır.
 - Oylar e-postaya bağlıdır (`0005_kisi_basina_tek_oy.sql`): çıkıp aynı adresle girmek, adresi sonradan
   değiştirmek ya da `ad+etiket@` yazmak ikinci oy vermez. Uydurma ikinci bir adres hâlâ mümkündür.

@@ -95,6 +95,9 @@ class _CampusMapState extends ConsumerState<CampusMap> {
     ref.listen(selectedBusLineProvider, (_, line) {
       if (line != null && line.path.length > 1) _frame(line.path);
     });
+    ref.listen(shownEventProvider, (_, shown) {
+      if (shown != null) _controller.move(shown.place.position, 17);
+    });
     ref.listen(travelModeProvider, (_, mode) {
       final plans = ref.read(transitPlansProvider).valueOrNull ?? const {};
       final points = mode == TravelMode.walk
@@ -320,6 +323,12 @@ class _CampusMapState extends ConsumerState<CampusMap> {
                   style.placeMarker(context, place),
                   () => onPlaceTap(place),
                 ),
+            if (ref.watch(shownEventProvider) case final shown?)
+              marker(
+                shown.place.position,
+                style.eventMarker(context, shown.event),
+                () => onPlaceTap(shown.place),
+              ),
             for (final blocker in blockers)
               if (blocker.kind == BlockerKind.stairs)
                 marker(

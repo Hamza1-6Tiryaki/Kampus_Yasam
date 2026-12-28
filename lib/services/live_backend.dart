@@ -4,7 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../contracts/contracts.dart';
 
-enum LiveTable { reports, pulses, reviews }
+enum LiveTable { reports, reviews, events, requests }
 
 /// Telefonların ortak verisi. Kurallar (2 kişi onayı, görevli yetkisi, süreler)
 /// sunucudadır: supabase/migrations/.
@@ -62,10 +62,10 @@ class SupabaseBackend implements LiveBackend {
     // Beklerken kullanıcı yeniden değişmiş olabilir.
     if (session == null || session.user.id != _channelUserId) return;
     _refreshAll();
+    // Etkinlik ve başvurular burada yok; onları zamanlayıcı tazeler.
     var channel = _client.channel('kampus');
     for (final (name, table) in const [
       ('reports', LiveTable.reports),
-      ('place_pulses', LiveTable.pulses),
       ('reviews', LiveTable.reviews),
     ]) {
       channel = channel.onPostgresChanges(
@@ -126,13 +126,26 @@ class SupabaseBackend implements LiveBackend {
             .gt('expires_at', DateTime.now().toUtc().toIso8601String())
             .order('created_at', ascending: false)
             .limit(500),
-      LiveTable.pulses => _client.from('place_pulses').select(),
       LiveTable.reviews =>
         _client
             .from('reviews')
             .select('id, place_id, text, rating, tags, created_at')
             .order('created_at', ascending: false)
             .limit(300),
+      LiveTable.events =>
+        _client
+            .from('events')
+            .select(
+              'id, title, description, category, place_id, location_note, '
+              'organizer, starts_at, ends_at',
+            )
+            .gt('ends_at', DateTime.now().toUtc().toIso8601String())
+            .order('starts_at')
+            .limit(100),
+      // Kimin ne yazdığını göstermeden, izin verilenleri döndürür.
+      LiveTable.requests => _client.rpc<List<Map<String, dynamic>>>(
+        'list_requests',
+      ),
     },
   );
 

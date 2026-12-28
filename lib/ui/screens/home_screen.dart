@@ -12,6 +12,7 @@ import '../sheets/place_sheet.dart';
 import '../sheets/report_detail_sheet.dart';
 import '../sheets/report_sheet.dart';
 import '../theme/winter_theme.dart';
+import '../widgets/community_widgets.dart';
 import '../widgets/member_gate.dart';
 import '../widgets/route_panel.dart';
 import '../widgets/ui_labels.dart';
@@ -135,27 +136,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   List<Place> _filterPlaces(List<Place> places) {
-    final needle = _foldTurkish(_query.trim());
+    final needle = foldTurkish(_query.trim());
     if (needle.isEmpty) return const [];
     return [
       for (final place in places)
-        if (_foldTurkish(place.name).contains(needle) ||
-            _foldTurkish(placeCategoryLabel(place.category)).contains(needle))
+        if (foldTurkish(place.name).contains(needle) ||
+            foldTurkish(placeCategoryLabel(place.category)).contains(needle))
           place,
     ];
   }
 
   /// Hat kodu tam yazılınca o hat en üstte çıkar: "g1", G10'dan önce gelir.
   List<BusLine> _filterLines(List<BusLine> lines) {
-    final needle = _foldTurkish(_query.trim());
+    final needle = foldTurkish(_query.trim());
     if (needle.isEmpty) return const [];
     final exact = <BusLine>[], others = <BusLine>[];
     for (final line in lines) {
-      final code = _foldTurkish(line.code);
+      final code = foldTurkish(line.code);
       if (code == needle) {
         exact.add(line);
       } else if (code.startsWith(needle) ||
-          needle.length > 2 && _foldTurkish(line.name).contains(needle)) {
+          needle.length > 2 && foldTurkish(line.name).contains(needle)) {
         others.add(line);
       }
     }
@@ -172,6 +173,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final ring = ref.watch(ringNetworkProvider).valueOrNull;
     final lineResults = _filterLines([...?ring?.lines, ...?network?.lines]);
     final selectedLine = ref.watch(selectedBusLineProvider);
+    final shownEvent = ref.watch(shownEventProvider);
+    // Geri tuşu başka sekmedeyken haritadaki seçimi silmesin.
+    final onMap = ref.watch(homeTabProvider) == 0;
     // Görevli ihbar açmaz; gelenleri doğrular ve çözer.
     final canReport = ref.watch(userRoleProvider).valueOrNull != UserRole.staff;
     final hasQuery = _query.trim().isNotEmpty;
@@ -182,13 +186,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     });
 
     return PopScope(
-      canPop: destination == null && selectedLine == null && !hasQuery,
+      canPop:
+          destination == null &&
+          selectedLine == null &&
+          shownEvent == null &&
+          !hasQuery,
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
+        if (didPop || !onMap) return;
         if (hasQuery) {
           _clearSearch();
         } else if (selectedLine != null) {
           ref.read(selectedBusLineProvider.notifier).state = null;
+        } else if (destination == null) {
+          ref.read(shownEventProvider.notifier).state = null;
         } else {
           ref.read(destinationProvider.notifier).state = null;
         }
@@ -423,6 +433,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               ),
                               if (selectedLine != null)
                                 SelectedBusLineBar(line: selectedLine),
+                              if (shownEvent != null && destination == null)
+                                ShownEventBar(shown: shownEvent),
                               if (offline || queued > 0)
                                 Semantics(
                                   liveRegion: true,
@@ -564,24 +576,4 @@ class _LayerChip extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// Aramada büyük/küçük harf ve Türkçe karakter farkı gözetilmez:
-/// "muhendislik" yazan "Mühendislik"i bulur.
-String _foldTurkish(String input) {
-  const plain = {
-    'ı': 'i',
-    'ö': 'o',
-    'ü': 'u',
-    'ş': 's',
-    'ç': 'c',
-    'ğ': 'g',
-    'â': 'a',
-    'î': 'i',
-    'û': 'u',
-  };
-  return input
-      .replaceAll('İ', 'i')
-      .toLowerCase()
-      .replaceAllMapped(RegExp('[ıöüşçğâîû]'), (m) => plain[m[0]]!);
 }

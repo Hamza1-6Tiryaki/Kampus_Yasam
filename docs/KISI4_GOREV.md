@@ -40,7 +40,7 @@ Aşağıdakiler uygulamayla uyuşmuyor. Hepsini bütün bölümlerde (sahne akı
 4. **Sesli cümleler** uydurma. Yalnızca tablodaki uyarı cümlesini kullan; "görevli tarafından çözüldü" anonsu yok.
 5. **"~50 ms", "~5 ms", "%99 daha az yük"** telefonda ölçülmedi. Çıkar ya da "tahmini" de.
 6. **ML Kit buzu tanımıyor.** Modelde kar etiketi yok; karlı yolu "Sky, Beach, Sand" olarak görüyor. Doğru anlatım: "Alakasız fotoğrafları (yüz, yiyecek, ekran) telefonda eliyor; tehlikeyi ikinci kişinin onayı doğruluyor."
-7. **"%95 dolu, priz yok, gürültülü"** gibi canlı durumlar ve hazır yorumlar örnektir. Uygulama eski durumu canlı göstermez, "Tahmini" yazar. Sahnede canlı durum gösterilecekse önce telefondan bildirilmeli.
+7. Puan, menü ve hazır yorumlar örnektir. Mekân durumu (doluluk, priz, kuyruk) uygulamadan kaldırıldı; sahnede anlatılmamalı.
 8. **E-posta doğrulanmıyor.** "Kimlik doğrulama" yerine "üniversite e-postası biçimi ve kişi başına tek oy denetleniyor; gerçek kullanımda e-posta onayı eklenecek" de.
 9. **"Sıfır kişisel veri çıkışı"** yanlış: e-posta, ihbar konumu ve fotoğraf sunucuya gidebilir. Doğrusu: "Reddedilen fotoğraf telefondan çıkmaz."
 10. **Çevrimdışı:** Rota, sade harita ve ses çalışır; telefonlar arası senkron çalışmaz. "%100 çevrimdışı" deme.

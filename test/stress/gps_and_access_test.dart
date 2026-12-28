@@ -196,6 +196,60 @@ void main() {
     await check('arama');
     await tester.tap(find.text('Örnek Yemekhane'));
     await check('mekân kartı');
+    await tester.binding.handlePopRoute();
+    c.read(destinationProvider.notifier).state = null;
+    await _settle(tester);
+
+    for (final role in UserRole.values) {
+      c.read(demoRoleProvider.notifier).state = role;
+      await tester.tap(find.byIcon(Icons.event_rounded));
+      await check('etkinlikler $role');
+      if (role == UserRole.staff) {
+        final now = DateTime.now().toUtc();
+        await c
+            .read(eventRepositoryProvider)
+            .publish(
+              CampusEvent(
+                id: '',
+                title: 'Konser',
+                category: EventCategory.culture,
+                placeId: 'ornek-kutuphane',
+                organizer: 'Müzik Topluluğu',
+                startsAt: now,
+                endsAt: now.add(const Duration(hours: 2)),
+              ),
+            );
+        await check('etkinlik kartı');
+        // Gönderildi mesajı düğmenin üstünden çekilsin.
+        await tester.pump(const Duration(seconds: 5));
+        await _settle(tester);
+        await tester.tap(find.text('Etkinlik ekle'));
+        await check('etkinlik formu');
+        expect(find.text('Yayınla'), findsOneWidget);
+        await tester.binding.handlePopRoute();
+        await _settle(tester);
+      }
+      await tester.tap(find.byIcon(Icons.forum_rounded));
+      await check('başvurular $role');
+      if (role == UserRole.student) {
+        await tester.tap(find.text('Yeni başvuru'));
+        await check('başvuru formu');
+        await tester.enterText(find.byType(TextField), 'Lamba yanmıyor.');
+        await tester.ensureVisible(find.text('Gönder'));
+        await _settle(tester);
+        await tester.tap(find.text('Gönder'));
+        await check('başvuru kartı');
+      } else {
+        await tester.tap(find.text('Yanıtla'));
+        await check('yanıt formu');
+        await tester.binding.handlePopRoute();
+        await _settle(tester);
+      }
+    }
+    await tester.tap(find.byIcon(Icons.event_rounded));
+    await _settle(tester);
+    await tester.tap(find.text('Haritada göster'));
+    await check('haritada etkinlik');
     handle.dispose();
     expect(_failures, isEmpty);
   });

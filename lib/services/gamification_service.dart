@@ -39,7 +39,6 @@ class UserGamificationStats {
     this.hazardReportCount = 0,
     this.totalReportCount = 0,
     this.confirmVoteCount = 0,
-    this.placePulseCount = 0,
     this.reviewCount = 0,
     this.staffResolvedBonusCount = 0,
   });
@@ -49,16 +48,13 @@ class UserGamificationStats {
   final int hazardReportCount;
   final int totalReportCount;
   final int confirmVoteCount;
-  final int placePulseCount;
   final int reviewCount;
   final int staffResolvedBonusCount;
-
-  int get placeContributionCount => placePulseCount + reviewCount;
 
   Set<String> get unlockedBadgeIds => {
     if (hazardReportCount >= GamificationService.buzAvcisiThreshold)
       GamificationService.badgeBuzAvcisi,
-    if (placeContributionCount >= GamificationService.kampusRehberiThreshold)
+    if (reviewCount >= GamificationService.kampusRehberiThreshold)
       GamificationService.badgeKampusRehberi,
     if (points >= GamificationService.kisKahramaniPointThreshold)
       GamificationService.badgeKisKahramani,
@@ -76,7 +72,7 @@ class UserGamificationStats {
     CampusBadge(
       id: GamificationService.badgeKampusRehberi,
       title: 'Kampüs Rehberi',
-      description: '3 mekan durumu bildirimi veya yorum paylaş',
+      description: '3 mekân yorumu paylaş',
       unlocked: hasBadge(GamificationService.badgeKampusRehberi),
     ),
     CampusBadge(
@@ -92,7 +88,6 @@ class UserGamificationStats {
     int? hazardReportCount,
     int? totalReportCount,
     int? confirmVoteCount,
-    int? placePulseCount,
     int? reviewCount,
     int? staffResolvedBonusCount,
   }) => UserGamificationStats(
@@ -101,7 +96,6 @@ class UserGamificationStats {
     hazardReportCount: hazardReportCount ?? this.hazardReportCount,
     totalReportCount: totalReportCount ?? this.totalReportCount,
     confirmVoteCount: confirmVoteCount ?? this.confirmVoteCount,
-    placePulseCount: placePulseCount ?? this.placePulseCount,
     reviewCount: reviewCount ?? this.reviewCount,
     staffResolvedBonusCount:
         staffResolvedBonusCount ?? this.staffResolvedBonusCount,
@@ -117,7 +111,6 @@ class UserGamificationStats {
           hazardReportCount == other.hazardReportCount &&
           totalReportCount == other.totalReportCount &&
           confirmVoteCount == other.confirmVoteCount &&
-          placePulseCount == other.placePulseCount &&
           reviewCount == other.reviewCount &&
           staffResolvedBonusCount == other.staffResolvedBonusCount;
 
@@ -128,7 +121,6 @@ class UserGamificationStats {
     hazardReportCount,
     totalReportCount,
     confirmVoteCount,
-    placePulseCount,
     reviewCount,
     staffResolvedBonusCount,
   );
@@ -188,16 +180,6 @@ class GamificationService {
     final updated = current.copyWith(
       points: current.points + AppConfig.pointsConfirmReport,
       confirmVoteCount: current.confirmVoteCount + 1,
-    );
-    return _save(userId, updated);
-  }
-
-  /// Mekân anlık durum (doluluk / kuyruk / priz) bildirimini kaydeder.
-  UserGamificationStats recordPlacePulse(String userId) {
-    final current = statsFor(userId);
-    final updated = current.copyWith(
-      points: current.points + AppConfig.pointsPlacePulse,
-      placePulseCount: current.placePulseCount + 1,
     );
     return _save(userId, updated);
   }

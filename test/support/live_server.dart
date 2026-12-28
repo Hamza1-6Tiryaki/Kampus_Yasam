@@ -7,7 +7,8 @@ import 'package:kampus_yasam/services/services.dart';
 class LiveServer {
   final reports = <String, Map<String, dynamic>>{};
   final votes = <String, Map<String, bool>>{};
-  final pulses = <String, Map<String, dynamic>>{};
+  final events = <Map<String, dynamic>>[];
+  final requests = <Map<String, dynamic>>[];
   final reviews = <Map<String, dynamic>>[];
   final changes = StreamController<LiveTable>.broadcast();
 }
@@ -39,8 +40,13 @@ class LivePhone implements LiveBackend {
         for (final r in server.reports.values)
           if (r['status'] == 'active') {...r},
       ],
-      LiveTable.pulses => [...server.pulses.values],
       LiveTable.reviews => [...server.reviews],
+      LiveTable.events => [...server.events],
+      LiveTable.requests => [
+        for (final r in server.requests)
+          if (isStaff || r['created_by'] == userId)
+            {...r, 'is_mine': r['created_by'] == userId}..remove('created_by'),
+      ],
     };
   }
 
@@ -83,16 +89,30 @@ class LivePhone implements LiveBackend {
         }
         server.reports[id]!['status'] = 'resolved';
         server.changes.add(LiveTable.reports);
-      case 'submit_pulse':
-        server.pulses['${p['p_place_id']}'] = {
-          'place_id': p['p_place_id'],
-          'occupancy_percent': p['p_occupancy_percent'],
-          'has_free_outlets': p['p_has_free_outlets'],
-          'is_quiet': p['p_is_quiet'],
-          'queue_minutes': p['p_queue_minutes'],
-          'updated_at': now.toIso8601String(),
-        };
-        server.changes.add(LiveTable.pulses);
+      case 'publish_event' || 'answer_request' when !isStaff:
+        throw const NotAllowedException('Bu işlem için görevli olmalısın.');
+      case 'publish_event':
+        server.events.add({
+          'id': 'e${server.events.length}',
+          for (final MapEntry(:key, :value) in p.entries)
+            key.substring(2): value,
+        });
+      case 'delete_event':
+        server.events.removeWhere((e) => e['id'] == p['p_id']);
+      case 'submit_request':
+        server.requests.add({
+          'id': 't${server.requests.length}',
+          for (final MapEntry(:key, :value) in p.entries)
+            key.substring(2): value,
+          'status': 'received',
+          'reply': '',
+          'created_by': userId,
+          'created_at': now.toIso8601String(),
+        });
+      case 'answer_request':
+        server.requests.firstWhere((r) => r['id'] == p['p_id'])
+          ..['status'] = p['p_status']
+          ..['reply'] = p['p_reply'];
       case 'add_review':
         server.reviews.insert(0, {
           'id': 'y${server.reviews.length}',
