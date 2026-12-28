@@ -75,6 +75,10 @@ class AppConfig {
   static const String campusBaseAsset = 'assets/data/campus_base.json';
   static const String busLinesAsset = 'assets/data/bus_lines.json';
   static const String ringLinesAsset = 'assets/data/ring_lines.json';
+  static const String assistantKnowledgeAsset =
+      'assets/data/asistan_bilgi.json';
+  static const String assistantModelAsset = 'assets/data/asistan_model.json';
+  static const String coursesAsset = 'assets/data/dersler.json.gz';
   static const String seedPlacesAsset = 'assets/data/seed_places.json';
   static const String seedReviewsAsset = 'assets/data/seed_reviews.json';
 }

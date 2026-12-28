@@ -2,6 +2,8 @@
 library;
 
 export 'admin.dart';
+export 'assistant.dart';
+export 'courses.dart';
 export 'bus.dart';
 export 'community.dart';
 export 'graph.dart';

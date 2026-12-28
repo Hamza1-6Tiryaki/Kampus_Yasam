@@ -1,0 +1,578 @@
+{
+ "calendarNote": "Önlisans ve lisans takvimi; Tıp, Diş Hekimliği ve Açık/Uzaktan Öğretim hariç.",
+ "calendarUrl": "https://atauni.edu.tr/ogrenci-isleri-daire-baskanligi/",
+ "topics": [
+  {
+   "id": "mazeret",
+   "title": "Mazeret sınavı",
+   "text": "Mazeretin bittiği günden sonra en geç 3 iş günü içinde belgenle fakültene başvur.\n\nAra sınavda mazeret sınavı hakkın var, quizde yok. Finale giremediysen bütünlemeye girersin.",
+   "source": {
+    "doc": "Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği",
+    "article": "Madde 20/6-e, 32 ve 33; Yaz Okulu Yönetmeliği Madde 9",
+    "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=23757&MevzuatTur=8&MevzuatTertip=5"
+   },
+   "unit": "fakulte",
+   "detail": "Geç bildirilen mazeret kabul edilmez; son kararı yönetim kurulu verir.\n\nBütünlemeye de mazeretle giremezsen mazeret sınavı istenebilir. Bütünleme yapılmayan birimlerde final için, yaz okulunda hem ara sınav hem final için hak var.\n\nMazeret sınavına da girmezsen ikinci hak verilmez.",
+   "tip": "Burada en çok süre yakıyor. Belgeni eline alır almaz başvur, \"sonra veririm\" deme."
+  },
+  {
+   "id": "agno_dusuk",
+   "title": "AGNO 2.00'ın altında",
+   "text": "AGNO'n iki dönem üst üste 2.00'ın altında kalırsa sonraki dönemlerden yeni ders alamazsın; önce FF'lerini almak zorundasın.",
+   "source": {
+    "doc": "Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği",
+    "article": "Madde 29",
+    "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=23757&MevzuatTur=8&MevzuatTertip=5"
+   },
+   "unit": "fakulte",
+   "detail": "İstersen AA dışındaki derslerini de tekrarlayabilirsin. AGNO'n 2.00'a çıkınca normal devam edersin.\n\nYıllık ya da sınıf geçme sistemindeki birimlerde kural farklıdır.",
+   "check": true,
+   "tip": "Yeni ders alamamak kötü görünse de FF'leri temizlemek ortalamayı en hızlı yükselten yol. Ortalamanı yazarsan ne kadar eksiğin olduğunu söylerim."
+  },
+  {
+   "id": "dc_dd",
+   "title": "DC ve DD notu",
+   "text": "Mezun olurken AGNO'n 2.00 ve üzerindeyse DC ve DD aldığın dersler başarılı sayılır.\n\nBütünlemeye girebilirsin, ama bütünleme notu finalin yerine geçer: harf notun düşebilir.",
+   "source": {
+    "doc": "Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği",
+    "article": "Madde 20/6-ç ve 27",
+    "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=23757&MevzuatTur=8&MevzuatTertip=5"
+   },
+   "unit": "fakulte",
+   "tip": "Ortalaman rahatça 2.00'ın üstündeyse riske girmeye değmeyebilir. Sınırdaysan ve çalıştıysan bütünleme mantıklı."
+  },
+  {
+   "id": "mezuniyet",
+   "title": "Mezuniyet şartı",
+   "text": "Lisansta (4 yıllık) 240, ön lisansta 120 AKTS'yi başarıyla tamamlaman ve AGNO'nun en az 2.00 olması gerekir. Zorunlu stajın varsa o da bitmeli.",
+   "source": {
+    "doc": "Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği",
+    "article": "Madde 20/6-g, 40 ve 41",
+    "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=23757&MevzuatTur=8&MevzuatTertip=5"
+   },
+   "unit": "oidb",
+   "detail": "Normal süre sonunda tek eksiğin AGNO ise, 2.00'a çıkarmak için istediğin derslerden mezuniyet AGNO baraj sınavına girebilirsin.",
+   "check": true,
+   "tip": "Son döneme bırakmadan transkriptinden AKTS'ni ve stajını kontrol et; sürprizler genelde orada çıkar."
+  },
+  {
+   "id": "kayit_kacirdim",
+   "title": "Ders kaydını kaçırdım",
+   "text": "Kayıt yaptırmazsan o dönem derse ve sınava giremezsin. Haklı bir mazeretin varsa belgenle hemen fakültene başvur: yönetim kurulu kabul ederse mazeretli kayıt haftasında kaydolursun.",
+   "source": {
+    "doc": "Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği",
+    "article": "Madde 12/2",
+    "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=23757&MevzuatTur=8&MevzuatTertip=5"
+   },
+   "unit": "fakulte",
+   "calendar": [
+    "Ders Kayıtları",
+    "Mazeretli Ders Kaydı"
+   ],
+   "detail": "Kaydolana kadar geçen süre devamsızlıktan sayılır. Kayıtsız geçen dönem azami öğrenim sürenden yine de gider.",
+   "tip": "Ne kadar erken gidersen o kadar iyi: her geçen hafta devamsızlığına yazılıyor."
+  },
+  {
+   "id": "devamsizlik",
+   "title": "Devamsızlık hakkı",
+   "text": "Derslerin en çok %20'sini kaçırabilirsin; en az %80'ine gelmek zorunlu. Raporlu günler de devamsızlıktan sayılır.",
+   "source": {
+    "doc": "Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği",
+    "article": "Madde 12/4, 19, 27 ve 33",
+    "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=23757&MevzuatTur=8&MevzuatTertip=5"
+   },
+   "unit": "fakulte",
+   "detail": "Sınırı aşarsan notun Z olur ve AGNO'da FF gibi hesaplanır.\n\nDaha önce devamını aldığın dersi tekrar alıyorsan gelmek zorunda değilsin; uygulamalı ve laboratuvarlı dersler ile yaz okulu hariç.\n\nKalan hakkını dersin hocasından öğren."
+  },
+  {
+   "id": "tek_ders",
+   "title": "Tek ders sınavı",
+   "text": "Mezuniyetine yalnızca FF aldığın tek ders kaldıysa ve o dersin devam şartını yerine getirdiysen girebilirsin. Dilekçeyle fakültene başvurman gerekir.",
+   "source": {
+    "doc": "Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği",
+    "article": "Madde 20/6-d",
+    "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=23757&MevzuatTur=8&MevzuatTertip=5"
+   },
+   "unit": "fakulte",
+   "calendar": [
+    "Tek Ders"
+   ],
+   "detail": "Uygulama şartı da tamam olmalı, azami öğrenim süren dolmamış olmalı. Tarihi takip etmek sana ait.\n\nYıllık sistemdeki birimlerde, kendi esaslarında varsa, üç ders sınavı yapılır.",
+   "tip": "Bu sınavda yıl içi notların hesaba katılmaz. Yani temiz bir sayfa; yalnızca o sınava odaklan."
+  },
+  {
+   "id": "itiraz",
+   "title": "Sınav notuna itiraz",
+   "text": "Not ilan edildikten sonra 3 iş günü içinde bölümüne ya da dekanlığa dilekçe ver. İtiraz yalnızca maddi hata içindir (yanlış toplama, okunmayan soru gibi).",
+   "source": {
+    "doc": "Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği",
+    "article": "Madde 24",
+    "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=23757&MevzuatTur=8&MevzuatTertip=5"
+   },
+   "unit": "fakulte",
+   "detail": "Hata varsa yönetim kurulu kararıyla düzeltilir ve ilan edilir.",
+   "tip": "\"Daha yüksek bekliyordum\" yetmez; toplama ya da okuma hatası olduğunu düşünüyorsan başvurmaya değer."
+  },
+  {
+   "id": "ekle_sil",
+   "title": "Ders ekleme ve bırakma",
+   "text": "Kayıt bitişinden sonraki ilk iki hafta içinde, danışmanınla birlikte ders bırakıp yerine yenisini alabilirsin.",
+   "source": {
+    "doc": "Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği",
+    "article": "Madde 15/7 ve 15/8",
+    "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=23757&MevzuatTur=8&MevzuatTertip=5"
+   },
+   "unit": "fakulte",
+   "calendar": [
+    "Ders Değiştirme"
+   ],
+   "detail": "Yeni dersin kaçırdığın haftaları devamsızlıktan sayılır. Bu sürede bırakmadığın seçmeli ders zorunlu ders gibi işlem görür.",
+   "tip": "Değiştireceksen ilk hafta yap; ikinci haftaya kalırsan yeni derse devamsızlıkla başlarsın."
+  },
+  {
+   "id": "kayit_dondurma",
+   "title": "Kayıt dondurma",
+   "text": "Dönemin ilk 10 iş günü içinde, haklı mazeretini gösteren belgeyle fakültene başvur. Sağlık nedeninde bu süre aranmaz.",
+   "source": {
+    "doc": "Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği",
+    "article": "Madde 32 ve 34",
+    "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=23757&MevzuatTur=8&MevzuatTertip=5"
+   },
+   "unit": "fakulte",
+   "detail": "Kararı yönetim kurulu verir. En az bir dönem, sağlık dışındaki nedenlerle toplam en çok dört dönem dondurulur.\n\nDondurduğun dönemde derse ve sınava giremezsin; azami öğrenim süren o kadar uzar."
+  },
+  {
+   "id": "cap",
+   "title": "Çift anadal (ÇAP)",
+   "text": "Başvuru için:\n• AGNO en az 2.80\n• Alttan dersin olmaması\n• Sınıfında ilk %20'de olmak (ya da giriş puanının o programın taban puanına yetmesi)",
+   "source": {
+    "doc": "Çift Anadal ve Yandal Programı Uygulama Esasları",
+    "article": "Madde 9",
+    "url": "https://atauni.edu.tr/ogrenci-isleri-daire-baskanligi/wp-content/uploads/sites/18/2026/04/Ataturk-Universitesi-Cift-Anadal-Programi-ve-Yandal-Program-Uygulama-Esaslari_28042026.pdf"
+   },
+   "unit": "oidb",
+   "detail": "O yarıyıla kadarki bütün dersleri geçmiş olmalısın. İlk %20'de değilsen giriş puanın, istediğin programın ilgili yıldaki taban puanından az olmamalı.\n\nDört yıllık bölümde başvuru 3. yarıyılın başından 5. yarıyılın başına kadardır. 2026-2027 için son başvuru 11 Eylül 2026'ydı.",
+   "check": true,
+   "tip": "ÇAP iki bölümün yükünü birden getirir. Emin değilsen yandal daha hafif bir başlangıç."
+  },
+  {
+   "id": "yandal",
+   "title": "Yandal",
+   "text": "Başvuru için AGNO en az 2.50 olmalı ve bütün kredili dersleri geçmiş olmalısın. Devam ederken anadal AGNO'n 2.40'ın altına düşerse yandal kaydın silinir.",
+   "source": {
+    "doc": "Çift Anadal ve Yandal Programı Uygulama Esasları",
+    "article": "Madde 14",
+    "url": "https://atauni.edu.tr/ogrenci-isleri-daire-baskanligi/wp-content/uploads/sites/18/2026/04/Ataturk-Universitesi-Cift-Anadal-Programi-ve-Yandal-Program-Uygulama-Esaslari_28042026.pdf"
+   },
+   "unit": "oidb",
+   "detail": "Başvuru 3. yarıyılın başından 6. yarıyılın başına kadardır. 2026-2027 için son başvuru 11 Eylül 2026'ydı.",
+   "check": true,
+   "tip": "Mezuniyetini geciktirmez; bitiremesen de anadalın etkilenmez. Denemek için riski düşük."
+  },
+  {
+   "id": "yatay_gecis",
+   "title": "Yatay geçiş",
+   "text": "Alttan dersin olmamalı ve AGNO'n yetmeli:\n• Başka üniversiteden Atatürk'e: 2.40\n• Üniversite içinde lisans: 3-4. yarıyıla 2.60, 5-6. yarıyıla 2.70\n• Üniversite içinde ön lisans: 2. yarıyıla 2.50, 3. yarıyıla 2.60",
+   "source": {
+    "doc": "Kurum İçi ve Kurumlar Arası Yatay Geçişler ve Kredi Transferi Uygulama Esasları",
+    "article": "Madde 6, 7, 9 ve 12",
+    "url": "https://atauni.edu.tr/ogrenci-isleri-daire-baskanligi/wp-content/uploads/sites/18/2026/04/Ataturk-Universitesi-Onlisans-ve-Lisans-Duzeyinde-Kurum-Ici-ve-Kurumlar-Arasi-Yatay-Gecisler-ve-Kredi-Transferi-Yapilmasii-ile-Ilgili-Uygulama-Esaslari_28042026.pdf"
+   },
+   "unit": "oidb",
+   "calendar": [
+    "Yatay Geçiş"
+   ],
+   "detail": "Başka üniversiteden gelirken bu şartı tutturamasan da giriş puanın o programın taban puanına yetiyorsa başvurabilirsin. Kurum içinde ise giriş puanın ayrıca, eşdeğer programların Türkiye'deki en düşük taban puanından az olmamalı.\n\nLisansın ilk ve son yılına, ön lisansın ilk ve son yarıyılına geçilemez. Beş yıllık bölümlerde 7-8. yarıyıl için sınır 2.80.\n\nKontenjan sınırlı; sıralama AGNO ve giriş puanıyla yapılır. Kurum içi kontenjan ve tarihleri fakülteler ilan eder.",
+   "check": true,
+   "tip": "Şartı tutturmak kabul demek değil, sıralamaya giriyorsun. Ortalamanı yazarsan hangi yolun açık olduğunu söylerim."
+  },
+  {
+   "id": "yaz_okulu",
+   "title": "Yaz okulunda kaç ders?",
+   "text": "En fazla 20 AKTS alabilirsin. Derslere devam zorunlu, bütünleme yapılmaz.",
+   "source": {
+    "doc": "Yaz Okulu Yönetmeliği",
+    "article": "Madde 8 ve 9",
+    "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=31537&MevzuatTur=8&MevzuatTertip=5"
+   },
+   "unit": "fakulte",
+   "calendar": [
+    "Yaz Okulu"
+   ],
+   "detail": "Tek bir ders 20 AKTS'yi aşıyorsa yalnızca o dersi alırsın. Yaz okulu sonunda mezuniyetine bir ders kalacaksa ek bir ders daha verilebilir.",
+   "tip": "Yedi haftaya sığdığı için tempo yüksek. Seni en çok geride tutan dersi seç, sınırı doldurmaya çalışma."
+  },
+  {
+   "id": "staj",
+   "title": "Staj",
+   "text": "En az 20 iş günüdür. Dönem içinde ve yaz okulu sırasında da yapılabilir: haftada en az 3 gün olmalı, ders ya da sınav gününe gelmemeli.\n\nYerini en az 30 gün önce bölümüne bildir, ÖBS işlemini en geç 20 gün önce başlat.",
+   "source": {
+    "doc": "Uygulamalı Eğitimler Yönergesi",
+    "article": "Madde 21 ve 23",
+    "url": "https://atauni.edu.tr/ogrenci-isleri-daire-baskanligi/wp-content/uploads/sites/18/2026/04/Ataturk-Universitesi-Uygulamali-Egitimler-Yonergesi_28042026.pdf"
+   },
+   "unit": "fakulte",
+   "detail": "Staj esas olarak ara tatilde ya da yazın yapılır. Kendi bulduğun yer için staj komisyonunun onayı gerekir.",
+   "tip": "Yer bulmak evraktan uzun sürer; aramaya başvuru tarihinden epey önce başla."
+  },
+  {
+   "id": "takvim_final",
+   "title": "Final tarihleri",
+   "text": "",
+   "calendar": [
+    "Yarıyıl Sonu"
+   ],
+   "tip": "AKTS'si yüksek ve sınırda olduğun derslerden başla; ortalamana en çok onlar etki eder."
+  },
+  {
+   "id": "takvim_but",
+   "title": "Bütünleme tarihleri",
+   "text": "",
+   "calendar": [
+    "Bütünleme"
+   ],
+   "tip": "Bütünleme notu finalin yerine geçer. Gerçekten yükseltebileceğin derslere gir."
+  },
+  {
+   "id": "takvim_kayit",
+   "title": "Ders kaydı tarihleri",
+   "text": "",
+   "calendar": [
+    "Ders Kayıtları"
+   ],
+   "tip": "Son güne bırakma: kaydın danışman onayıyla tamamlanıyor."
+  },
+  {
+   "id": "takvim_ders",
+   "title": "Derslerin başlangıcı ve bitişi",
+   "text": "Resmî tatiller ve vize haftaları elimdeki takvimde yok.",
+   "calendar": [
+    "Eğitim-Öğretim"
+   ]
+  },
+  {
+   "id": "takvim_yaz",
+   "title": "Yaz okulu tarihi",
+   "text": "",
+   "calendar": [
+    "Yaz Okulu"
+   ]
+  },
+  {
+   "id": "belge",
+   "title": "Belge, harç ve diploma",
+   "text": "Öğrenci belgesi, transkript, harç, mezuniyet ve diploma işlemleri Öğrenci İşleri Daire Başkanlığı'nda yapılır.",
+   "unit": "oidb"
+  },
+  {
+   "id": "kutuphane",
+   "title": "Kütüphane",
+   "text": "Kitap ödünç alma, veritabanları ve çalışma salonları Merkez Kütüphane'de. Mezun olurken ilişik kesme de burada yapılır.",
+   "unit": "kutuphane"
+  },
+  {
+   "id": "sks",
+   "title": "Yemekhane, kulüp, burs ve spor",
+   "text": "Yemekhane, öğrenci kulüpleri, kısmi zamanlı çalışma, burs ve spor tesisleriyle Sağlık, Kültür ve Spor Daire Başkanlığı (SKS) ilgilenir.",
+   "unit": "sks"
+  },
+  {
+   "id": "kariyer",
+   "title": "Kariyer Merkezi",
+   "text": "Kariyer danışmanlığı, staj ve iş ilanları ile mezun izleme için Kariyer Merkezi'ne (KARMER) başvurabilirsin.",
+   "unit": "kariyer"
+  },
+  {
+   "id": "fakulte",
+   "title": "Fakülte iletişimi",
+   "text": "Fakültenin iletişim bilgileri:",
+   "unit": "fakulte"
+  }
+ ],
+ "units": [
+  {
+   "id": "oidb",
+   "name": "Öğrenci İşleri Daire Başkanlığı (ÖİDB)",
+   "address": "Üniversite Mahallesi, Prof. Dr. Hikmet Koçak Sokak, No: 8, P.K: 25050 Yakutiye / Erzurum",
+   "phones": [
+    "+90 442 231 14 04",
+    "+90 442 231 12 79",
+    "+90 442 231 14 18",
+    "+90 442 231 15 90"
+   ],
+   "email": "odaire@atauni.edu.tr",
+   "hours": "Hafta içi 08.30 - 17.00",
+   "placeId": "p_ogrenci_isleri"
+  },
+  {
+   "id": "kutuphane",
+   "name": "Kütüphane ve Dokümantasyon Daire Başkanlığı / Prof. Dr. Fuat Sezgin Merkez Kütüphanesi",
+   "address": "Atatürk Üniversitesi Merkez Kampüsü, Yakutiye / Erzurum",
+   "phones": [
+    "+90 442 231 16 03"
+   ],
+   "email": null,
+   "hours": "Merkez Kütüphane: 09.00 - 20.45 | Prof. Dr. Fuat Sezgin Okuma Salonu: 08.00/09.00 - 23.00",
+   "placeId": "p_fuat_sezgin"
+  },
+  {
+   "id": "sks",
+   "name": "Sağlık, Kültür ve Spor Daire Başkanlığı (SKS)",
+   "address": "Atatürk Üniversitesi Merkez Kampüsü, 25240 Yakutiye / Erzurum",
+   "phones": [
+    "+90 442 231 16 02"
+   ],
+   "email": "sksdbsk@atauni.edu.tr",
+   "hours": "Hafta içi 08.30 - 17.00"
+  },
+  {
+   "id": "kariyer",
+   "name": "Kariyer Planlama ve Mezun İzleme Uygulama ve Araştırma Merkezi (KARMER)",
+   "address": "Atatürk Üniversitesi Rektörlüğü, 25240 Yakutiye / Erzurum",
+   "phones": [
+    "+90 442 231 63 21"
+   ],
+   "email": "karmer@atauni.edu.tr",
+   "hours": "Hafta içi 08.30 - 17.00",
+   "placeId": "p_rektorluk"
+  },
+  {
+   "id": "muhendislik",
+   "name": "Mühendislik Fakültesi",
+   "address": "Üniversite Mah. Prof. Dr. Osman Okyar Sk. Mühendislik Fakültesi No: 1, 25240 Yakutiye / Erzurum",
+   "phones": [
+    "+90 442 231 45 01 (Dekanlık)",
+    "+90 442 231 47 08 (Öğrenci İşleri)",
+    "+90 442 231 45 16 (Öğrenci İşleri)"
+   ],
+   "email": null,
+   "hours": "Hafta içi 08.30 - 17.00",
+   "placeId": "p_muhendislik",
+   "keywords": [
+    "muhendis"
+   ]
+  },
+  {
+   "id": "fen",
+   "name": "Fen Fakültesi",
+   "address": "Atatürk Üniversitesi Fen Fakültesi, 25240 Yakutiye / Erzurum",
+   "phones": [
+    "+90 442 231 41 10 (Dekanlık)",
+    "+90 442 231 10 49 (Öğrenci İşleri)"
+   ],
+   "email": "fenfak@atauni.edu.tr",
+   "hours": "Hafta içi 08.30 - 17.00",
+   "keywords": [
+    "fen fak",
+    "fen edeb",
+    "fende",
+    "fizik",
+    "kimya",
+    "biyoloji",
+    "matematik"
+   ]
+  },
+  {
+   "id": "iibf",
+   "name": "İktisadi ve İdari Bilimler Fakültesi (İİBF)",
+   "address": "Atatürk Üniversitesi İktisadi ve İdari Bilimler Fakültesi, 25240 Yakutiye / Erzurum",
+   "phones": [
+    "+90 442 231 19 06 (Özel Kalem)",
+    "+90 442 231 20 63 (Lisans Öğrenci İşleri)"
+   ],
+   "email": "iibf@atauni.edu.tr",
+   "hours": "Hafta içi 08.30 - 17.00",
+   "placeId": "p_iibf",
+   "keywords": [
+    "iibf",
+    "iktisat",
+    "iktisadi",
+    "isletme",
+    "maliye"
+   ]
+  },
+  {
+   "id": "edebiyat",
+   "name": "Edebiyat Fakültesi",
+   "address": "Atatürk Üniversitesi Edebiyat Fakültesi, 25240 Yakutiye / Erzurum",
+   "phones": [
+    "+90 442 231 80 01 (Özel Kalem)",
+    "+90 442 231 20 90 (Öğrenci İşleri)",
+    "+90 442 231 80 08 (Yazı İşleri)"
+   ],
+   "email": "edebiyatfak@atauni.edu.tr",
+   "hours": "Hafta içi 08.30 - 17.00",
+   "placeId": "p_edebiyat",
+   "keywords": [
+    "edebiyat",
+    "tarih bol",
+    "sosyoloji",
+    "felsefe"
+   ]
+  }
+ ],
+ "calendar": [
+  {
+   "title": "Ders Kayıtları (Öğrenci)",
+   "term": "2025-2026 Güz Yarıyılı",
+   "start": "2025-09-24",
+   "end": "2025-09-28"
+  },
+  {
+   "title": "Eğitim-Öğretim (Dersler)",
+   "term": "2025-2026 Güz Yarıyılı",
+   "start": "2025-09-29",
+   "end": "2026-01-04"
+  },
+  {
+   "title": "Yarıyıl Sonu (Final) Sınavları",
+   "term": "2025-2026 Güz Yarıyılı",
+   "start": "2026-01-05",
+   "end": "2026-01-18"
+  },
+  {
+   "title": "Bütünleme Sınavları",
+   "term": "2025-2026 Güz Yarıyılı",
+   "start": "2026-01-19",
+   "end": "2026-01-25"
+  },
+  {
+   "title": "Ders Kayıtları (Öğrenci)",
+   "term": "2025-2026 Bahar Yarıyılı",
+   "start": "2026-02-04",
+   "end": "2026-02-08"
+  },
+  {
+   "title": "Eğitim-Öğretim (Dersler)",
+   "term": "2025-2026 Bahar Yarıyılı",
+   "start": "2026-02-09",
+   "end": "2026-05-24"
+  },
+  {
+   "title": "Yarıyıl Sonu (Final) Sınavları",
+   "term": "2025-2026 Bahar Yarıyılı",
+   "start": "2026-06-01",
+   "end": "2026-06-14"
+  },
+  {
+   "title": "Bütünleme Sınavları",
+   "term": "2025-2026 Bahar Yarıyılı",
+   "start": "2026-06-15",
+   "end": "2026-06-21"
+  },
+  {
+   "title": "Yaz Okulu Dersler ve Sınavlar",
+   "term": "2025-2026 Yaz Okulu",
+   "start": "2026-07-06",
+   "end": "2026-08-23"
+  },
+  {
+   "title": "Kurumlar Arası Yatay Geçiş Başvurusu",
+   "term": "2026-2027 Güz Yarıyılı",
+   "start": "2026-08-01",
+   "end": "2026-08-15"
+  },
+  {
+   "title": "Ders Kayıtları (Öğrenci)",
+   "term": "2026-2027 Güz Yarıyılı",
+   "start": "2026-09-23",
+   "end": "2026-09-27"
+  },
+  {
+   "title": "Eğitim-Öğretim (Dersler)",
+   "term": "2026-2027 Güz Yarıyılı",
+   "start": "2026-09-28",
+   "end": "2027-01-03"
+  },
+  {
+   "title": "Ders Değiştirme (Ekle-Bırak) Haftası",
+   "term": "2026-2027 Güz Yarıyılı",
+   "start": "2026-09-28",
+   "end": "2026-10-11"
+  },
+  {
+   "title": "Mazeretli Ders Kaydı Onayı",
+   "term": "2026-2027 Güz Yarıyılı",
+   "start": "2026-10-05",
+   "end": "2026-10-11"
+  },
+  {
+   "title": "Yarıyıl Sonu (Final) Sınavları",
+   "term": "2026-2027 Güz Yarıyılı",
+   "start": "2027-01-04",
+   "end": "2027-01-17"
+  },
+  {
+   "title": "Bütünleme Sınavları",
+   "term": "2026-2027 Güz Yarıyılı",
+   "start": "2027-01-18",
+   "end": "2027-01-24"
+  },
+  {
+   "title": "Kurumlar Arası Yatay Geçiş Başvurusu",
+   "term": "2026-2027 Bahar Yarıyılı",
+   "start": "2027-01-18",
+   "end": "2027-01-27"
+  },
+  {
+   "title": "Tek Ders ve Azami Süre Sonu Sınavları",
+   "term": "2026-2027 Güz Yarıyılı",
+   "start": "2027-01-25",
+   "end": "2027-02-07"
+  },
+  {
+   "title": "Ders Kayıtları (Öğrenci)",
+   "term": "2026-2027 Bahar Yarıyılı",
+   "start": "2027-02-03",
+   "end": "2027-02-07"
+  },
+  {
+   "title": "Eğitim-Öğretim (Dersler)",
+   "term": "2026-2027 Bahar Yarıyılı",
+   "start": "2027-02-08",
+   "end": "2027-05-30"
+  },
+  {
+   "title": "Ders Değiştirme (Ekle-Bırak) Haftası",
+   "term": "2026-2027 Bahar Yarıyılı",
+   "start": "2027-02-08",
+   "end": "2027-02-21"
+  },
+  {
+   "title": "Mazeretli Ders Kaydı Onayı",
+   "term": "2026-2027 Bahar Yarıyılı",
+   "start": "2027-02-15",
+   "end": "2027-02-21"
+  },
+  {
+   "title": "Yarıyıl Sonu (Final) Sınavları",
+   "term": "2026-2027 Bahar Yarıyılı",
+   "start": "2027-05-31",
+   "end": "2027-06-13"
+  },
+  {
+   "title": "Bütünleme Sınavları",
+   "term": "2026-2027 Bahar Yarıyılı",
+   "start": "2027-06-14",
+   "end": "2027-06-20"
+  },
+  {
+   "title": "Tek Ders ve Azami Süre Sonu Sınavları",
+   "term": "2026-2027 Bahar Yarıyılı",
+   "start": "2027-06-21",
+   "end": "2027-07-04"
+  },
+  {
+   "title": "Yaz Okulu Dersler ve Sınavlar",
+   "term": "2026-2027 Yaz Okulu",
+   "start": "2027-07-05",
+   "end": "2027-08-22"
+  },
+  {
+   "title": "Tek Ders ve Azami Süre Sonu Sınavları",
+   "term": "2026-2027 Yaz Okulu",
+   "start": "2027-08-23",
+   "end": "2027-09-05"
+  }
+ ]
+}

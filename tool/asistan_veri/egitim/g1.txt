@@ -1,0 +1,550 @@
+mazeret	dün gece acillik oldum serum taktılar sabahki sınava yetişemedim napcam şimdi
+mazeret	hocam yurtta gıda zehirlenmesi geçirdik koğuşça doktordan kağıt aldım kaç günde vermem lazım
+mazeret	final haftasında hasta olursam telafisi var mı yoksa direkt büt mü
+mazeret	memleketten dönerken otobüs kaza yaptı tutanak var giremedim derse hak verirler mi
+mazeret	aile hekiminden alınan tek günlük istirahat geçerli oluyo mu sınav için
+mazeret	raporu sisteme mi yüklüyoz elden bölüme mi götürcez süresi geçmeden söyleyin
+mazeret	ateşim 39 yataktan kalkamıyom bugünkü oturuma girmesem sonradan alırlar mı beni
+mazeret	dişim apse yaptı çene cerrahisindeydim kaçırdım sabahkini ne yapmam gerekiyo
+mazeret	yakınım vefat etti memlekete gitmek zorunda kaldım sınavlarım yandı mı
+mazeret	raporlu olduğum gün başka sınava girersem diğerinin hakkı yanar mı
+mazeret	kovid testi pozitif çıktı yurtta karantinadayım haftaya girebilir miyim kaçırdıklarıma
+mazeret	hastaneden çıkış kağıdını ne zamana kadar fakülteye ulaştırmalıyım iş günü mü sayılıyo
+mazeret	dönem sonu sınavında rapor geçmiyor dediler doğru mu ya boşuna mı aldık
+mazeret	ayağım kırıldı alçıda kampüse gelemiyom dilekçeyi arkadaşım verse olur mu
+mazeret	ameliyat günüm sınavla çakışıyo önceden mi bildirmem lazım
+mazeret	acilden giriş kaydı yetiyo mu illa heyet veya istirahat raporu mu şart
+mazeret	3 iş günü içinde başvurmazsak yanıyomuş hafta sonu sayılıyo mu buna
+mazeret	bütünlemeye de hastalanıp giremezsek onun da telafisi oluyo mu
+mazeret	hocam gözüm mikrop kaptı acildeydim kaçırdım oturumu kurtarma şansım var mı
+mazeret	psikiyatriden alınan rapor kabul ediliyo mu kurul reddeder mi
+mazeret	yurt revirinden yazı alsam fakülte kurulu onaylar mı sınav hakkı için
+mazeret	sınav esnasında fenalaşıp çıktım ambulans geldi tekrar girme şansım olur mu
+mazeret	şehir dışındayım hastanede yatıyom evrakları mail atsam kabul görür mü
+mazeret	mazeret dilekçesini nereye bırakıyoruz dekanlığa mı bölüm sekreterliğine mi
+mazeret	gece nöbetçi eczane acil derken uyuyakalmışım raporum da var kurtarır mı
+agno_dusuk	genel ortalama 1.72 ye çakıldı bu dönem yeni ders seçemicek miyim ben
+agno_dusuk	1.80 de kaldım üst sınıftan hiç mi bi şey alamıyom şimdi
+agno_dusuk	obs de sınamalı öğrenci yazıyo ne demek bu okuldan mı atılcam
+agno_dusuk	ortalamam 1.98 küsurattan yandım alttakileri mi temizlemem şart sadece
+agno_dusuk	iki dönemdir 2 nin altındayım ders yüküm düşer mi kaç kredi verir sistem
+agno_dusuk	1.65 le üçüncü sınıf derslerini açmıyo ekran normal mi
+agno_dusuk	geçen sene de düşüktü bu sene de toparlayamadım sadece tekrar dersleri mi görünür
+agno_dusuk	ortalamayı 2.00 üstüne çıkarana kadar yeni müfredattan ders yok mu bize
+agno_dusuk	yurtta çalışamadım notlar battı 1.50 ile bahar döneminde ne alabilirim
+agno_dusuk	sınamalıya düşünce kyk bursu ya da yurt hakkı yanıyo mu okul ne yapıyo
+agno_dusuk	1.95 ortalamayla seneye alttan olmayan hiçbi şeye dokunamıyo muyum
+agno_dusuk	eski aldığım dd leri yükseltmek zorundayım dimi yeni ders açılması için
+agno_dusuk	üstten ders almayı bırak kendi dönemimdekileri bile seçtirmiyo sistem niye
+agno_dusuk	ortalamam yerlerde kredi sınırı kaç oluyo bizim gibilere
+agno_dusuk	1.89 la takıldım kaldım danışman onaylamaz mı kendi sınıfımın derslerini
+agno_dusuk	üçüncü kez 2 altında kalırsam ne oluyo kaydım silinmez dimi
+agno_dusuk	agno 1.79 gözüküyo güz dönemi hiç yeni ders ekletmedi obs
+agno_dusuk	notlarım çok kötü geldi bu yarıyıl sadece kaldıklarımı mı tekrar etcem
+agno_dusuk	1.99 da kalmış şaka gibi bi puanla bütün dönem kilitlendi mi şimdi
+agno_dusuk	tekrar durumuna düşmüşüm arkadaşların ekranında çıkan dersler bende yok
+agno_dusuk	ortalamayı düzeltmeden üst yarıyıldan seçmeli bile alamaz mıyım
+agno_dusuk	1.40 a düştüm aileme de söyleyemedim bu dönem kaç akts hakkım var
+agno_dusuk	iki yarıyıl üst üste ikiyi geçemeyince ne kısıtlaması geliyo tam olarak
+agno_dusuk	dc ler yüzünden 1.85 oldum mecbur onları mı alcam yeni dönem yerine
+agno_dusuk	bulunduğum sınıfın derslerini bile vermiyo sistem ortalama yüzünden mi bu
+dc_dd	fizikten dd gelmiş geçmiş mi sayılıyom şimdi yoksa kaldım mı
+dc_dd	ortalamam 2.15 şu dc gelen dersi büte sokup yükseltsem riskli mi
+dc_dd	koşullu başarılı ne demek oluyo tam olarak tekrar mı alcam seneye
+dc_dd	dd ile geçtim gözüküyo ama büte girip bb yapmak istiyom hakkım var mı
+dc_dd	büte girersem ve ff alırsam eski dc notum mu geçerli kalıyo son aldığım mı
+dc_dd	agno 1.90 ken elimdeki dc lerin hepsi kalmış mı sayılıyo
+dc_dd	obs de sarı yanıyo ders şartlı geçmişim galiba ne zaman kesinleşir
+dc_dd	dd aldığım dersten bütünlemeye girsem sistem izin veriyo mu başvuruya
+dc_dd	ortalamam 2.04 bu dönemki tek dd dersi kurtarmış mıyım
+dc_dd	koşullu derslerden büte girmek için obs den bi yere tıklamak lazım mı
+dc_dd	dc notum var büte girip daha düşük alırsam hangisi yazılıyo transkripte
+dc_dd	dönem ortalaması mı önemli genel ortalama mı bu şartlı notların geçmesi için
+dc_dd	iki tane dd bi tane dc var genel ortalama 2.01 hepsi geçti mi şimdi
+dc_dd	yurtta çocuklar dd ile büte girilmiyo dedi doğru mu yükseltmek istiyodum
+dc_dd	agno 2 nin altına inerse geçen seneki dc ler de mi yanıyo
+dc_dd	şartlı geçtiğim dersi büt haftası düzeltmeye çalışsam kayıp yaşar mıyım
+dc_dd	dd gelmiş ucu ucuna yırtmış mıyım yoksa ortalama şartı mı var
+dc_dd	finallerde dc düştü ortalamayı çekiyo diye büte gircem dilekçe gerekiyo mu
+dc_dd	1.98 ortalamayla şu anki dc ler ff gibi mi işlem görücek
+dc_dd	mezun senemdeyim bi tane dd var agno 2.30 sorun çıkarır mı
+dc_dd	bütünlemede not yükseltmek için dc olanlara sistem otomatik açılıyo mu
+dc_dd	koşullu geçer notlarda yarıyıl ortalamasına mı bakıyolar agnoya mı
+dc_dd	dc aldığım derse hiç dokunmasam seneye zorla tekrar aldırırlar mı agno 2.10
+dc_dd	büte girip yapamazsam eski dd yanar dediler korktum girmesem mi
+dc_dd	harf notu dd çıkmış yanında koşullu yazıyo geçtim mi kaldım mı anlamadım
+mezuniyet	okulu bitirmek için toplam kaç kredi tamamlamış olmamız gerekiyo
+mezuniyet	236 akts olmuş seçmeliden 4 eksik kalsa yine de bitiyo mu bölüm
+mezuniyet	hiç ff yok ama ortalama 1.96 bu halde diplomayı verirler mi
+mezuniyet	4 yıllık bölümde 240 ı doldurdum başka bi şart var mı çıkış için
+mezuniyet	önlisans okuyorum kaç akts ve kaç ortalamayla biter bu okul
+mezuniyet	tüm dersleri verdim agno 1.99 da kaldı bitiremiyo muyum şimdi
+mezuniyet	250 akts almışım fazladan seçmeli var ama zorunlu bi ders eksik mezun sayılır mıyım
+mezuniyet	diploma almaya hak kazanmak için en az kaç ortalama tutturmak şart
+mezuniyet	yurttan ayrılcam son dönemim 240 kredi tamam agno 2.00 tam sınırda bitti dimi
+mezuniyet	dc ve dd lerim var ama ortalamam 2.05 bütün krediler tam mezun muyum
+mezuniyet	iki yıllık meslek yüksekokulunda 120 akts yetiyo mu bitirmeye
+mezuniyet	her şeyi geçtim sadece kredi toplamım 238 de kalmış ne olcak
+mezuniyet	mezun olabilmek için genel not ortalaması barajı kaçtı bizde
+mezuniyet	zorunlu derslerin hepsi bitti akts 240 ı geçti agno 2.12 tamam mıdır bu iş
+mezuniyet	1.88 ortalamayla bütün dersler bitse bile uzuyo mu okul
+mezuniyet	mühendislikte bitirme şartı kaç akts oluyo staj dahil mi onun içine
+mezuniyet	ortalamam 2 nin üstünde ama akts 235 gözüküyo bi ders daha mı alcam mecbur
+mezuniyet	lisans tamamlamak için 240 şart mı bizim müfredatta eksik çıkıyo
+mezuniyet	agno tam 2.00 olursa koşullu derslerle beraber mezuniyet onaylanır mı
+mezuniyet	mezuniyet incelemesinde akts ye mi bakıyolar yerel krediye mi
+mezuniyet	bütün yarıyılları tamamladım kaç puan ortalamayla çıkış yapabiliyoruz
+mezuniyet	son sınıfım 220 akts deyim bu dönem 20 alsam yetiyo mu diplomaya
+mezuniyet	hiç alttan dersim kalmadı ama ortalama barajın altında ne yapmam lazım bitirmek için
+mezuniyet	fakülteden ilişik kesip mezun sayılmak için alt sınır 2.00 mıydı
+mezuniyet	akts fazlası var 246 oldu ortalama 2.40 bitti mi benim öğrencilik
+kayit_kacirdim	yurtta internet çekmiyodu ders seçme ekranı kapanmış açıkta mı kaldım ben
+kayit_kacirdim	harç yatırmayı unuttum süre de bitti bu dönem yanacak mı
+kayit_kacirdim	köydeydim şebeke yoktu obs den dersleri onaylayamadım napıcam
+kayit_kacirdim	süresi geçti kayıt yenilemenin mazeret dilekçesi versem açarlar mı ekranı
+kayit_kacirdim	hiç ders seçemedim sistem kilitlenmiş kayıtsız duruma mı düştüm şimdi
+kayit_kacirdim	cuma günü son sanıyodum dün bitmiş seçimler kurtarma yolu yok mu bunun
+kayit_kacirdim	danışmana göndere basmamışım taslakta kalmış süre de doldu yandım mı
+kayit_kacirdim	kayıt haftasını komple kaçırdım öğrenciliğim silinir mi bu dönem
+kayit_kacirdim	geç kayıt hakkı falan oluyo mu mazeretli başvuru nereye yapılıyo
+kayit_kacirdim	bankadan para geç düştü katkı payı yatmayınca seçemedim dersleri ne olcak
+kayit_kacirdim	ekran kapandıktan sonra hiç mi şansımız yok dönemim boşa mı gidicek
+kayit_kacirdim	ders seçimini unuttum kyk yurdundan atarlar mı pasif öğrenci olunca
+kayit_kacirdim	mazeretli ders kaydı için hangi tarihe kadar fakülteye gitmem lazım
+kayit_kacirdim	memlekette cenaze vardı takip edemedim sistemi kaçırdık seçimleri çaresi var mı
+kayit_kacirdim	yenileme yapmadım diye askerlik tecili bozulur mu bu yarıyıl ne yapabilirim
+kayit_kacirdim	obs kapandı hiçbi dersim görünmüyo dilekçeyle sonradan ekletiliyo mu
+kayit_kacirdim	katkı payını yatırdım ama dersleri seçip kaydetmeyi unutmuşum süre bitti
+kayit_kacirdim	hastanedeydim kayıt günlerini kaçırdım fakülte yönetim kurulu kabul eder mi
+kayit_kacirdim	pasif duruma düşmüşüm ders seçmedim diye geri aktif ettirebilir miyim
+kayit_kacirdim	süreyi geçirdik mecbur bahar dönemini mi beklicem şimdi boş boş yurtta
+kayit_kacirdim	kayıt yenilememe durumunda azami süreden sayılıyo mu bu dönem
+kayit_kacirdim	ekle sil de mi kurtarmaz hiç kayıt açmamış olanları
+kayit_kacirdim	hocam seçimleri kaçırdım dekanlığa gitsem açtırabilir miyim sistemi
+kayit_kacirdim	sistem kapanmış tek bi ders bile alamadım dönemim yandı mı kesin
+kayit_kacirdim	geç kalmışım yenilemeye mazeretim de yok bi yolu var mı ders almanın
+cap	aynı anda iki bölüm okumak istiyom ortalamam 3.15 tutuyo mu şartlar
+cap	ikinci bi diploma için kaçıncı sınıfta başvurabiliyoruz en geç
+cap	sınıfın ilk yüzde yirmisine giremedim ama agno 3.40 yine de ikinci bölüme alırlar mı
+cap	alttan tek bi ff dersim vardı verdim şimdi iki diploma programına yazılabilir miyim
+cap	hem kendi bölümümü hem başka mühendisliği aynı anda okuma koşulu nedir
+cap	üçüncü yarıyıldayım ortalamam 2.95 ikinci anadala başvurma şansım var mı
+cap	başarı sıralaması şartı var mı ikinci bölüm okumak için yoksa sadece not mu
+cap	beşinci dönem bitti hala diğer bölümden de diploma için müracaat edebilir miyim
+cap	kendi fakültem dışından başka bi bölüme aynı anda kayıt yaptırabilir miyim
+cap	alttan ders kalmaması şart mı ikinci lisans programına kabulde
+cap	agno 3.25 ilk yüzde 15 teyim hangi bölümlere çift diploma için geçebiliyom
+cap	ikinci anadal yaparken ortalamam düşerse kaydımı silerler mi ordan
+cap	önlisans okuyanlar da ikinci bi önlisans programına aynı anda başvurabiliyo mu
+cap	ikinci bölüme kabul için taban puan veya yüzdelik dilim kuralı ne bizde
+cap	hazırlık bitti birinci sınıf sonunda diğer bölüme de başlamak istiyom ne lazım
+cap	dördüncü yarıyıl başında müracaat etsem iki bölüm birden yürür mü şartları ne
+cap	başvuru anında koşullu geçtiğim dd ders varsa engel oluyo mu ikinci diplomaya
+cap	yüzde yirmilik dilimdeyim ama ortalamam 2.80 kabul edilir mi ikinci bölüm
+cap	iki lisans diploması birden almak için kendi bölümümde kaç kredi bitirmiş olmalıyım
+cap	diğer bölümden ders alıp oranın da mezunu olmak istiyom ne zaman açılıyo başvurular
+cap	çift diploma programında harç ödeniyo mu normal sürede bitmezse
+cap	yatay geçişle geldim ben de ikinci anadal hakkından yararlanabilir miyim
+cap	hem işletme hem iktisat aynı anda okunuyo mu agno kaç olmalı en az
+cap	ikinci bölüme geçince ordaki derslerin hepsini mi alıyoz ortaklar sayılmıyo mu
+cap	üçüncü sınıfın ortasında ikinci diploma aklıma geldi geçti mi artık tren
+yandal	başka bölümden sertifika gibi ek alan okumak istiyom agno 2.60 yeter mi
+yandal	yan alandan atılma durumu nasıl oluyo ana bölümdeki ortalamam düşerse gider mi
+yandal	diploma değil de yan sertifika programına girmek için kaç ortalama lazım
+yandal	iki dönem üst üste yan daldan ders almazsam kaydım silinir mi ordan
+yandal	ana dalda agno 2.20 ye geriledi yan programdan ilişiğimi keserler mi
+yandal	en erken ve en geç kaçıncı yarıyılda yan programa yazılabiliyoruz
+yandal	alttan başarısız dersim varken yan alana müracaat kabul ediliyo mu
+yandal	2.50 ortalamayı tutturdum başka fakülteden yan program seçebilir miyim
+yandal	yan dal yaparken kendi bölümüm bitti ama orası kaldı ek süre veriyolar mı
+yandal	sertifika programından kendi isteğimle bıraksam transkriptte ff görünür mü
+yandal	yan alanda en az kaç kredilik ders tamamlamak gerekiyo belgeyi almak için
+yandal	ana bölüm ortalaması kaçın altına inerse yan program hakkı yanar
+yandal	üçüncü dönem başındayım 2.75 agno var yan sertifikaya başvurabilir miyim
+yandal	çift diploma ağır gelir dediler öbür türlü yan alan şartları daha mı kolay
+yandal	yan programdaki derslerin ortalaması genel agnomu etkiler mi ayrı mı tutuluyo
+yandal	altıncı yarıyıldayım yan alana başvuru hakkım bitti mi
+yandal	yan daldan kaydım silinirse aldığım başarılı dersler seçmeli sayılır mı
+yandal	2.48 ortalamayla yan programa başvurma ihtimalim hiç mi yok
+yandal	başvurduğum dönemde tüm dersleri geçmiş olmam şart mı yan alan için
+yandal	yan dal öğrencisiyim bu dönem ordan hiç ders seçmedim atılır mıyım
+yandal	ana dalda 2.00 ın altına düşersem yan program kaydı otomatik düşüyo mu
+yandal	yan dal belgesi ne işe yarıyo tam olarak başvurmak için ne şart aranıyor
+yandal	kendi bölümümdeki derslerle çakışırsa yan alan derslerinde devamsızlık sayılıyo mu
+yandal	yüzdelik dilim şartı var mı yan programda yoksa 2.50 yetiyo mu
+yandal	izinsiz iki yarıyıl ders seçmeyince yan programdan çıkarıyolarmış doğru mu
+yatay_gecis	memleketteki üniye dönmek istiyom yurt çok zor geldi nasıl aldırırım kaydımı
+yatay_gecis	yks puanımla başka bölüme geçmek için ne zaman işlem yapmam lazım
+yatay_gecis	başka okuldan buraya gelsem eski aldığım dersleri sayarlar mı baştan mı okurum
+yatay_gecis	kurum içi bölüm değiştirmek istiyom ortalamam kaç olmalı en az
+yatay_gecis	ek madde 1 le fakülte değiştircem daha önce hiç kullanmadım şartı nedir
+yatay_gecis	burdaki mühendislikten başka şehirdekine geçsem kredi kaybım olur mu
+yatay_gecis	not ortalamasıyla başka üniversiteye gitmek bahar döneminde de oluyo mu
+yatay_gecis	hazırlık okurken veya birinci sınıfın ilk dönemi bölüm değiştiriliyo mu
+yatay_gecis	geldiğim okuldaki transkripti versem burda kaçıncı sınıftan başlatırlar
+yatay_gecis	kendi üniversitemiz içinde başka bölüme geçmek daha mı kolay şartları ne
+yatay_gecis	merkezi yerleştirme puanıyla geçişte alttan ders olması engel mi
+yatay_gecis	memlekete gitcem ailemin yanına güz dönemi dışında geçiş şansı var mı
+yatay_gecis	eski okulumdaki cc ve üstü dersler mi transfer oluyo dd ler sayılmıyo mu
+yatay_gecis	bölümden hiç memnun değilim puanım da yetiyodu diğerine nasıl geçerim
+yatay_gecis	son sınıfta başka üniye kaydımı taşıyabiliyo muyum izin veriyolar mı
+yatay_gecis	yatay başvurusunda yks puanının yüzde kaçı agnonun yüzde kaçı hesaplanıyo
+yatay_gecis	disiplin cezası olanlar bölüm veya okul değiştiremiyo mu
+yatay_gecis	ikinci öğretimden örgüne geçmek istiyom aynı bölümde ne yapmam lazım
+yatay_gecis	başka üniden buraya geldim ders içeriklerini nereye teslim etcem saydırmak için
+yatay_gecis	kayıt dondurmuşken başka okula geçiş başvurusu yapılabiliyo mu
+yatay_gecis	önlisansta bahar yarıyılı kurumlar arası geçiş açılıyo mu
+yatay_gecis	eski üniversitemde aldığım akts ler burdakiyle uyuşmazsa ne oluyo
+yatay_gecis	ek madde 1 den yararlanıp beğenmezsem eski bölümüme geri dönebilir miyim
+yatay_gecis	agno 3.30 başka şehre geçmek istiyom alttan tek dersim var engel mi
+yatay_gecis	yurt dışındaki bi okuldan erzuruma geçiş şartları nasıl işliyo
+yaz_okulu	yazın erzurumda kalsam en fazla kaç ders alabiliyom alttan
+yaz_okulu	temmuzda açılan dönemde kredi sınırı kaç akts oluyo toplam
+yaz_okulu	yazın başka üniversiteden ders alsam burda kaç tanesine izin veriyolar
+yaz_okulu	alttan kalanları yazın temizlicem maksimum kaç saat veya akts hakkımız var
+yaz_okulu	yaz döneminde üstten ders almaya izin var mı sınır değişiyo mu
+yaz_okulu	mezun olcaklara yazın fazladan bi ders hakkı daha tanıyolar mı
+yaz_okulu	yazın en çok 3 ders mi alınıyo yoksa akts toplamına mı bakıyolar
+yaz_okulu	memleketteki üniden yazın ders almak istiyom akts limiti aynı mı
+yaz_okulu	yaz öğretiminde çakışan iki dersi aynı anda seçebiliyo muyuz kredi yetse bile
+yaz_okulu	hem alttan hem üstten yazın toplam kaç kredilik seçim yapılabilir
+yaz_okulu	yazın açılmayan dersi dışardan alcam toplam sınırın içine dahil mi o da
+yaz_okulu	15 akts lik üç ders seçsem yazın sistem onaylar mı limiti ne bunun
+yaz_okulu	yurtta kalıp yazın okulu eritcem en fazla kaç kredi yüklenebilirim
+yaz_okulu	yaz döneminde tek bi ders bile 8 akts ise yanına kaç tane daha eklenir
+yaz_okulu	agno düşük olanlara yazın ders alma sınırı daha mı az yoksa herkes eşit mi
+yaz_okulu	yazın kredi hesabı saat üzerinden mi yapılıyo akts üzerinden mi
+yaz_okulu	son sınıfım tek ders yüzünden uzamasın diyom yazın limit artıyo mu bize
+yaz_okulu	yaz öğretiminde 4 ders birden seçmek mümkün mü kredileri düşük olsa
+yaz_okulu	memlekete gitmeyip yazın ders alcam harç kredi başına mı sınır kaç
+yaz_okulu	yazın başka fakülteden ortak ders alsam toplam limitimden düşer mi
+yaz_okulu	yaz döneminde maksimum kaç saatlik derse kayıt yaptırabiliyoruz
+yaz_okulu	ortalaması 3 üstü olanlar yazın üstten kaç akts çekebilir
+yaz_okulu	yazın ders seçerken danışman onayı var mı sınır aşılırsa sistem mi kesiyo
+yaz_okulu	iki farklı üniden yazın ders toplasam toplam akts yine sınırlı mı
+yaz_okulu	yazın alabileceğim üst limit kaç akts yönetmelikte ne geçiyo
+staj	yazın hem alttan ders alıp hem şirkette çalışsam kabul ediyolar mı
+staj	zorunlu iş yeri eğitimini yapcam sigorta evrakını kime imzalatıyoz
+staj	yazın dersim var öğleden sonra firmaya gitsem çakışır diye yakarlar mı
+staj	bulduğum şirketi bölüme nasıl onaylatcam hangi formlar lazım başlamadan
+staj	yaz öğretiminde tek dersim olcak aynı tarihlerde fabrikada çalışabilir miyim
+staj	sgk girişini okul yapıyo dimi evrakları kaç gün önceden teslim etmeliyim
+staj	defteri doldurdum bitti nereye ne zamana kadar bırakmam gerekiyo
+staj	cumartesi günleri de çalışsam iş günü hesabına sayılıyo mu kurulda
+staj	memlekette bi yer buldum kabul belgesini maille mi atcam elden mi
+staj	yazın online ders açılırsa o sırada başka şehirde iş yeri uygulamasını yapabilir miyim
+staj	müstehaklık belgesi falan istiyolar e devletten alıp nereye vercem
+staj	komisyon bulduğum yeri reddederse yenisini bulmak için ek süre oluyo mu
+staj	30 iş günü zorunlu çalışmam var resmi tatiller düşüyo mu içinden
+staj	yaz okulu sınav günlerinde izin alsam şirketten okul sorun çıkarır mı aynı dönem diye
+staj	formları bölüm başkanına mı komisyon hocasına mı imzalatıyoruz ilk
+staj	ücret alırsam işsizlik fonu katkı formunu da doldurmak şart mı
+staj	dönem içinde dersim azken iş yerinde uygulama yapmaya izin veriliyo mu
+staj	başlama tarihine bi hafta kaldı evrakları hala vermedim sigorta yetişir mi
+staj	iki ayrı parça halinde 20 şer gün farklı yerlerde yapsam onaylanır mı
+staj	yazın haftada iki gün dersim olsa kalan günlerde büroda çalışsam sayılır mı
+staj	sicil fişini kapalı zarfta mı getirmemiz lazım şirket kargolasa olur mu
+staj	iş kazası sigortasını fakülte mi kesiyo dekanlığa mı gitcem onun için
+staj	yazın hiç boşluğum yok hem ders hem şantiye aynı anda yürütmeye izin var mı
+staj	defteri ingilizce mi yazcaz Türkçe mi teslim yeri bölüm sekreterliği mi
+staj	yarıda bıraksam hastalık yüzünden sigortayı iptal ettirmek için kimi aramam lazım
+takvim_final	memlekete otobüs bileti kescem dönem sonu sınavları hangi gün bitiyo
+takvim_final	yarıyıl sonu sınavlarına kaç hafta kaldı tam tarihleri belli mi
+takvim_final	finaller ne zaman başlıyo yurttan çıkış planı yapcam ona göre
+takvim_final	bu dönemin bitiş sınavları ocak ayının kaçında
+takvim_final	bahar finalleri hazirana mı sarkıyo ne zaman son gün
+takvim_final	dönem sonu sınav takvimi açıklandı mı kaç gün sürcek toplam
+takvim_final	bilet fiyatları uçmadan alayım diyom son final hangi tarihte görünür
+takvim_final	finallere şunun şurasında ne kadar kaldı çalışmaya başlıcam da
+takvim_final	güz dönemi kapanış sınavları hangi haftaya denk geliyo
+takvim_final	bayramdan önce mi bitiyo finaller sonra mı takvimde ne yazıyo
+takvim_final	sınav haftası ayın kaçında başlıyo kaçında kapanıyo dönem sonu için
+takvim_final	yılbaşından hemen sonra mı gircez dönem sonu sınavlarına
+takvim_final	finallerin başlangıç günü pazartesi mi tam tarih versene
+takvim_final	son sınav günü ne zaman uçak bileti bakıyom memlekete
+takvim_final	yarıyıl sonu maratonu ne zaman başlıyo az kaldı dimi
+takvim_final	hazirandaki finaller ayın kaçında bitiyo yaz planı yapcaz
+takvim_final	dönem sonu sınav haftası iki hafta mı sürüyo tarih aralığı ne
+takvim_final	finallerin bitiş tarihi kesinleşti mi akademik listede ne gözüküyo
+takvim_final	bu yarıyılın final tarihleri ne zaman açıklandıysa yazar mısın
+takvim_final	kaç gün sonra finaller başlıyo şimdiden tutuşmaya başlayalım mı
+takvim_final	ocak ayının kaçına kadar erzurumdayız final haftası yüzünden
+takvim_final	bahar sonu sınavları mayıs sonu mu haziran ortası mı
+takvim_final	final dönemi hangi tarihler arasında olcak bu sene
+takvim_final	memlekete erken kaçcam ama son final günü ayın kaçı takvimde
+takvim_final	dönem sonu sınavlarının ilk günü ne zaman
+takvim_but	finallerden çakarsak kurtarma sınavları hangi tarihlerde olcak
+takvim_but	bütler ne zaman başlıyo bileti ona göre erteleyim diyom
+takvim_but	bütünleme haftası şubata mı kalıyo ocak içinde mi bitiyo
+takvim_but	yazdan önceki büt tarihleri ayın kaçıyla kaçı arası
+takvim_but	finalle büt arasında kaç gün boşluk var ne zaman başlıyo bütler
+takvim_but	kaldığımız derslerin telafi sınavları hangi hafta yapılcak
+takvim_but	yurtta kalmaya devam etcem bütlerin son günü ne zaman
+takvim_but	güz dönemi bütünlemeleri hangi gün start alıyo
+takvim_but	bahar bütleri temmuza sarkıyo mu haziranda biter mi
+takvim_but	memlekete gitsem bütler için ne zaman geri dönmem gerekir erzuruma
+takvim_but	bütünleme takvimi hangi günler arasında görünüyo bu dönem
+takvim_but	finaller bittikten kaç gün sonra büt haftası giriyo
+takvim_but	bütlerin bitiş tarihini söylesene otobüs bakcam
+takvim_but	kurtarma sınavları kaç gün sürüyo başlangıç bitiş tarihi ne
+takvim_but	şubat tatiline girmeden bütler hangi gün tamamlanıyo
+takvim_but	haziran sonundaki bütünlemeler ayın kaçında başlıyo
+takvim_but	büt haftası tam olarak hangi tarihlere denk geliyo takvimde
+takvim_but	iki dersim kesin kalcak gibi bütleri ne zaman yapıyolar
+takvim_but	bütünleme sınavlarının ilk ve son günü ne zaman
+takvim_but	güz yarıyılı büt tarihleri belli mi ayın kaçında
+takvim_but	bahar dönemi bütünlemeleri ne zaman bitiyo kesin tarih lazım
+takvim_but	bütlere kalırsam erzurumdan en erken ayın kaçında çıkabilirim
+takvim_but	bütünleme dönemi bi hafta mı sürüyo hangi tarihler
+takvim_but	final sonuçlarından hemen sonra hangi gün başlıyo bütler
+takvim_but	bu seneki akademik listede bütünleme tarihleri ne yazıyo
+takvim_kayit	obs den ders seçimleri hangi gün açılıyo kaçırmayalım yine
+takvim_kayit	bahar dönemi kayıt yenileme haftası ne zaman başlıyo
+takvim_kayit	harç yatırıp ders onaylama tarihleri ayın kaçıyla kaçı arası
+takvim_kayit	ders seçme ekranı ne zaman kapanıyo son gün ne zaman
+takvim_kayit	güz yarıyılı ders kayıtları eylülün kaçında start alcak
+takvim_kayit	şubattaki kayıt yenileme günleri belli mi
+takvim_kayit	danışman onayı ve ders seçimi için hangi tarihler verilmiş takvimde
+takvim_kayit	sistem ne zaman açılcak ders seçmeye gece 12 de mi başlıyo hangi gün
+takvim_kayit	kayıt yenileme süresi kaç gün sürüyo bitiş tarihi ne
+takvim_kayit	okul açılmadan önceki hafta mı seçiyoz dersleri tam tarihi ne
+takvim_kayit	katkı payı ödeme ve ders alma takvimi hangi günler
+takvim_kayit	yeni dönem ders kayıtları ne zaman başlıyo ne zaman bitiyo
+takvim_kayit	köyde olcam internet bulmam lazım ders seçimi hangi tarihte
+takvim_kayit	obs kayıt ekranı ayın kaçına kadar açık kalcak
+takvim_kayit	ikinci dönem ders seçimleri şubatın kaçında
+takvim_kayit	kayıt haftası pazartesi mi başlıyo cuma mı bitiyo tarihleri versene
+takvim_kayit	ders alma işlemleri için son tarih ne zaman
+takvim_kayit	bu dönem kayıt yenilemeler hangi tarihlere denk geliyo
+takvim_kayit	bütler bitince ders kayıtları hemen hangi gün başlıyo
+takvim_kayit	eylül ayındaki ders seçme tarihleri açıklandı mı
+takvim_kayit	harç yatırma ve kayıt yenileme başlangıç bitiş günleri nedir
+takvim_kayit	ders seçim haftasına ne kadar kaldı hangi gün açılıyo
+takvim_kayit	akademik takvimde kayıt yenileme aralığı ne gözüküyo
+takvim_kayit	obs den seçimleri en geç ayın kaçında bitirmemiz şart
+takvim_kayit	bahar yarıyılı ders kayıt takvimi hangi günler arası
+takvim_ders	okul ne zaman açılıyo erzuruma bileti hangi güne alayım
+takvim_ders	ara tatil kaç gün sürcek ikinci dönem hangi tarihte başlıyo
+takvim_ders	güz dönemi dersleri eylülün kaçında başlıyo ilk hafta yoklama alırlar mı
+takvim_ders	bu dönem derslerin son günü ne zaman finallerden önce ne zaman bitiyo
+takvim_ders	bahar yarıyılı ne zaman kapanıyo yaz tatili hangi gün başlıyo
+takvim_ders	yurda erken dönmiyim diyom ikinci yarıyıl ders başlangıcı ayın kaçı
+takvim_ders	kış tatili şubatın kaçına kadar sürüyo okul ne zaman açılcak
+takvim_ders	dersler hangi tarihte sona eriyo memlekete kaç günlüğüne gidebilirim arada
+takvim_ders	akademik yıl ne zaman start alıyo ilk ders günü ne
+takvim_ders	güzle bahar arasındaki tatil hangi tarihler arasında
+takvim_ders	haziranda dersler ayın kaçında kesiliyo
+takvim_ders	okulun açılmasına kaç gün kaldı tam tarih neydi
+takvim_ders	ocakta dersler ne zaman bitiyo sınavlardan önceki son cuma hangisi
+takvim_ders	bahar dönemi ilk ders zili şubatın kaçında çalcak
+takvim_ders	bayram tatiliyle birleşiyo mu okulun kapanışı dersler ne zaman bitiyo
+takvim_ders	erzuruma ne zaman geleyim derslerin başlama tarihi ne
+takvim_ders	yarıyıl tatili kaç hafta bu sene hangi gün geri başlıyoruz
+takvim_ders	mayıs sonu mu bitiyo dersler hazirana kalıyo mu
+takvim_ders	yeni eğitim dönemi hangi gün açılıyo takvimde
+takvim_ders	derslerin başlama ve bitiş tarihlerini yazar mısın bu dönem için
+takvim_ders	ara dönemde kaç gün boşluğumuz var ikinci dönem başlangıcı ne zaman
+takvim_ders	eylülde okul ayın kaçında açılıyo yurda yerleşcem
+takvim_ders	son ders haftası ne zaman başlıyo ne zaman kapanıyo
+takvim_ders	şubat ayında ders başı hangi gün yapılcak
+takvim_ders	yaz tatiline ne zaman çıkıyoruz derslerin bitişiyle beraber
+takvim_yaz	yazın açılcak dersler hangi tarihte başlıyo temmuzda mı
+takvim_yaz	yaz öğretimi ne zaman bitiyo ağustos sonunu bulur mu
+takvim_yaz	yaz okulu kayıtları ve dersleri hangi günler arasında bu sene
+takvim_yaz	bütlerden kaç gün sonra yaz dönemi start alıyo
+takvim_yaz	yazın erzurumda kalcam takvimi belli mi ne zaman başlayıp bitiyo
+takvim_yaz	yaz okulu sınavları ağustosun kaçında tamamlanıyo
+takvim_yaz	temmuzdaki yaz dersleri ayın kaçında açılcak
+takvim_yaz	yaz öğretimi kaç hafta sürüyo başlangıç bitiş tarihi ne
+takvim_yaz	eylüle sarkıyo mu yaz dönemi ne zaman kapanıyo
+takvim_yaz	yaz okulu başvuruları hangi tarihte başlıyo takvimde var mı
+takvim_yaz	memlekete ağustosta gitcem yaz dönemi ayın kaçında sonlanıyo
+takvim_yaz	yazın ders almak istesem hangi tarihler arasında burda olmam lazım
+takvim_yaz	yaz öğretimi takvimi açıklandı mı ne zaman başlıyo
+takvim_yaz	haziran sonu mu temmuz başı mı başlıyo yaz dersleri
+takvim_yaz	yaz döneminin son sınav günü hangi tarihte
+takvim_yaz	bu yıl yaz okulu hangi tarihler arasında yapılcak
+takvim_yaz	yaz öğretimi kayıt haftası ne zaman takvimde ne yazıyo
+takvim_yaz	ağustosun kaçında bitiyo yaz okulu güz dönemine ne kadar kalıyo
+takvim_yaz	yaz dersleri ne zaman açılıp ne zaman kapanıyo
+takvim_yaz	yaz okulu başlangıç günü belli oldu mu
+takvim_yaz	yaz döneminde kaç gün ders işleniyo tarih aralığı nedir
+takvim_yaz	temmuz ağustos takvimi nasıl yaz öğretimi için
+takvim_yaz	yaz okulunun bitiş tarihi ne zaman yurt başvurusu yapcam ona göre
+takvim_yaz	yaz dönemi kayıt ve ders başlama günleri ne zaman
+takvim_yaz	akademik takvimde yaz öğretimi hangi tarihlere konulmuş
+belge	kyk için ıslak imzalı not dökümü istediler nerden çıkarttırcam kampüste
+belge	mezun oldum geçici mezuniyet kağıdını ya da diplomayı hangi binadan alıyoz
+belge	ikinci öğretim harcım sistemde görünmüyo nereye sormam lazım bu para işlerini
+belge	e devletteki barkodlu aktif okuduğuma dair kağıt yetmiyomuş mühürlüsünü kim veriyo
+belge	öğrenci işleri daire başkanlığına telefonla ulaşamıyom maili veya yeri nerde
+belge	fazla yatırdığım katkı payının iadesi için hangi birime dilekçe veriliyo
+belge	ingilizce transkript lazım yurt dışı başvurusu için nerden alabilirim
+belge	kimlik kartımı kaybettim yenisini çıkartmak için nereye başvurcam
+belge	askerlik şubesi okuldan resmi yazı istedi hangi ofis hazırlıyo bunu
+belge	diploma eki ve aslı hazır mı diye kime soruyoruz kampüste yeri neresi
+belge	obs den belge talebi yaptım e imzalı düşmedi kime ulaşmam lazım
+belge	harç borcu çıkıyo olmaması gerektiği halde kim düzeltiyo bu hatayı
+belge	öğrenci işleri rektörlüğün orda mı tam olarak nasıl giderim yurttan
+belge	mühürlü ders durum belgesi almam şart fakülteden mi veriliyo merkezden mi
+belge	diplomamı almaya gelemiyom vekaletle kime başvurması lazım babamın
+belge	pasaport harçsız almak için öğrenci yazısını nerden onaylatıyoz
+belge	katkı payı dekontunu kaybettim sistemde de ödenmedi yazıyo nereye gidicem
+belge	merkezi öğrenci işlerinin numarası kaç açıyolar mı arayınca
+belge	lise diplomamın aslını geri almak istiyom arşiv hangi binada
+belge	not durum kağıdında hata var düzeltmek için hangi servise başvurcam
+belge	öğrenci belgesini ingilizce ve ıslak imzalı nerden temin edebilirim
+belge	mezuniyet belgesi alırken öğrenci kartını nereye teslim ediyoruz
+belge	öğrenci işlerine mail atsam cevap dönüyolar mı adresi ne
+belge	burs kurumu onaylı transkript istedi obs den mi çıkıyo elden mi alcaz
+belge	harç yatırma ekranında sorun var mali işlere mi öğrenci işlerine mi gidiliyo
+kutuphane	final haftası gece 12 den sonra çalışcak yer açık mı merkezde
+kutuphane	ödünç aldığım romanın süresi doluyo uzatmak için illa binaya mı gitmem lazım
+kutuphane	yurtta çok ses var sabah kaçta açılıyo okuma salonları
+kutuphane	hafta sonu pazar günü ders çalışmaya gitsek merkez bina kaça kadar açık
+kutuphane	üzerime kaç tane kitap alabiliyom en fazla kaç gün bende kalıyo
+kutuphane	gece sabaha kadar açık çalışma alanı var mı kampüste çay çorba verilen
+kutuphane	kitabı geciktirdim ceza parası mı kesiyolar ne kadar günlük
+kutuphane	sessiz salonlarda prizli masalara rezervasyon mu yapılıyo yoksa kapanın elinde mi
+kutuphane	aradığım kaynak rafta var mı diye telefondan nerden bakıyoz
+kutuphane	resmi tatilde okuma salonu açık oluyo mu boşuna yürümeyelim soğukta
+kutuphane	başka ünideki bi kitabı bizim merkez üzerinden getirtebiliyo muyuz
+kutuphane	akşam kaçta kapanıyo ödünç verme bankosu ders çalışılan yerle aynı mı saati
+kutuphane	yurt internetinden veri tabanlarına makalelere erişmek için ayar mı lazım
+kutuphane	kayıp kitap için aynısını mı aldırıyolar parasını mı ödüyoz
+kutuphane	vize döneminde 7 24 açık moda geçiyo mu çalışma salonları
+kutuphane	ödünç süresini obs den mi uzatıyoz ayrı bi sitesi mi var
+kutuphane	grup çalışma odasını arkadaşlarla kullanmak için kimden sıra alınıyo
+kutuphane	cumartesi günü sabah kaçta kapılar açılıyo ders çalışmak için
+kutuphane	üzerimde gecikmiş yayın varken yenisini ödünç verirler mi
+kutuphane	kampüs içindeki büyük çalışma binasında dolap kiralanıyo mu eşya bırakmaya
+kutuphane	normal günlerde kapanış saati kaç akşam yurda son otobüsle döncem de
+kutuphane	tez veya dergi dışarı çıkarılıyo mu yoksa sadece içerde fotokopi mi
+kutuphane	sesli çalışabileceğimiz bölüm ayrı mı merkez salonlarda saatleri aynı mı
+kutuphane	kitap ayırtma işlemi nasıl yapılıyo başkası teslim edince haber geliyo mu
+kutuphane	yaz tatilinde okuma salonları saat kaça kadar hizmet veriyo
+sks	öğlen çıkan tabldot için karta nerden para yüklüyoz yemek bursu kime soruluyo
+sks	kampüste part time çalışıp harçlık çıkarmak istiyom başvuruları hangi daire alıyo
+sks	dağcılık ya da tiyatro topluluğuna üye olmak için nereye gitmem lazım
+sks	kapalı yüzme havuzu veya fitness salonuna öğrenci kaydını kim yapıyo
+sks	ücretsiz yemek yardımına başvurcam hangi birime evrak teslim ediliyo
+sks	kısmi zamanlı öğrenci alımı ne zaman kime müracaat ediliyo kampüste
+sks	yeni bi öğrenci topluluğu kurmak istiyoruz tüzüğü falan nereye vercez
+sks	halı saha veya basket sahasını kiralamak için hangi müdürlüğe gidiliyo
+sks	yemekhanede kartım okumadı bakiyem de vardı kim ilgileniyo bu sistemle
+sks	okulun kendi verdiği nakdi burslar varmış başvurusu hangi başkanlığa
+sks	kütüphanede ya da yemekhanede saatlik çalışan öğrenciler nereye başvuruyo
+sks	akşam yemeği çıkıyo mu kampüste menü ve yükleme işlerine hangi birim bakıyo
+sks	spor tesislerinden yararlanmak için sağlık raporu falan nereye veriliyo
+sks	kulüp etkinlikleri için otobüs veya salon tahsisini hangi daireden istiyoz
+sks	yemek ücreti zamlanmış mı rezervasyon iptalini hangi sistemden kim yapıyo
+sks	kısmi zamanlı çalışırken sigortamızı hangi daire yatırıyo maaş bordrosu kimde
+sks	psikolojik danışma ve mediko sosyal işlerine hangi başkanlık üzerinden gidiliyo
+sks	öğrenci şenliği ve bahar festivali stant başvurularını neresi organize ediyo
+sks	çölyak veya vegan menü çıkıyo mu yemekhanede kime dilekçe vermemiz lazım
+sks	tenis kortu ve spor salonu saatleri için hangi birimi aramalıyım
+sks	ücretsiz öğle yemeği hakkı kazananların listesini hangi daire açıklıyo
+sks	topluluk başkanı seçildik imza yetkisi ve evrak işleri kimin kontrolünde
+sks	kampüs içi öğrenci asistanlığı gibi part time iş ilanlarını hangi birim açıyo
+sks	yemekhane turnikesi bozuk iki kere çekti parayı iade için kime çıkcam
+sks	okul takımına seçmelere katılmak istiyom spor şube nerde tam olarak
+kariyer	cv hazırlamayı hiç bilmiyom okulda birebir bakıp düzelten bi merkez var mı
+kariyer	mezun olcam yakında firmaların iş ilanlarını paylaştığı okul sayfası neresi
+kariyer	mülakat simülasyonu ya da iş arama tüyoları için kimden randevu alabiliyoz
+kariyer	şirketlerin kampüse gelip stajyer seçtiği fuarları hangi ofis düzenliyo
+kariyer	yetenek kapısı dışında üniversitenin kendi iş ve staj duyuru panosu nerde
+kariyer	okul bitince ne iş yapıyo bizim bölümden çıkanlar mezun sistemi var mı
+kariyer	özgeçmişimi kontrol ettirip sektör seçimi için danışmanlık almak istiyom nereye gitcem
+kariyer	erzurumdaki veya dışardaki firmaların stajyer aradığı ilanları merkez paylaşıyo mu
+kariyer	mezun kartı veya mezunlar ağına kayıt olmak için hangi birime bakmalıyım
+kariyer	iş görüşmesinde ne sorarlar diye destek veren bi birimimiz var mı kampüste
+kariyer	bölümümle ilgili açık pozisyonları takip edebileceğim üniversite birimi hangisi
+kariyer	kariyer günleri ne zaman oluyo firmalarla nerde görüşebiliyoruz
+kariyer	linkedin profilimi ve cv mi düzenlemek için uzman desteği nerden alınır okulda
+kariyer	mezun olduktan sonra da okulun iş yönlendirme hizmetinden faydalanabiliyo muyuz
+kariyer	staj yeri bulamadım okulun anlaşmalı olduğu şirket ilanlarına nerden ulaşırım
+kariyer	meslek seçimi konusunda kafam çok karışık kampüste rehberlik yapan ofis nerde
+kariyer	mezun takip anketi geldi doldurmak zorunlu mu hangi merkez yönetiyo bunu
+kariyer	özel sektör temsilcilerinin söyleşilerini hangi birim organize ediyo
+kariyer	iş başvurusu mektubu yazmam lazım okulda bu konuda yardımcı olan yer var mı
+kariyer	yeni mezun ilanları için üniversitenin kurduğu bi portal var mıydı
+kariyer	staj ve iş fırsatları mail olarak gelmiyo bana hangi merkeze kaydolmam gerek
+kariyer	kariyer danışmanından randevu almak ücretli mi yeri hangi binada
+kariyer	eski mezunlarla iletişim kurup mentorluk alabileceğimiz sistem neresi
+kariyer	kamu mu özel mi karar veremiyom okulun yetenek ve yönlendirme merkezi açık mı
+kariyer	firmaların kampüs içi işe alım mülakatlarına nerden başvuru yapılıyo
+fakulte	mühendislik dekanlığına dilekçe bırakcam binası kampüsün ne tarafında telefonu kaç
+fakulte	edebiyat fakültesi öğrenci işlerini arıyom düşmüyo dahili numarasını biliyon mu
+fakulte	iibf nin kendi öğrenci bürosu hangi katta numarası veya adresi ne
+fakulte	fen fakültesi dekanlık sekreterliğine nasıl ulaşırım mail ya da tel var mı
+fakulte	iktisadi ve idari bilimler binasına yurttan yürünür mü tam konumu neresi
+fakulte	mühendislik öğrenci işleri saat kaça kadar bakıyo telefonları ne
+fakulte	edebiyat dekanlığıyla görüşmem lazım iletişim bilgileri nedir
+fakulte	fen fakültesinin adresi posta kodu lazım evrak kargolıcam memleketten
+fakulte	iibf dekanlığına ulaşabileceğim direkt bi hat var mı
+fakulte	mühendislik fakültesi hangi kapıya daha yakın öğrenci işleri giriş katta mı
+fakulte	fen öğrenci işleri bürosunun numarasını versene bi şey sorcam gitmeden
+fakulte	edebiyat fakültesi kampüs içinde nerde kalıyo telefonla nasıl bağlanırım
+fakulte	işletme okuyorum bizim fakültenin dekanlık telefonu kaçtı
+fakulte	makine bölümündeyim fakülte öğrenci işlerine telden ulaşmam lazım numara ne
+fakulte	tarih bölümünün bağlı olduğu dekanlığın adresi ve santral numarası nedir
+fakulte	kimya bölümü fen binasında dimi oranın öğrenci işleri telefonu var mı
+fakulte	mühendislik dekanlık binası hafta içi kaça kadar açık iletişim numarası kaç
+fakulte	iibf öğrenci işlerine mail atcam ya da arıcam iletişim bilgisi paylaşırmısın
+fakulte	edebiyat fakültesi posta adresi tam olarak nasıl geçiyo resmi evrak için
+fakulte	fen fakültesi dekanlığına gitmem lazım tarif eder misin telefonu da olur
+fakulte	mühendislikteki öğrenci işleri biriminin dahili hattı kaç
+fakulte	iktisat fakültesi dedikleri iibf nin binası nerde telefonu ne
+fakulte	türk dili edebiyatı okuyorum fakülte sekreterliğinin numarası lazım acil
+fakulte	matematik bölümündeyim bizim fakülte dekanlığının iletişim numarası nedir
+fakulte	bilgisayar mühendisliği fakülte öğrenci işleri telefonu ve yeri neresi
+devamsizlik	yüzde otuz sınırı varmış kaç hafta gitmezsem devamsızlıktan kalıyom
+tek_ders	mezuniyetime tek bi ders kaldı onun için ayrı bi sınav yapıyolar mı
+itiraz	hoca kağıdı yanlış okumuş kesin eminim sonuca itiraz için kaç günüm var
+ekle_sil	seçtiğim seçmeliyi bırakıp başkasını almak istiyom ekle bırak haftası ne zaman
+bilinmeyen	dersleri seçtim ama hoca hala onaylamamış kendi kendine onaylanır mı
+kayit_dondurma	ailevi sıkıntılar var bi sene okulu dondursam yurt ve burs ne olur nasıl yapılır
+bilinmeyen	ara sınavlar hangi hafta başlıyo hocalar mı belirliyo günü
+bilinmeyen	kopya tutanağı tuttular disiplin kurulundan ne ceza çıkar uzaklaştırma alır mıyım
+bilinmeyen	kampüs içindeki kyk yurtlarında sıcak su ve internet sorunu kime şikayet ediliyo
+bilinmeyen	hazırlık atlama sınavını geçtim ingilizce derslerinden muaf olmak için dilekçe şart mı
+bilinmeyen	lineer cebir dersinde haftaya hangi konular işlencek müfredata nerden bakıyoz
+bilinmeyen	danışman hocanın odasını bulamıyom mail adresini ve görüşme saatini nerden görürüm
+devamsizlik	uygulamalı derslerde yüzde yirmi mi devamsızlık hakkı rapor düşüyo mu bundan
+tek_ders	bütlerden sonra tek derse düşersem ne zaman sınava sokuyolar beni
+itiraz	obs ye girilen vize puanım düşük gelmiş maddi hata dilekçesi nereye veriliyo
+ekle_sil	ekle sil günlerinde danışman onayı tekrar gerekiyo mu değiştirdiğimiz ders için
+kayit_dondurma	kayıt dondurma ücreti var mı askere gitcem iki dönem izin alabilir miyim
+bilinmeyen	vizeler ne zaman olcak kasım ayında mı tam tarihi belli mi
+bilinmeyen	yurt nakil başvurusu yapcam kampüse en yakın erkek yurdu hangisi
+bilinmeyen	daha önce başka yerde aldığım bilgisayar dersinden muafiyet ne zamana kadar isteniyo
+bilinmeyen	bu dersin kaynak kitabı ve haftalık izlencesi sistemde nerde yazıyo
+bilinmeyen	hocaya obs üzerinden mesaj attım görmüyo kurumsal mailini nasıl bulurum
+bilinmeyen	kınama cezası alsam sicilime veya transkripte işliyo mu
+devamsizlik	teorik derste 4 hafta gelmedim hoca bıraktı hakkım kaç saatti ki
+tek_ders	tek ders hakkından yararlanmak için ortalamanın 2 üstü olması şart mı
+sohbet	selam nabıyon
+sohbet	eyvallah çok işime yaradı sağ olasın
+sohbet	sen gerçek insan mısın yapay zeka mı kim yaptı seni
+sohbet	erzurumda bu gece kaç derece olcak donduk yurtta ya
+sohbet	akşamki fener galatasaray maçı kaç kaç biter sence
+sohbet	kettle içinde makarna haşlanır mı yurtta aç kaldık tarif ver
+sohbet	kız mesajıma görüldü attı üç saattir yazmıyo ne yazsam döner
+sohbet	python ile listedeki tekrar eden sayıları bulan kısa bi kod yazsana
+sohbet	günaydın kolay gelsin
+sohbet	teşekkür ederim harikasın valla kurtardın beni
+sohbet	adın ne senin ne iş yapıyon tam olarak burda
+sohbet	dışarda kar fırtınası var yarın hava açar mı acaba
+sohbet	erzurumsporun maçı saat kaçta bugün biliyon mu
+sohbet	uzaktan ilişki yürür mü memlekette kaldı sevgilim çok özledim
+sohbet	tavada yumurtalı ekmek nasıl yapılır malzemeler az
+sohbet	c dilinde pointer mantığını iki cümleyle anlatsana kafam basmadı
+sohbet	merhaba bi şey sorcaktım ama unuttum neyse nasılsın
+sohbet	çok sağol kral adamsın
+sohbet	sen robot musun gece üçte bile cevap veriyon uyumuyon mu
+sohbet	palandökende kar kalınlığı kaç santim olmuştur kayak yapılır mı
+sohbet	şampiyonlar ligi kuponu yaptım son maçtan yattı şansımı seveyim
+sohbet	aynı sınıftaki biinden hoşlanıyom nasıl açılırım rezil olmadan
+sohbet	yurt odasında tost makinesiyle yapılabilecek en iyi yemek ne
+sohbet	html css ile ortalanmış bi buton kodu atsana ödeve eklicem
+sohbet	iyi geceler kaçtım ben yatıyom

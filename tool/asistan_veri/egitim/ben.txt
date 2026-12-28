@@ -1,0 +1,141 @@
+mazeret	hocam raporluydum vizeye giremedim napcam
+mazeret	finalde hastalandım mazeret oluyor mu
+mazeret	raporu kaç gün içinde vermem lazım
+mazeret	kaza geçirdim sınavı kaçırdım
+mazeret	quiz için rapor geçerli mi
+mazeret	cenazemiz vardı ara sınava gelemedim
+mazeret	vizede hastanedeydim kime başvuracağım
+agno_dusuk	agnom 1.87 ders alabilir miyim
+agno_dusuk	ortalamam 1.90 üstten ders alabiliyor muyum
+agno_dusuk	gano 1.6 okulum uzar mı
+agno_dusuk	iki dönemdir 2nin altındayım ne olacak
+agno_dusuk	ortalama ikinin altına düştü yeni ders seçemiyorum
+dc_dd	dd ile geçtim mi
+dc_dd	dc aldım bütünlemeye girsem olur mu
+dc_dd	dd yi yükseltmek istiyorum
+dc_dd	notum dd geldi kaldım mı şimdi
+dc_dd	bute girip dcyi yükseltebilir miyim
+mezuniyet	mezun olmak için kaç akts lazım
+mezuniyet	232 aktsim var mezun olabilir miyim
+mezuniyet	ortalamam 1.98 diploma alabilir miyim
+mezuniyet	mezuniyet için ortalama kaç olmalı
+mezuniyet	ön lisans kaç akts
+kayit_kacirdim	ders kaydını unuttum
+kayit_kacirdim	ders seçme süresi dolmuş şimdi ne olacak
+kayit_kacirdim	kayıt yenilemeyi kaçırdım okuldan atılır mıyım
+kayit_kacirdim	hastanedeyken ders kaydı bitmiş
+cap	çap yapabilir miyim
+cap	ikinci bölüm okumak istiyorum aynı anda
+cap	ortalamam 3.1 çift anadal olur mu
+cap	yüzde yirmiye girmem şart mı
+yandal	yandal için ortalama kaç
+yandal	yandal programından atılır mıyım
+yandal	2.4 le yandal devam eder mi
+yandal	yandala başvurmak istiyorum
+yatay_gecis	bölümümü değiştirmek istiyorum
+yatay_gecis	başka üniversiteye geçmek istiyorum
+yatay_gecis	yatay geçiş şartları
+yatay_gecis	kurum içi geçiş nasıl oluyor
+yaz_okulu	yazın kaç ders alabilirim
+yaz_okulu	yaz okulunda 25 akts alabilir miyim
+yaz_okulu	yaz okulunda en fazla kaç kredi
+yaz_okulu	yaz okulu açılınca 6 ders alsam
+staj	staj evraklarını nereye vereceğim
+staj	yaz okuluna giderken staj yapabilir miyim
+staj	stajımı kim onaylıyor
+staj	zorunlu stajımı yaz okuluyla birlikte yapsam
+takvim_final	finaller ne zaman
+takvim_final	finallere kaç gün kaldı
+takvim_final	dönem sonu sınavları hangi tarihte
+takvim_final	finaller başlıyor mu haftaya
+takvim_final	bahar finalleri ne zaman
+takvim_but	bütler ne zaman
+takvim_but	bütünleme tarihleri
+takvim_but	büte kaç gün var
+takvim_but	bütünlemeler ne zaman bitiyor
+takvim_kayit	ders kayıtları ne zaman başlıyor
+takvim_kayit	ders seçimi hangi tarihte
+takvim_kayit	bahar dönemi kayıt tarihleri
+takvim_kayit	ders kaydı son gün ne zaman
+takvim_ders	okul ne zaman açılıyor
+takvim_ders	dersler ne zaman bitiyor
+takvim_ders	ikinci dönem ne zaman başlıyor
+takvim_ders	sömestr ne zaman
+takvim_ders	bahar dönemi ne zaman bitecek
+takvim_yaz	yaz okulu ne zaman başlıyor
+takvim_yaz	yaz okulu ne zaman bitiyor
+takvim_yaz	yaz okulu tarihleri
+belge	öğrenci belgesini nereden alırım
+belge	transkript lazım
+belge	diplomamı nereden alacağım
+belge	harcı nereye yatırıyoruz
+belge	öğrenci işleri nerede
+belge	öğrenci işleri kaçta kapanıyor
+kutuphane	kütüphane kaça kadar açık
+kutuphane	kitap ödünç almak istiyorum
+kutuphane	gece çalışacak yer var mı
+kutuphane	okuma salonu açık mı
+sks	yemekhane için kime sorarım
+sks	kulüp kurmak istiyorum
+sks	burs başvurusu nereye
+sks	okulda part time çalışmak istiyorum
+sks	spor salonunu kullanmak istiyorum
+kariyer	iş ilanlarına nereden bakarım
+kariyer	cv hazırlamada yardım
+kariyer	staj yeri bulamıyorum
+kariyer	kariyer merkezi nerede
+fakulte	mühendislik dekanlığının numarası
+fakulte	fen fakültesi telefonu
+fakulte	iibf öğrenci işleri telefonu
+fakulte	edebiyat fakültesi nerede
+fakulte	dekanlığa nasıl ulaşırım
+devamsizlik	devamsızlıktan kaldım mı
+devamsizlik	kaç hafta gelmeme hakkım var
+tek_ders	tek ders sınavı var mı
+itiraz	final notuma itiraz edeceğim
+ekle_sil	ekle sil ne zaman
+bilinmeyen	danışmanım ders kaydımı onaylamadı
+kayit_dondurma	kaydımı dondurmak istiyorum
+bilinmeyen	vizeler ne zaman
+bilinmeyen	yurt başvurusu
+bilinmeyen	muafiyet dilekçesi
+bilinmeyen	hocanın maili ne
+bilinmeyen	dersten kaç alırsam geçerim
+bilinmeyen	üç dersten kaldım sınıf tekrarı var mı
+bilinmeyen	disiplin cezası aldım
+sohbet	selam
+sohbet	merhaba
+sohbet	teşekkürler
+sohbet	sağol
+sohbet	sen kimsin
+sohbet	nasılsın
+sohbet	hava nasıl
+sohbet	maç kaç kaç
+sohbet	bana şiir yaz
+sohbet	python kodu yaz
+sohbet	canım sıkılıyor
+sohbet	ne yapabiliyorsun
+sohbet	aaa
+sohbet	tamam
+sohbet	en iyi telefon hangisi
+sohbet	sevgilimden ayrıldım
+devamsizlik	devamsızlık hakkım kaç gün
+devamsizlik	yüzde kaç devamsızlık hakkı var
+devamsizlik	raporum devamsızlıktan düşer mi
+devamsizlik	alttan aldığım derse gitmek zorunda mıyım
+tek_ders	tek ders sınavına kimler girebilir
+tek_ders	tek dersim kaldı
+tek_ders	tek ders sınavı ne zaman
+itiraz	notuma nasıl itiraz ederim
+itiraz	sınav kağıdıma itiraz süresi kaç gün
+itiraz	hoca puanımı yanlış toplamış
+ekle_sil	ekle sil haftası ne zaman
+ekle_sil	dersi bırakmak istiyorum
+ekle_sil	aldığım dersi değiştirebilir miyim
+kayit_dondurma	kayıt dondurma nasıl yapılır
+kayit_dondurma	okulu dondurmak istiyorum
+kayit_dondurma	en fazla kaç dönem dondurabilirim
+bilinmeyen	çan eğrisi nasıl hesaplanıyor
+bilinmeyen	okulu en fazla kaç yılda bitirmem lazım
+bilinmeyen	kopya çektim ne olur
+bilinmeyen	erasmusa nasıl başvururum

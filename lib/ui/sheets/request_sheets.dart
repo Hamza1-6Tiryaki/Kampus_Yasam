@@ -9,16 +9,25 @@ import '../widgets/common.dart';
 
 /// Öğrencinin şikâyet ve talep formu. Başarılıysa mesajla kapanır.
 class RequestFormSheet extends ConsumerStatefulWidget {
-  const RequestFormSheet({super.key});
+  const RequestFormSheet({
+    super.key,
+    this.initialText = '',
+    this.initialKind = RequestKind.complaint,
+    this.initialCategory = RequestCategory.building,
+  });
+
+  final String initialText;
+  final RequestKind initialKind;
+  final RequestCategory initialCategory;
 
   @override
   ConsumerState<RequestFormSheet> createState() => _RequestFormSheetState();
 }
 
 class _RequestFormSheetState extends ConsumerState<RequestFormSheet> {
-  final _text = TextEditingController();
-  RequestKind _kind = RequestKind.complaint;
-  RequestCategory _category = RequestCategory.building;
+  late final _text = TextEditingController(text: widget.initialText);
+  late RequestKind _kind = widget.initialKind;
+  late RequestCategory _category = widget.initialCategory;
   Place? _place;
   bool _busy = false;
   String? _error;

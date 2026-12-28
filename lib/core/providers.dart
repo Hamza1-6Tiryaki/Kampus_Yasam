@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show gzip;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
@@ -279,6 +281,34 @@ final ringNetworkProvider = FutureProvider<BusNetwork>((ref) async {
   final text = await rootBundle.loadString(AppConfig.ringLinesAsset);
   return BusNetwork.fromJson(jsonDecode(text) as Map<String, dynamic>);
 });
+
+/// AtaAsistan; ilk açılışta yüklenir, internetsiz çalışır.
+final assistantProvider = FutureProvider<Assistant>((ref) async {
+  final (model, facts, courses) = await (
+    rootBundle.loadString(AppConfig.assistantModelAsset),
+    rootBundle.loadString(AppConfig.assistantKnowledgeAsset),
+    rootBundle.load(AppConfig.coursesAsset),
+  ).wait;
+  final knowledge = AssistantKnowledge.fromJson(
+    jsonDecode(facts) as Map<String, dynamic>,
+  );
+  return Assistant(
+    AssistantModel.fromJson(jsonDecode(model) as Map<String, dynamic>),
+    knowledge,
+    courses: CourseAdvisor(
+      await compute(_parseCourses, Uint8List.sublistView(courses)),
+      knowledge,
+    ),
+  );
+});
+
+/// Binlerce ders var; arayüz takılmasın diye ayrı iş parçacığında açılır.
+CourseCatalog _parseCourses(Uint8List bytes) => CourseCatalog.fromJson(
+  jsonDecode(utf8.decode(gzip.decode(bytes))) as Map<String, dynamic>,
+);
+
+/// Asistanda seçilen bölüm; uygulama kapanınca unutulur.
+final studyProgramProvider = StateProvider<String?>((ref) => null);
 
 /// Güzergâhı haritada açık olan hat.
 final selectedBusLineProvider = StateProvider<BusLine?>((ref) => null);

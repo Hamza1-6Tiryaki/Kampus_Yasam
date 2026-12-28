@@ -1,0 +1,54 @@
+{
+ "items": [
+  {
+   "text": "hocam raporluydum vizeye giremedim napcam",
+   "label": "mazeret",
+   "p": 0.993668
+  },
+  {
+   "text": "Finaller ne zaman?",
+   "label": "takvim_final",
+   "p": 0.993397
+  },
+  {
+   "text": "İİBF ÖĞRENCİ İŞLERİ telefonu",
+   "label": "fakulte",
+   "p": 0.990049
+  },
+  {
+   "text": "ÇAP'a başvurabilir miyim",
+   "label": "cap",
+   "p": 0.961203
+  },
+  {
+   "text": "bütlerde ığdır",
+   "label": "takvim_but",
+   "p": 0.754099
+  },
+  {
+   "text": "selam",
+   "label": "sohbet",
+   "p": 0.969948
+  },
+  {
+   "text": "büyük İ ve ı, 1.87",
+   "label": "mezuniyet",
+   "p": 0.293402
+  },
+  {
+   "text": "kütüphâne kaça kadar açık",
+   "label": "kutuphane",
+   "p": 0.998774
+  },
+  {
+   "text": "yandal",
+   "label": "yandal",
+   "p": 0.999982
+  },
+  {
+   "text": "a",
+   "label": "sohbet",
+   "p": 0.43824
+  }
+ ]
+}

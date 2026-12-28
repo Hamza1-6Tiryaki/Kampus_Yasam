@@ -1,0 +1,132 @@
+mazeret	vardiyadan çıkınca acile gittim sabahki sınava yetişemedim raporu kaç gün içinde vermem lazım
+mazeret	dün işe giderken kaza yaptım vizeye giremedim şimdi ne yapıcam ben
+mazeret	ben hasta oldum ara sınav geçti doktor kağıdı var tekrar yazabilirim sınavı?
+mazeret	final gunu hastanedeydim bunun icin de baska sinav yapiyorlar mi
+mazeret	tekerlekli sandalyeden düşüp kolumu incittim sınava gidemedim acil çıkış belgesi yeter mi
+mazeret	epilepsi nöbeti geçirdim vizeyi kaçırdım da raporum sadece o günü kapsıyo kabul olur mu
+agno_dusuk	hem iş hem okul derken ortalama 1.80e düştü bu dönem hiç yeni ders seçemiyom mu
+agno_dusuk	gece vardiyasına geçtim alttakilerle beraber bi üst sınıftan ders alıp programı toparlıcaktım ama agno 1.95
+agno_dusuk	obs de sınamalı yazıyor ben şimdi sadece eskiden aldığım dersleri mi alacam
+agno_dusuk	ortalamam 2 den az ama gecen donem iyiydi yeni ders almak icin hangisine bakiyorlar
+agno_dusuk	tedavi yüzünden geçen dönem baya düştü ortalamam 1.70 şu an kendi sınıfımın derslerini alabilir miyim
+agno_dusuk	ekran okuyucu öğrenci durumunda sınamalı diyo bu ders seçerken neyi değiştiriyor
+dc_dd	işten izin almam lazım da dd gelen dersin bütüne girmesem kalmış mı oluyorum
+dc_dd	dc yi yükseltmek için büte girsem düşük alırsam hangisi sayılıyo ya
+dc_dd	benim not DC geldi bu geçti demek mi yoksa ortalama beklemek lazım
+dc_dd	dd aldim tekrar sinava girmek istiyorum daha iyi not icin izin var mi
+dc_dd	işaret dili tercümanı talep edicem de önce bi emin olayım DC aldığım dersin bütünlemesine girebiliyorum dimi
+dc_dd	ekran okuyucuda harf notu dd diye okundu geçti kaldı kısmını bulamadım nasıl anlarım
+mezuniyet	iş yerinde diplomayı ne zaman alırsın diye soruyolar tüm dersler bitince ortalama en az kaç olmalı
+mezuniyet	önlisans okuyom çalıştığım için dersleri azar azar aldım toplam kaç aktsyi tamamlamam gerekiyo
+mezuniyet	bizim bölüm dört sene diploma almak için toplam kredi kaç olması lazım AKTS olan
+mezuniyet	ben butun dersleri gectim ama genel ortalama 1.98 diploma alabilir miyim boyle
+mezuniyet	engelli öğrenci olarak dönem başına az ders alıyorum lisansı bitirmek için gereken toplam akts değişiyor mu
+mezuniyet	obsde mezuniyet kontrolünü ekran okuyucuyla açamadım lisans için hem ortalama hem akts sınırını söyler misin
+kayit_kacirdim	çift vardiyaya kaldım dün son günmüş hiç ders seçmedim dönem yandı mı şimdi
+kayit_kacirdim	harcı yatırdım iş güç derken dersleri seçmeyi unutmuşum sistem kapanmış
+kayit_kacirdim	ben kayıt yenileme kendi oluyor sandım şimdi süre bitti nasıl devam edebilirim
+kayit_kacirdim	ulkeme gitmistim dondugumde ders kayit kapaliydi gec basvuru olur mu
+kayit_kacirdim	ameliyattan yeni çıktım bu dönem için kayıt yenileyemedim raporla açtırabilir miyim
+kayit_kacirdim	obsde ders seçme ekranını okuyucuyla kullanamadım süre de doldu kime yazayım
+cap	mesaimi ayarladım iki bölümü beraber okuyup ikisinden de diploma almak istiyorum ne lazım
+cap	işten kalan zamanda yazılım da okuyayım diyorum kendi bölümümde ilk kaça girmem gerekiyo çap için
+cap	ben yabancı öğrenci aynı üniversite içinde ikinci diploma programına başvuru yapabilir miyim
+cap	ucuncu sinifa geldim simdi cift anadal icin gec mi kaldim
+cap	işitme engelliyim kendi bölümümün yanında başka bölümden de diploma almak istiyorum başvuru şartları neler
+cap	tedaviden dolayı alttan bi dersim kaldı ortalamam iyi yine de çapa başvursam olur mu
+yandal	iş yüzünden bu dönem yan daldan hiç ders alamasam kaydımı silerler mi
+yandal	diplomaya ek bi sertifika için başka bölümden ders alınıyomuş çalışırken de yapabilirim sanırım kaç ortalama istiyo
+yandal	ben ikinci diploma istemiyorum sadece yan dal yapmak için hangi dönem başvuru var
+yandal	ana bolumde ortalama dustu yan dal devam etmek icin kac olmali
+yandal	fizik tedavi saatlerime denk geldi iki dönemdir yandaldan ders seçemiyorum atılır mıyım
+yandal	görme engelliyim yandal başvuru koşullarını içeren pdfi okuyamadım buraya yazar mısın
+yatay_gecis	iş yerim başka şehre taşınıyo orda aynı bölüme geçsem burda aldığım dersler sayılır mı
+yatay_gecis	çalışma saatlerime daha uygun bi bölüme geçmek istiyorum ataüni içinde nasıl oluyo o iş
+yatay_gecis	ben başka üniversitede okuyorum erzuruma gelip aynı sınıftan devam etmek için ne gerekiyor
+yatay_gecis	bolum degistirmek istiyorum ilk girdigim puan ile oluyor mu ortalama mi lazim
+yatay_gecis	tekerlekli sandalye kullanıyorum aileme yakın bi üniversiteye geçmek istiyorum başvuru nerden yapılıyo
+yatay_gecis	buraya geçişim kabul edildi önceki okulda görme engelliler için uyarlanmış derslerimin kredilerini nasıl aktarıcam
+yaz_okulu	yazın da çalışıcam en fazla kaç ders sığdırabilirim okulun izin verdiği
+yaz_okulu	işten bi aylık izin kopardım yazın alttan kalanların hepsini alabilir miyim bi kredi sınırı var mı
+yaz_okulu	yaz doneminde ders sayisi mi onemli toplam akts mi ikisi de sinir var mi
+yaz_okulu	ben yazın üç ders seçmek istiyor birisi çok yüksek kredi sorun olur mu
+yaz_okulu	normal dönemde sağlık nedeniyle az ders aldım yazın kapatmak için en çok kaç akts alabiliyorum
+yaz_okulu	ekran okuyucu yaz okulu tablosunu karışık okuyor ders alma üst sınırı kaçmış
+staj	işyerinde zorunlu stajı başlatıcam ama yaz okulunda da sabah dersim var aynı güne olur mu
+staj	çalıştığım yeri staj için kabul ettirmek istiyorum hangi evrakı kime imzalatıcam
+staj	firma bana kabul kağıdı verdi şimdi okul onay vermeden başlayabilir miyim
+staj	yaz dersi ve staj tarih ayni ama saat baska boyle kabul ederler mi
+staj	erişilebilir bi staj yeri buldum komisyonun onayladığını nerden görebilirim
+staj	görme engelliyim staj defterini bilgisayarda doldursam olur mu teslimde başka ne istiyolar
+takvim_final	patron izin çizelgesini istiyo dönem sonu sınavları hangi tarihler arası
+takvim_final	finallere kac gun kaldi ya daha isten izin almadim
+takvim_final	ben eve uçak bilet alacam son sınav haftası ne zaman bitiyor büt hariç
+takvim_final	bahar donem sonu sinavlar hangi gun basliyor
+takvim_final	sınav haftası için engelli servisine tarih vericem güz finalleri ne zamandı
+takvim_final	ameliyatı finallerden sonraya aldırıcam bu dönem en son hangi gün sınav olabilir
+takvim_but	finalden kalırsam tekrar gireceğim hafta hangisi vardiyayı ona göre değişcem
+takvim_but	bütler ne zaman bitiyo işe tam zamanlı dönücem de
+takvim_but	final sonra kalan öğrenciler için sınav tarihi ne zaman başlıyor
+takvim_but	butunleme ocak icinde mi yoksa subata kaliyor mu
+takvim_but	büt haftasına refakatçi ayarlamam lazım tarih aralığı belli mi
+takvim_but	işitme engelliler için tercüman talebi açacağım bahar bütünlemeleri hangi günler
+takvim_kayit	işteyken obsye giremiyom ders seçimi için son gün ne zaman
+takvim_kayit	gelecek dönem dersleri seçme ekranı ne zaman açılıyo vardiyamı ayarlıcam
+takvim_kayit	ben eski öğrenciyim yeni kayıt değil bizim kayıt yenileme hangi tarihte
+takvim_kayit	bahar ders kayit baslama bitis gunleri belli oldu mu
+takvim_kayit	dersleri seçerken ekran okuyucuyla yardım alıcam bu dönem hangi gün açılıyor sistem
+takvim_kayit	hastaneye yatmadan halledeyim diyorum güz dönemi kayıt yenilemeye daha kaç gün var
+takvim_ders	kafede tam gün çalışmaya başlıcam son ders günü ne zaman sınavları sormuyom
+takvim_ders	sömestir ne kadar sürüyo ona göre ekstra vardiya alcam
+takvim_ders	ben daha ülkemdeyim erzuruma ne zaman gelmem lazım ilk ders hangi gün
+takvim_ders	bahar donemi okul ne zaman acilacak
+takvim_ders	engelli servisi için form dolduruyorum güz döneminde dersler hangi tarihte başlayıp bitiyor
+takvim_ders	fizik tedaviyi ara tatile denk getirmek istiyorum okul ne zaman tatile giriyo
+takvim_yaz	yazın iş saatlerimi değiştiricem dersler hangi tarihte başlıyo yaz okulunda
+takvim_yaz	yaz okulu ne zaman bitiyo memlekette sezonluk işe yetişir miyim acaba
+takvim_yaz	ben yaz için de ders alacam kayıt günleri ne zaman
+takvim_yaz	yaz donemi takvimi cikti mi ders ilk gun hangisi
+takvim_yaz	yaz okuluna servis ayarlayacağım ders yapılan haftalar belli oldu mu
+takvim_yaz	rehabilitasyon programını ayarlamam için yaz okulu başlangıç ve bitiş tarihleri lazım
+belge	işe girişte hâlâ okuduğuma dair kağıt istediler nerden çıkarıcam
+belge	mesai çıkışı diplomamı almaya gelcem hangi binaya gitmem lazım
+belge	oturma izin için öğrenci belgesi lazım imzalı nereden alabilirim
+belge	harc odedim sistemde borc var gozukuyor ogrenci islerine nasil ulasirim
+belge	ekran okuyucuyla obsden not dökümünü indiremedim transkripti maille isteyebileceğim bi yer var mı
+belge	kampüse gelmem zor tekerlekli sandalye kullanıyorum öğrenci işlerini telefonla nasıl arayabilirim
+kutuphane	gece vardiyasından çıkınca sabah erkenden ders çalışacak yer açık olur mu kampüste
+kutuphane	kitabı bugün götüremem işteyim ödünç süresini uzatabiliyo muyuz internetten
+kutuphane	ben ilk defa kitap eve götürmek istiyor öğrenci kartı yeter mi
+kutuphane	pazar gunu okuma salonu kaca kadar acik
+kutuphane	sandalyeyle rahat girebileceğim yüksek masalı bi çalışma alanı var mı kütüphanede
+kutuphane	görme engelliler için ekran okuyucu kurulu bilgisayar olan salon nerede
+sks	öğlen işten çıkıp kampüse geliyorum yemek kartına para yükleyemedim kime sorcam
+sks	okulda ders aralarında ücretli çalışmak için nereye başvuruyoz
+sks	ben yabancı öğrenci burs için okulda hangi birimle konuşmam gerekiyor
+sks	biz arkadaslarla ogrenci toplulugu kurmak istiyoruz nereye gidelim
+sks	tekerlekli sandalye basketbolu oynamak istiyorum spor salonuyla ilgili kimle görüşebilirim
+sks	çölyak hastasıyım yemekhanede glutensiz menü talebini kime iletebilirim
+kariyer	şu an garsonluk yapıyorum bölümüme uygun iş bulmak için okulda cvme bakacak biri var mı
+kariyer	işten ayrılmadan yeni yer bakıyorum üniversiteye gelen firma ilanlarını nerde görüyoz
+kariyer	ben mezun olduktan sonra okulun mezun sistemine nasıl kayıt yapacam
+kariyer	staj yeri bulamadim sirketlerin ogrenci aradigi ilanlar okulda nerede paylasiliyor
+kariyer	işitme engelliyim mülakata hazırlanmak için okuldan birebir danışmanlık alabilir miyim
+kariyer	engelli öğrencilere uygun iş ilanlarını takip etmek istiyorum kariyer merkezine nasıl ulaşırım
+fakulte	mesaideyim gidip soramıyorum mühendislik öğrenci işlerinin telefonu lazım
+fakulte	iş çıkışı evrak bırakıcam iibf dekanlığı kampüsün neresinde
+fakulte	fen fakülte öğrenci işleri nasıl arayabilirim direkt orası lazım
+fakulte	edebiyat fakultesine kargo gelecek tam adres ne yazayim
+fakulte	mühendislik dekanlığına sandalyeyle gideceğim hangi binada hangi katta
+fakulte	işitme engelliyim telefon kullanamıyorum İİBF öğrenci işlerinin mail adresi var mı
+devamsizlik	vardiya yüzünden sabah dersine baya gidemedim kaç saat daha kaçırırsam kalırım
+bilinmeyen	dersleri seçtim ama danışman hâlâ onaylamamış işten çıkıp yanına mı gitmem gerekiyo
+itiraz	ben sınav kağıdım tekrar bakılsın istiyorum not yanlış gibi nasıl itiraz yaparım
+bilinmeyen	turkce hazirlik okudum bu dersi tekrar almamak icin muafiyet nereye verilir
+kayit_dondurma	uzun süre tedavi göreceğim bu dönem okulu dondurmak için ne lazım
+tek_ders	tek dersim kaldı onun sınavında da ek süre hakkımı kullanabiliyo muyum
+sohbet	selam gece mesaisinde canım sıkıldı napıyon
+sohbet	eyvallah ya çok işime yaradı
+sohbet	sen kimsin gerçek insan mı yazıyor bana
+sohbet	erzurum yarin kar var mi kalin kiyafet giyeyim mi
+sohbet	ekran okuyucuyla rahat oynanan bi kelime oyunu oynayalım mı
+sohbet	tek elle kolay hazırlayabileceğim bi kahvaltı tarifi versene

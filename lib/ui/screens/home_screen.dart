@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import '../../contracts/contracts.dart';
 import '../../core/providers.dart';
 import '../../map/campus_map.dart';
+import 'assistant_screen.dart';
 import '../sheets/account_sheet.dart';
 import '../sheets/bus_sheet.dart';
 import '../sheets/demo_panel_sheet.dart';
@@ -240,6 +241,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ),
                       ),
                     ),
+                    if (destination == null)
+                      _buildAssistantButton(aboveReport: canReport),
                     if (canReport) _buildReportButton(),
                   ],
                 ),
@@ -378,6 +381,34 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
       ],
+    ),
+  );
+
+  /// Sol altta harita uyarıları çıktığı için sağda, ihbar düğmesinin üstünde.
+  Widget _buildAssistantButton({required bool aboveReport}) => Positioned(
+    right: 0,
+    bottom: 0,
+    child: SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(12, 0, 12, aboveReport ? 96 : 32),
+        child: FloatingActionButton(
+          heroTag: 'asistan',
+          onPressed: () {
+            _searchFocus.unfocus();
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const AssistantScreen()),
+            );
+          },
+          tooltip: 'AtaAsistan\'a sor',
+          backgroundColor: WinterColors.primary,
+          foregroundColor: Colors.white,
+          shape: const CircleBorder(
+            side: BorderSide(color: Colors.white, width: 2),
+          ),
+          child: const Icon(Icons.support_agent_rounded, size: 30),
+        ),
+      ),
     ),
   );
 

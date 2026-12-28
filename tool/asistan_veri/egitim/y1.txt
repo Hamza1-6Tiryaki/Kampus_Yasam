@@ -1,0 +1,192 @@
+devamsizlik	ilk senem her hafta yoklama alıyolar kaç kere gitmesem sıkıntı olur
+devamsizlik	abi ben bu ay doğru düzgün okula gidemedim dersten kalmış olabilir miyim
+devamsizlik	raporlu olduğum günleri de yok yazmış hoca normal mi bu
+devamsizlik	haftada bi gün olan derse kaç hafta gitmeme hakkım var
+devamsizlik	yoklamadan kaldıysam finale giremiyo muyum şimdi
+devamsizlik	derslere katilim zorunlu mu ya universitede serbest saniyodum
+devamsizlik	sabahki derse geç kaldım imza kağıdı gitmiş o gün komple mi yok sayılıyorum
+devamsizlik	obsde devamsızlık kırmızı olmuş napıcam acil
+devamsizlik	lab derslerinde de normal ders kadar gelmeme hakkımız var mı
+devamsizlik	ben geçen haftadan beri hastayım raporu versem yoklamaları silerler mi
+devamsizlik	her dersin ayrı mı hesaplanıyo bu gelmediğimiz günler
+devamsizlik	dönem başında memleketteydim ilk haftalar da sayılıyor mu ya
+devamsizlik	hoca bi daha gelmezsen bırakıcam dedi gerçekten bırakabilir mi
+devamsizlik	yuzde kacina girmek lazim derslerin
+devamsizlik	teorik kısmına giriyorum ama uygulamaları baya kaçırdım sorun çıkar mı
+devamsizlik	yoklama sınırını bi saat geçmişim ya bütün emek boşa mı gitti
+devamsizlik	ünide lisede olduğu gibi belli bi gün hakkımız falan yok mu
+devamsizlik	ameliyat oldum okula gelemedim raporum olmasına rağmen dersten kalır mıyım
+devamsizlik	bugün de gitmesem hakkım doluyo mu nerden bakcam ona
+devamsizlik	aynı gün peş peşe olan dersin ilk saatine girmedim kaç saat yazılır
+devamsizlik	dersin notları iyi olsa bile sırf gitmedim diye kalabiliyo muyum
+devamsizlik	gecen sene devamini verdigim dersi tekrar alinca yine imza atmam lazim mi
+devamsizlik	ya ben yoklamayı dönemlik sanıyodum yıllık mı hesaplanıyo bu
+devamsizlik	seçmelilerde de hoca gelmeyeni bırakıyor mu
+devamsizlik	otobüs bulamadım erzuruma dönemedim kaç hafta kaçırırsam yanarım
+devamsizlik	sağlık ocağından aldığım kağıt derse gelmediğim gün için geçerli olur mu
+devamsizlik	hoca bugün iki kere imza almış ben arada çıktım şimdi nolcak
+devamsizlik	derse girme oranım düşük diye sınav listesinde adım yok düzelir mi bu
+devamsizlik	haftalık ders saatine göre mi değişiyor kaç kere asabileceğimiz
+devamsizlik	yok yazıldığım dersin bütüne girme şansım var mı sınırı aştıysam
+devamsizlik	ilk dönem kullanmadığım gelmeme hakkı bahara kalıyo mu
+devamsizlik	of ben derslerin yarısına gitmedim kesin kaldım mı şimdi
+tek_ders	mezun olmama bi tane alttan ders engel oluyo koskoca dönem beklicem mi
+tek_ders	her şeyi verdim bi matematik kaldı bunun için ekstra sınav yapıyolar mı
+tek_ders	son dersimin bütünden de kaldım şimdi diplomayı nasıl alıcam ya
+tek_ders	uc ders sinavi diye bisey duydum ataturk unide var mi o
+tek_ders	mezuniyet için yapılan son sınava başvuru nerden oluyo
+tek_ders	tek ders ne zaman acil eve bilet alcam
+tek_ders	alttan iki tane kaldı diye arkadaşlar son bi hak var dedi doğru mu
+tek_ders	hiç almadığım bi ders kaldı sadece onun sınavına direkt girebilir miyim
+tek_ders	stajım daha bitmedi ama ders olarak bi tane kaldı ek sınava alırlar mı beni
+tek_ders	ya ben son sınıfım sadece güzden kalan dersi vermem lazım bahar sonunda sınav açılır mı
+tek_ders	mezun olcaklar için üç ders başvuruları başladı mı acaba
+tek_ders	tek ders için dilekçe mi veriyoz otomatik mi giriyoz
+tek_ders	bütün dersler tamam bi seçmeli hariç seçmeliden de son sınav hakkı oluyor mu
+tek_ders	devamdan kaldığım ders mezuniyete tek engel şu an onun için son hakka giremez miyim
+tek_ders	bütten sonra mezun olamayanlara yapılan sınav hangi gün
+tek_ders	diplomaya bi ders kalınca illa tekrar kayıt yaptırmak mı gerekiyo
+tek_ders	son kalan dersin sınavına girebilmek için ortalamaya bakılıyo mu
+tek_ders	yaz okulundan sonra da tek ders açıyolar mı bilen var mı
+tek_ders	benim birkaç tane kaldı mezuniyet sınavına en fazla kaç dersle giriliyor
+tek_ders	tek dersten de geçemezsem napcam bir daha hakkım yok mu
+tek_ders	son sınıfta verilen o ekstra sınava girmek için büte girmiş olmak şart mı
+tek_ders	herkes mezun oldu benim bi zorunlu kaldı en yakın ne zaman verebilirim onu
+tek_ders	üç ders sınavı sadece son sınıflar için mi ben daha yeniyim anlamadım
+tek_ders	tek ders sinavinin tarihi akademik takvimde nerde yaziyo bulamadim
+tek_ders	yav sırf ingilizceden kaldım diye mezuniyet uzadı hiç mi bi sınav hakkı yok
+tek_ders	mezuniyete kalan son ders için başvuru süresini kaçırdım bittim mi ben
+tek_ders	önlisans okuyanlara da son bi ders kalınca sınav yapılıyo mu
+tek_ders	tek ders için hocaya mı gidicem öğrenci işlerine mi
+tek_ders	son kalan ders uygulamalı olunca o mezuniyet sınavına girebiliyor muyuz
+tek_ders	güz dönemi sonunda mezun olabilirim bi dersim kalırsa o zaman da ek hak var mı
+tek_ders	üç ders hakkını kullanmak için bütün müfredatı almış mı olmam gerekiyo
+tek_ders	bi ders yüzünden okulum uzamasın ya şu tek ders olayının şartları ne
+itiraz	hoca sınava girdim halde sıfır girmiş kime söylicem bunu
+itiraz	kağıdımı görmek istiyorum direkt hocanın odasına mı gidiyoz
+itiraz	ya bu kadar düşük almam imkansız tekrar okutabiliyo muyum
+itiraz	not açıklanalı bi hafta oldu hala itiraz edebilir miyim
+itiraz	vize puanımı yanlış toplamışlar galiba napmam lazım
+itiraz	obsdeki notla hocanın sınıfta söylediği aynı değil nasıl düzelttircem
+itiraz	sinav kagidina baktirmak icin dilekce ornegi var mi
+itiraz	ben ilk defa böyle bi şey yaşıyorum notuma itirazı obsden mi yapcam
+itiraz	final açıklanmış şoktayım kağıdın arkasını okumamış olabilir hoca
+itiraz	maddi hata diye bişey yazıyo sadece toplama yanlışına mı bakıyolar
+itiraz	sonuç girildikten kaç gün içinde hocaya bildirmem gerek yanlışlığı
+itiraz	cevaplarım doğru ama puan vermemiş başka biri inceleyebilir mi
+itiraz	bütünleme notuna da itiraz oluyor dimi
+itiraz	arkadaşla kağıtlarımız karışmış olabilir bunu kontrol ettirme şansım var mı
+itiraz	hocaya mail attım not yanlış diye dönmedi süre dolcak nereye başvurayım
+itiraz	hafta sonu da sayılıyo mu şu nota itiraz süresinde
+itiraz	benim sınav sonucu girmedi görünüyo ama girdim imzam bile var
+itiraz	puanım eksik hesaplanmış dekanlığa mı yazmam lazım
+itiraz	notu tekrar incelerlerse daha da düşürürler mi ya korkuyorum
+itiraz	okunan sınav kağıdımı görme hakkım yok mu hoca göstermem dedi
+itiraz	son soruya hiç puan yazılmamış nasıl bi yol izliycem
+itiraz	harf notum yanlış girilmiş olabilir bunun düzeltilmesi için süre var mı
+itiraz	ya sınıfta en iyi bekleyen bendim gelen nota bak tekrar baksınlar istiyorum
+itiraz	optik yanlış okunmuşsa nerden kontrol ettiriyoruz
+itiraz	itiraz dilekcesini bolume mi teslim edicem fakulteye mi
+itiraz	sonuçlar dün gece açıklandı kaç günüm var yeniden inceleme istemek için
+itiraz	hocam puanları sisteme ters girmiş sanırım resmi başvuru şart mı
+itiraz	vizede yaptığım soruların puanını tek tek görmek istiyorum mümkün mü
+itiraz	ben memlekete döndüm kağıda baktırmak için illa okula mı gelcem
+itiraz	sınav notum için dilekçe verdim sonucu nerden öğrenicem
+itiraz	puanlar toplanırken bi soru atlanmış gibi aradan baya zaman geçti düzelir mi
+itiraz	acil not itirazı için süre sınav günü mü başlıyo açıklandığı gün mü
+ekle_sil	dersleri seçtim ama yanlış seçmeliye tıklamışım değiştirebilir miyim
+ekle_sil	kaydım onaylandıktan sonra bi ders daha koyabiliyo muyum programa
+ekle_sil	ekle sil haftası ne zaman başlıyo
+ekle_sil	ya ben bu dersi almak istemiyorum ilk dersine girdim hiç bana göre değil nasıl çıkarcam
+ekle_sil	iki dersim çakışıyo birinin grubunu değiştirmem lazım kayıt da bitti
+ekle_sil	ders kaydını yaptım alttan bi dersi unutmuşum sonradan eklenir mi
+ekle_sil	secmeliyi degistirmek icin sistem tekrar acilcak mi
+ekle_sil	danışman onay verdi şimdi ders bırakmak istersem tekrar mı onay lazım
+ekle_sil	programdan bi dersi silsem yerine başka bi şey seçmem şart mı
+ekle_sil	ilk haftadan sonra ders değişikliği yapılıyo diye duydum doğru mu
+ekle_sil	ekle çıkar bugün mü bitiyo yarına vaktim var mı
+ekle_sil	kayıt yaptım da fazla ders almışım galiba azaltmak istiyom
+ekle_sil	kontenjan doluydu alamadığım seçmeliyi ekle silde alma ihtimalim var mı
+ekle_sil	normal kayıtlar kapandı ben kaydımı yaptım sadece şube değişcem nasıl oluyo
+ekle_sil	yanlışlıkla üst sınıfın dersini de seçmişim geri alabiliyor muyum acill
+ekle_sil	ders ekleme işini biz mi yapıyoruz danışman mı yapıyor ilk senem
+ekle_sil	ekle sil geçtikten sonra da ders bırakabiliyo muyuz
+ekle_sil	bu dönem aldığım zorunlu bi dersi çıkarıp seneye alsam olur mu
+ekle_sil	obsde seçtiğim dersleri düzenleme butonu yok ne zaman gelir
+ekle_sil	kayıt yeniledim ama bi dersim eksik kalmış düzeltme haftası hangi tarihte
+ekle_sil	arkadaşımın grubuna geçmek istiyorum ders aynı sadece saat değişcek
+ekle_sil	danışmana gitmeden sistemden kendim ders silebilir miyim
+ekle_sil	bi dersi bırakınca kredim azalıyo sistem izin verir mi buna
+ekle_sil	ekle silde en fazla kaç dersi değiştirebilirim
+ekle_sil	daha dün dersleri kesinleştirdim şimdi pişman oldum geri açılır mı o ekran
+ekle_sil	bölüm seçmelisi yerine üniversite seçmelisi almışım bunu nasıl değişcem ya
+ekle_sil	ekle sil haftasında silip geri eklesem aynı derse kontenjan gider mi
+ekle_sil	ben kaydımı zamanında yaptım şimdi boş günüme ders eklemek istiyorum mümkün mü
+ekle_sil	dersler başladı diye artık seçtiklerimiz sabit mi kalıyo
+ekle_sil	obsden ders cikardim kaydet dedim baska bisey yapmam gerekiyo mu
+ekle_sil	şu ders değiştirme haftası her dönem oluyo mu baharda da var mı
+ekle_sil	of yanlış dersi silmişim ekle sil kapanmadan geri alabilir miyim
+kayit_dondurma	bu dönem okula hiç gelemicem hakkım yanmadan ara verebilir miyim
+kayit_dondurma	ailevi sebeplerden memlekete dönmem gerekiyor okulu bi süreliğine nasıl durdurcam
+kayit_dondurma	daha yeni kazandım ilk seneden kayıt donduruluyo mu
+kayit_dondurma	bi dönem ara verip baharda devam etmek istiyorum nereye başvurcam
+kayit_dondurma	maddi durumum baya kötü bu sene okuyamıcam kaydım silinmesin napayım
+kayit_dondurma	okulu askıya almak için geçerli sebep istiyolar mı
+kayit_dondurma	kayit dondurma basvurusu icin son gun ne zaman
+kayit_dondurma	uzun süre tedavi görücem dersler de başladı hala izin alabilir miyim dönemlik
+kayit_dondurma	üniversiteye bi yıl ara versem döndüğümde kaldığım yerden mi başlarım
+kayit_dondurma	ya ben bu dönem devam edemiycem ama seneye geri gelmek istiyorum
+kayit_dondurma	dondurmak için sağlık raporu dışında hangi belgeler lazım
+kayit_dondurma	en fazla kaç dönem okula ara verebiliyoruz
+kayit_dondurma	ders kaydımı yaptım hatta derslere girdim şimdi kaydı dondursam olur mu
+kayit_dondurma	sadece güz için izin alsam baharda tekrar açtırmam mı lazım
+kayit_dondurma	annem ameliyat olcak yanında kalmam gerek bunu sebep olarak kabul ederler mi dönem izni için
+kayit_dondurma	okula ara verdiğim süre azami süremden gidiyo mu
+kayit_dondurma	bu sene erzurumda kalamıcam kaydımı uzaktan dondurabilir miyim
+kayit_dondurma	kayıt dondurma dilekçesi kime veriliyo hiç bilmiyorum
+kayit_dondurma	ben ders seçmesem kendiliğinden donmuş mu oluyo yoksa başvuru mu yapcam
+kayit_dondurma	bir yıllık dondurdum ama erken dönmek istiyorum açarlar mı
+kayit_dondurma	ilk dönem bitince ikinci döneme ara verme şansım var mı
+kayit_dondurma	herhangi bi gerekçe göstermeden bi süre okumasam okul yerimi tutar mı
+kayit_dondurma	geçen sene de ara vermiştim bu yıl tekrar izin alabilir miyim
+kayit_dondurma	obsde kayıt dondurma yeri bulamadım fakülteye mi gitmem gerek
+kayit_dondurma	ara vermek için başvurdum kabul edildiğini nasıl anlıcam
+kayit_dondurma	dönemin ortasında ciddi bi sorun çıktı seneyi dondurmak için çok mu geç
+kayit_dondurma	kaç kere kayıt dondurma hakkımız var ya
+kayit_dondurma	bi dönemliğine okuldan izin alırsam o dönem aldığım dersler ne oluyo
+kayit_dondurma	hazırlıkta da okulu bi yıllığına durdurabiliyo muyuz
+kayit_dondurma	dondurma sürem bitince otomatik aktif öğrenci olur muyum
+kayit_dondurma	çok acil şehir dışına taşınıyoruz okuldan kaydımı sildirmeden nasıl ara vercem
+kayit_dondurma	çalışmam lazım bi süre üniversiteye ara vermek için iş belgesi geçer mi
+bilinmeyen	vizeler ne zaman başlıyo ya daha kitap bile almadım
+bilinmeyen	dersleri seçtim danışman hala onaylamadı öyle bekliyo napcam
+bilinmeyen	sınavda telefonum çantada çaldı kopya diye tutanak tutarlar mı
+bilinmeyen	kampüse en yakın devlet yurdu hangisi
+bilinmeyen	daha önce başka bölümde ingilizceyi verdim burda tekrar almak zorunda mıyım
+bilinmeyen	dersin haftalık konularına nerden bakıyoruz hoca sisteme koydum dedi
+bilinmeyen	matematik hocasının mail adresini nasıl bulcam
+bilinmeyen	çan sistemi ne ya sınıf kötü yapınca ben geçiyo muyum
+bilinmeyen	okulu en geç kaç yılda bitirmem lazım sonra atıyolar mı
+bilinmeyen	öğrenci kartımı kaybettim bulan kullanmasın diye nasıl kapatcam
+bilinmeyen	erasmusa ilk sınıftan başvuruluyo mu
+bilinmeyen	askerlik tecilini okul kendi mi yapıyo benim bi yere gitmem lazım mı
+bilinmeyen	ara sınav programı obsye mi düşcek nerden öğreniyoruz
+bilinmeyen	danışman ders kaydımı reddetmiş nedenini göremiyorum ya şimdi nolcak
+bilinmeyen	kopyadan ilk defa yakalanınca direkt okuldan mı atılıyosun
+bilinmeyen	yurt çıkmadı erzurumda üniversitenin kendi kalacak yeri var mı
+bilinmeyen	hazırlığı okumamak için girilen sınav ne zamandı kaçırdım mı
+bilinmeyen	ders bilgi paketini indirmem gerekiyomuş nerden bulucam onu
+bilinmeyen	hocanın odasının hangi binada olduğunu nasıl öğrenirim
+bilinmeyen	finalden belli bi puan alma zorunluluğu var mı vize kurtarmaz mı
+bilinmeyen	azami süre dolunca öğrenci hesabı hemen kapanıyo mu
+bilinmeyen	yeni kayıt oldum kampüse giriş kartını nerden alıyoruz
+bilinmeyen	yurt dışına değişimle gitmek istiyorum dil sınavı şart mı
+bilinmeyen	e devlette askerlik yoklaması çıkıyo ama ben öğrenciyim niye ertelenmedi
+bilinmeyen	vizelere kaç hafta kaldi acil ders calismaya baslicam
+bilinmeyen	danışman hocam kim onu bile bilmiyorum nerede yazıyo
+bilinmeyen	hakkımda disiplin soruşturması açılmış savunma vermem gerekiyomuş ne yapıcam
+bilinmeyen	yurda geç giriş izni nasıl alınıyo ilk defa dışarda kalcam
+bilinmeyen	önceden geçtiğim dersleri saydırmak için içeriklerini de götürmem gerekiyo mu
+bilinmeyen	sınıf ortalamasının altında kaldım diye kesin kalıyo muyum dersten
+bilinmeyen	ogrenci kartim turnikede okumuyo kime gostercem
+bilinmeyen	erasmus dil sınavını geçtim şimdi ülkeyi kendim mi seçiyom
