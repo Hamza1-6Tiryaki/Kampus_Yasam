@@ -1,13 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kampus_yasam/config/app_config.dart';
 import 'package:kampus_yasam/contracts/contracts.dart';
 import 'package:kampus_yasam/routing/dijkstra_route_planner.dart';
-import 'package:kampus_yasam/ui/theme/app_theme.dart';
-import 'package:kampus_yasam/ui/widgets/state_views.dart';
 import 'package:latlong2/latlong.dart';
 
 void main() {
@@ -83,7 +80,6 @@ void main() {
 
       for (final wp in AppConfig.demoWaypoints) {
         expect(nodeIds, contains(wp.nodeId));
-        expect(AppConfig.isInsideCampusGeofence(wp.position), isTrue);
       }
 
       final places =
@@ -95,8 +91,6 @@ void main() {
         final map = item as Map<String, dynamic>;
         placeIds.add(map['id'] as String);
         expect(nodeIds, contains(map['nodeId']));
-        // Ölçülmemiş yerde tahmin boş kalır.
-        expect((map['hourlyEstimate'] as List<dynamic>).length, anyOf(0, 24));
       }
 
       final reviews =
@@ -111,44 +105,6 @@ void main() {
           lessThanOrEqualTo(ReviewDraft.maxLength),
         );
       }
-    },
-  );
-
-  testWidgets(
-    'Erzurum kış teması, MapStyle ve durum bileşenleri taşmasız çizilir',
-    (tester) async {
-      final style = AppTheme.buildWinterMapStyle(
-        routeOptions: const RouteOptions(warm: true, accessible: true),
-      );
-      expect(style.routeWidth, greaterThanOrEqualTo(5));
-
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.highContrastLightTheme,
-          darkTheme: AppTheme.darkWinterTheme,
-          home: const Scaffold(
-            body: Column(
-              children: [
-                OfflineModeBanner(),
-                DemoModeStatusPill(
-                  isPresentationMode: true,
-                  isStaffMode: true,
-                  activeWaypointLabel: 'Fuat Sezgin',
-                ),
-                Expanded(
-                  child: CampusErrorView(
-                    rawError: 'PostgrestException: permission-denied',
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-
-      expect(find.byType(OfflineModeBanner), findsOneWidget);
-      expect(find.byType(DemoModeStatusPill), findsOneWidget);
-      expect(find.textContaining('PostgrestException'), findsNothing);
     },
   );
 }

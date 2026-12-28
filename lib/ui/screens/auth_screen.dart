@@ -7,6 +7,7 @@ import '../../core/providers.dart';
 import '../../services/services.dart';
 import '../theme/winter_theme.dart';
 import 'admin_screen.dart';
+import '../widgets/common.dart';
 
 enum AuthMode { studentLogin, studentRegister, staffLogin, staffRegister }
 
@@ -97,7 +98,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           await auth.signInAsAdmin(_email.text, _password.text);
           container.invalidate(isAdminProvider);
           // Üye girişi sayılmaz: bekleyen ihbar varsa açılmasın.
-          if (navigator.canPop()) navigator.pop();
+          if (mounted && navigator.canPop()) navigator.pop();
           unawaited(
             navigator.push(
               MaterialPageRoute<void>(builder: (_) => const AdminScreen()),
@@ -171,7 +172,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       Row(
                         children: [
                           Expanded(
-                            child: _SelectButton(
+                            child: SelectionButton(
                               key: const Key('sekme-giris'),
                               label: 'Giriş yap',
                               selected: !_isRegister,
@@ -180,7 +181,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           ),
                           const SizedBox(width: 8),
                           Expanded(
-                            child: _SelectButton(
+                            child: SelectionButton(
                               key: const Key('sekme-kayit'),
                               label: 'Kayıt ol',
                               selected: _isRegister,
@@ -195,7 +196,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       Row(
                         children: [
                           Expanded(
-                            child: _SelectButton(
+                            child: SelectionButton(
                               key: const Key('rol-ogrenci'),
                               label: 'Öğrenci',
                               icon: Icons.school_rounded,
@@ -205,7 +206,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           ),
                           const SizedBox(width: 8),
                           Expanded(
-                            child: _SelectButton(
+                            child: SelectionButton(
                               key: const Key('rol-gorevli'),
                               label: 'Görevli',
                               icon: Icons.engineering_rounded,
@@ -216,7 +217,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           if (!_isRegister) ...[
                             const SizedBox(width: 8),
                             Expanded(
-                              child: _SelectButton(
+                              child: SelectionButton(
                                 key: const Key('rol-yonetici'),
                                 label: 'Yönetici',
                                 icon: Icons.admin_panel_settings_rounded,
@@ -410,69 +411,4 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       ),
     );
   }
-}
-
-class _SelectButton extends StatelessWidget {
-  const _SelectButton({
-    super.key,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    this.icon,
-  });
-
-  final String label;
-  final IconData? icon;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    selected: selected,
-    label: label,
-    child: Material(
-      color: selected ? WinterColors.primary : WinterColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: selected ? WinterColors.primary : WinterColors.border,
-          width: 1.5,
-        ),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (icon != null) ...[
-                    Icon(
-                      icon,
-                      size: 18,
-                      color: selected ? Colors.white : WinterColors.ink,
-                    ),
-                    const SizedBox(width: 6),
-                  ],
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: selected ? Colors.white : WinterColors.ink,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
 }

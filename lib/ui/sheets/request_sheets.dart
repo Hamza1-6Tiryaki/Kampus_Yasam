@@ -5,38 +5,7 @@ import '../../contracts/contracts.dart';
 import '../../core/providers.dart';
 import '../widgets/community_widgets.dart';
 import '../widgets/ui_labels.dart';
-
-class _Choices<T> extends StatelessWidget {
-  const _Choices({
-    required this.values,
-    required this.selected,
-    required this.label,
-    required this.onChanged,
-  });
-
-  final List<T> values;
-  final T selected;
-  final String Function(T) label;
-  final ValueChanged<T> onChanged;
-
-  @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: 8,
-    runSpacing: 4,
-    children: [
-      for (final value in values)
-        ChoiceChip(
-          showCheckmark: false,
-          label: Text(label(value)),
-          selected: value == selected,
-          labelStyle: value == selected
-              ? Theme.of(context).chipTheme.secondaryLabelStyle
-              : null,
-          onSelected: (_) => onChanged(value),
-        ),
-    ],
-  );
-}
+import '../widgets/common.dart';
 
 /// Öğrencinin şikâyet ve talep formu. Başarılıysa mesajla kapanır.
 class RequestFormSheet extends ConsumerStatefulWidget {
@@ -62,6 +31,7 @@ class _RequestFormSheetState extends ConsumerState<RequestFormSheet> {
 
   Future<void> _submit() async {
     if (_busy) return;
+    final kind = _kind;
     final text = _text.text.trim();
     if (text.length < CampusRequest.textMin) {
       setState(() => _error = 'Biraz daha ayrıntı yaz (en az 10 karakter).');
@@ -76,7 +46,7 @@ class _RequestFormSheetState extends ConsumerState<RequestFormSheet> {
           .read(requestRepositoryProvider)
           .submit(
             RequestDraft(
-              kind: _kind,
+              kind: kind,
               category: _category,
               text: text,
               placeId: _place?.id,
@@ -85,7 +55,7 @@ class _RequestFormSheetState extends ConsumerState<RequestFormSheet> {
       if (mounted) {
         Navigator.of(
           context,
-        ).pop('${requestKindLabel(_kind)} gönderildi. Durumunu buradan izle.');
+        ).pop('${requestKindLabel(kind)} gönderildi. Durumunu buradan izle.');
       }
     } catch (e) {
       if (!mounted) return;
@@ -102,7 +72,7 @@ class _RequestFormSheetState extends ConsumerState<RequestFormSheet> {
   Widget build(BuildContext context) => FormSheet(
     title: 'Yeni başvuru',
     children: [
-      _Choices(
+      Choices(
         values: RequestKind.values,
         selected: _kind,
         label: requestKindLabel,
@@ -111,7 +81,7 @@ class _RequestFormSheetState extends ConsumerState<RequestFormSheet> {
       const SizedBox(height: 12),
       Text('Konu', style: Theme.of(context).textTheme.titleMedium),
       const SizedBox(height: 4),
-      _Choices(
+      Choices(
         values: RequestCategory.values,
         selected: _category,
         label: requestCategoryLabel,
@@ -210,7 +180,7 @@ class _AnswerSheetState extends ConsumerState<AnswerSheet> {
     children: [
       Text(widget.request.text, style: Theme.of(context).textTheme.bodyLarge),
       const SizedBox(height: 12),
-      _Choices(
+      Choices(
         values: const [
           RequestStatus.inReview,
           RequestStatus.done,

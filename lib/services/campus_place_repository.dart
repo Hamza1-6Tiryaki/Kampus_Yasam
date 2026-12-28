@@ -6,39 +6,14 @@ import 'package:latlong2/latlong.dart';
 
 import '../config/app_config.dart';
 import '../contracts/contracts.dart';
-import 'gamification_service.dart';
 
-/// [PlaceRepository] uygulaması.
-///
-/// - Başlangıç verilerini `assets/data/seed_places.json` ve
-///   `assets/data/seed_reviews.json` dosyalarından yükler
-///   ([loadFromAssetBundle] veya saf testler için [loadFromJsonStrings]).
-/// - [ReviewDraft.maxLength] (140 karakter) kuralını ve puan aralığını (1..5)
-///   zorunlu kılar, yeni yorum eklendikçe [Place.avgRating] değerini günceller.
-/// - Yemekhane israf önleme ("Bugün Yemekhaneye Gideceğim") sayacını yönetir.
-/// - Yorum eklenince [GamificationService] puanı yazar.
+/// Mekânlar ve hazır yorumlar uygulamayla gelir. Sunucu yoksa yeni yorumlar da
+/// yalnızca burada, bellekte durur.
 class CampusPlaceRepository implements PlaceRepository {
-  CampusPlaceRepository({
-    SessionService? session,
-    DateTime Function()? clock,
-    GamificationService? gamification,
-    List<Place> initialPlaces = const [],
-    Map<String, List<Review>> initialReviews = const {},
-  }) : _session = session,
-       _clock = clock ?? (() => DateTime.now().toUtc()),
-       _gamification = gamification {
-    for (final place in initialPlaces) {
-      _places[place.id] = place;
-    }
-    for (final entry in initialReviews.entries) {
-      _reviews[entry.key] = List<Review>.from(entry.value)
-        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    }
-  }
+  CampusPlaceRepository({DateTime Function()? clock})
+    : _clock = clock ?? (() => DateTime.now().toUtc());
 
-  final SessionService? _session;
   final DateTime Function() _clock;
-  final GamificationService? _gamification;
 
   final StreamController<void> _changes = StreamController<void>.broadcast(
     sync: true,
@@ -46,15 +21,9 @@ class CampusPlaceRepository implements PlaceRepository {
   final Map<String, Place> _places = {};
   final Map<String, List<Review>> _reviews = {};
 
-  /// `placeId -> { 'yyyy-MM-dd:userId' }` şeklinde günlük tekil yemekhane
-  /// katılım kayıtları (israf önleme sayacı).
-  final Map<String, Set<String>> _diningAttendanceByPlace = {};
-
   int _nextReviewId = 1;
 
   DateTime _nowUtc() => _clock().toUtc();
-
-  String get _currentUserId => _session?.userId ?? 'anonim';
 
   /// Flutter [AssetBundle] üzerinden başlangıç mekân ve yorum verilerini yükler.
   Future<void> loadFromAssetBundle({
@@ -181,59 +150,6 @@ class CampusPlaceRepository implements PlaceRepository {
     final updatedAvg = double.parse((sum / list.length).toStringAsFixed(1));
     _places[placeId] = _copyPlace(existing, avgRating: updatedAvg);
     _notify();
-
-    _gamification?.recordReview(_currentUserId);
-  }
-
-  /// Yemekhane israf önleme sayacına bugünkü kullanıcı katılımını ekler.
-  /// Aynı kullanıcı aynı UTC gününde yalnızca bir kez sayılır.
-  Future<int> markDiningAttendance(String placeId, {String? userId}) async {
-    if (!_places.containsKey(placeId)) {
-      throw StateError('Mekân bulunamadı: $placeId');
-    }
-
-    final uid = userId ?? _currentUserId;
-    final dayKey = _dayKey(_nowUtc());
-    final bucket = _diningAttendanceByPlace.putIfAbsent(
-      placeId,
-      () => <String>{},
-    );
-    final entryKey = '$dayKey:$uid';
-    if (bucket.add(entryKey)) {
-      _notify();
-    }
-    return diningAttendanceCount(placeId);
-  }
-
-  /// Belirli yemekhanede bugün "Gideceğim" diyen tekil kullanıcı sayısını
-  /// canlı olarak yayınlar.
-  Stream<int> watchDiningAttendance(String placeId) => Stream.multi((out) {
-    out.add(diningAttendanceCount(placeId));
-    if (_changes.isClosed) {
-      out.close();
-      return;
-    }
-    final sub = _changes.stream.listen(
-      (_) => out.add(diningAttendanceCount(placeId)),
-      onDone: out.close,
-    );
-    out.onCancel = sub.cancel;
-  });
-
-  /// Bugün (UTC) için yemekhane katılım sayısını döndürür.
-  int diningAttendanceCount(String placeId) {
-    final dayPrefix = '${_dayKey(_nowUtc())}:';
-    final bucket = _diningAttendanceByPlace[placeId];
-    if (bucket == null) return 0;
-    return bucket.where((key) => key.startsWith(dayPrefix)).length;
-  }
-
-  /// Kullanıcının bugün ilgili yemekhane için katılım işaretleyip
-  /// işaretlemediğini döndürür.
-  bool hasMarkedDiningAttendance(String placeId, {String? userId}) {
-    final uid = userId ?? _currentUserId;
-    final entryKey = '${_dayKey(_nowUtc())}:$uid';
-    return _diningAttendanceByPlace[placeId]?.contains(entryKey) ?? false;
   }
 
   List<Place> _snapshotPlaces() => [..._places.values];
@@ -249,15 +165,7 @@ class CampusPlaceRepository implements PlaceRepository {
     nodeId: source.nodeId,
     avgRating: avgRating ?? source.avgRating,
     dailyMenu: source.dailyMenu,
-    hourlyEstimate: source.hourlyEstimate,
   );
-
-  static String _dayKey(DateTime utc) {
-    final y = utc.year.toString().padLeft(4, '0');
-    final m = utc.month.toString().padLeft(2, '0');
-    final d = utc.day.toString().padLeft(2, '0');
-    return '$y-$m-$d';
-  }
 
   static Place _parsePlaceJson(Map<String, dynamic> json) {
     final categoryName = json['category'] as String;
@@ -279,10 +187,6 @@ class CampusPlaceRepository implements PlaceRepository {
       dailyMenu: [
         for (final item in (json['dailyMenu'] as List? ?? const []))
           item.toString(),
-      ],
-      hourlyEstimate: [
-        for (final item in (json['hourlyEstimate'] as List? ?? const []))
-          (item as num).toInt(),
       ],
     );
   }

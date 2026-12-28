@@ -431,6 +431,8 @@ class _ReportMarkers extends StatelessWidget {
                     button: true,
                     label: '${group.length} ihbar, yaklaşmak için dokun',
                     excludeSemantics: true,
+                    onTap: () =>
+                        onGroupTap([for (final r in group) r.position]),
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () =>

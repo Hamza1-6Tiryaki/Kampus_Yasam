@@ -16,6 +16,7 @@ import '../widgets/community_widgets.dart';
 import '../widgets/member_gate.dart';
 import '../widgets/route_panel.dart';
 import '../widgets/ui_labels.dart';
+import '../widgets/common.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -36,78 +37,51 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     super.dispose();
   }
 
-  void _showSnack(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+  void _snack(String message) {
+    if (mounted) showSnack(context, message);
   }
 
   Future<void> _openPlaceSheet(Place place) async {
     _searchFocus.unfocus();
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => PlaceSheet(place: place),
-    );
+    await openSheet<void>(context, PlaceSheet(place: place));
   }
 
   Future<void> _openStopSheet(BusStop stop) async {
     _searchFocus.unfocus();
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => BusStopSheet(stop: stop),
-    );
+    await openSheet<void>(context, BusStopSheet(stop: stop));
   }
 
   Future<void> _openAccount() async {
     _searchFocus.unfocus();
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => const AccountSheet(),
-    );
+    await openSheet<void>(context, const AccountSheet());
   }
 
   Future<void> _openReportSheet(LatLng position) async {
     _searchFocus.unfocus();
-    if (!await ensureMember(context, ref) || !mounted) return;
-    final message = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => ReportSheet(position: position),
+    if (!await ensureMember(context) || !mounted) return;
+    final message = await openSheet<String>(
+      context,
+      ReportSheet(position: position),
     );
     if (message != null && mounted) {
-      _showSnack(message);
+      _snack(message);
     }
   }
 
   Future<void> _openReportDetailSheet(Report report) async {
     _searchFocus.unfocus();
-    final message = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => ReportDetailSheet(report: report),
+    final message = await openSheet<String>(
+      context,
+      ReportDetailSheet(report: report),
     );
     if (message != null && mounted) {
-      _showSnack(message);
+      _snack(message);
     }
   }
 
   Future<void> _openDemoPanel() async {
     _searchFocus.unfocus();
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => const DemoPanelSheet(),
-    );
+    await openSheet<void>(context, const DemoPanelSheet());
   }
 
   void _clearSearch() {
@@ -118,7 +92,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void _startReportAtUserLocation() {
     final position = ref.read(positionProvider).valueOrNull;
     if (position == null) {
-      _showSnack(
+      _snack(
         'Konum henüz alınamadı. Haritada bir noktaya uzun basarak ihbar verebilirsin.',
       );
       return;
@@ -183,7 +157,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final offline = ref.watch(connectedProvider).valueOrNull == false;
     final queued = ref.watch(queuedReportCountProvider).valueOrNull ?? 0;
     ref.listen(outboxResultProvider, (_, next) {
-      if (next.valueOrNull case final message?) _showSnack(message);
+      if (next.valueOrNull case final message?) _snack(message);
     });
 
     return PopScope(
@@ -216,7 +190,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   children: [
                     Positioned.fill(
                       child: CampusMap(
-                        style: campusMapStyle(context),
+                        style: campusMapStyle(),
                         layers: visibleLayers,
                         onPlaceTap: _openPlaceSheet,
                         onReportTap: _openReportDetailSheet,
@@ -224,6 +198,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         onStopTap: _openStopSheet,
                       ),
                     ),
+                    // Yükseklik sınırsız: dar ekranda taşma yerine altta kesilir.
                     Positioned(
                       top: 0,
                       left: 0,
@@ -236,235 +211,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Expanded(
-                                    child: Semantics(
-                                      textField: true,
-                                      label: 'Mekân ya da otobüs hattı ara',
-                                      child: TextField(
-                                        controller: _searchController,
-                                        focusNode: _searchFocus,
-                                        textInputAction: TextInputAction.search,
-                                        onChanged: (value) =>
-                                            setState(() => _query = value),
-                                        decoration: InputDecoration(
-                                          hintText: 'Mekân ya da hat ara...',
-                                          prefixIcon: const Icon(
-                                            Icons.search_rounded,
-                                            color: WinterColors.ink,
-                                          ),
-                                          suffixIcon: hasQuery
-                                              ? Semantics(
-                                                  button: true,
-                                                  label: 'Aramayı temizle',
-                                                  child: IconButton(
-                                                    onPressed: _clearSearch,
-                                                    tooltip: 'Temizle',
-                                                    icon: const Icon(
-                                                      Icons.close_rounded,
-                                                    ),
-                                                  ),
-                                                )
-                                              : null,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  if (ref.watch(authServiceProvider) !=
-                                      null) ...[
-                                    const SizedBox(width: 8),
-                                    Semantics(
-                                      button: true,
-                                      label: 'Hesabım',
-                                      child: Material(
-                                        color: WinterColors.surface,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            12,
-                                          ),
-                                          side: const BorderSide(
-                                            color: WinterColors.border,
-                                            width: 1.5,
-                                          ),
-                                        ),
-                                        child: IconButton(
-                                          onPressed: _openAccount,
-                                          tooltip: 'Hesabım',
-                                          icon: const Icon(
-                                            Icons.person_rounded,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                  const SizedBox(width: 8),
-                                  Semantics(
-                                    button: true,
-                                    label: 'Sunum panelini aç',
-                                    child: Material(
-                                      color: WinterColors.surface,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                        side: const BorderSide(
-                                          color: WinterColors.border,
-                                          width: 1.5,
-                                        ),
-                                      ),
-                                      child: IconButton(
-                                        onPressed: _openDemoPanel,
-                                        tooltip: 'Sunum paneli',
-                                        icon: const Icon(Icons.tune_rounded),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              if (hasQuery) ...[
-                                const SizedBox(height: 6),
-                                ConstrainedBox(
-                                  constraints: const BoxConstraints(
-                                    maxHeight: 220,
-                                  ),
-                                  child: Material(
-                                    color: WinterColors.surface,
-                                    elevation: 4,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                      side: const BorderSide(
-                                        color: WinterColors.border,
-                                        width: 1.5,
-                                      ),
-                                    ),
-                                    clipBehavior: Clip.antiAlias,
-                                    child:
-                                        searchResults.isEmpty &&
-                                            lineResults.isEmpty
-                                        ? const Padding(
-                                            padding: EdgeInsets.all(14),
-                                            child: Text(
-                                              'Eşleşen mekân ya da hat bulunamadı.',
-                                            ),
-                                          )
-                                        : ListView.separated(
-                                            shrinkWrap: true,
-                                            padding: EdgeInsets.zero,
-                                            itemCount:
-                                                searchResults.length +
-                                                lineResults.length,
-                                            separatorBuilder: (_, _) =>
-                                                const Divider(
-                                                  height: 1,
-                                                  color:
-                                                      WinterColors.borderSoft,
-                                                ),
-                                            itemBuilder: (context, index) {
-                                              if (index >=
-                                                  searchResults.length) {
-                                                final line =
-                                                    lineResults[index -
-                                                        searchResults.length];
-                                                return Padding(
-                                                  padding:
-                                                      const EdgeInsets.symmetric(
-                                                        horizontal: 16,
-                                                      ),
-                                                  child: BusLineTile(
-                                                    line: line,
-                                                    onTap: () {
-                                                      _clearSearch();
-                                                      _searchFocus.unfocus();
-                                                      showBusLine(ref, line);
-                                                    },
-                                                  ),
-                                                );
-                                              }
-                                              final place =
-                                                  searchResults[index];
-                                              return ListTile(
-                                                minTileHeight: 48,
-                                                leading: Icon(
-                                                  placeCategoryIcon(
-                                                    place.category,
-                                                  ),
-                                                  color: WinterColors.primary,
-                                                ),
-                                                title: Text(
-                                                  place.name,
-                                                  style: const TextStyle(
-                                                    fontWeight: FontWeight.w700,
-                                                  ),
-                                                ),
-                                                subtitle: Text(
-                                                  placeCategoryLabel(
-                                                    place.category,
-                                                  ),
-                                                ),
-                                                onTap: () {
-                                                  _clearSearch();
-                                                  _openPlaceSheet(place);
-                                                },
-                                              );
-                                            },
-                                          ),
-                                  ),
-                                ),
-                              ],
+                              _buildTopBar(hasQuery: hasQuery),
+                              if (hasQuery)
+                                _buildResults(searchResults, lineResults),
                               const SizedBox(height: 8),
-                              SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                child: Row(
-                                  children: [
-                                    for (final layer in MapLayer.values)
-                                      Padding(
-                                        padding: const EdgeInsets.only(
-                                          right: 8,
-                                        ),
-                                        child: _LayerChip(
-                                          layer: layer,
-                                          selected: visibleLayers.contains(
-                                            layer,
-                                          ),
-                                          onTap: () => _toggleLayer(layer),
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
+                              _buildLayers(visibleLayers),
                               if (destination == null) const AnnouncementBar(),
                               if (selectedLine != null)
                                 SelectedBusLineBar(line: selectedLine),
                               if (shownEvent != null && destination == null)
                                 ShownEventBar(shown: shownEvent),
                               if (offline || queued > 0)
-                                Semantics(
-                                  liveRegion: true,
-                                  child: Container(
-                                    margin: const EdgeInsets.only(top: 8),
-                                    padding: const EdgeInsets.all(10),
-                                    decoration: BoxDecoration(
-                                      color: WinterColors.pendingSoft,
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(
-                                        color: WinterColors.pending,
-                                        width: 1.5,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      [
-                                        if (offline)
-                                          'Canlı ihbarlara ulaşılamıyor. '
-                                              'Görünenler eski olabilir.',
-                                        if (queued > 0)
-                                          '$queued ihbarın gönderilmeyi '
-                                              'bekliyor.',
-                                      ].join(' '),
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        color: WinterColors.ink,
-                                      ),
-                                    ),
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 8),
+                                  child: NoticeBox(
+                                    [
+                                      if (offline)
+                                        'Canlı ihbarlara ulaşılamıyor. '
+                                            'Görünenler eski olabilir.',
+                                      if (queued > 0)
+                                        '$queued ihbarın gönderilmeyi bekliyor.',
+                                    ].join(' '),
+                                    tone: NoticeTone.warning,
                                   ),
                                 ),
                             ],
@@ -472,43 +240,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ),
                       ),
                     ),
-                    if (canReport)
-                      Positioned(
-                        right: 0,
-                        bottom: 0,
-                        child: SafeArea(
-                          top: false,
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(12, 0, 12, 32),
-                            child: Semantics(
-                              button: true,
-                              label: 'Yeni tehlike veya ring ihbarı ver',
-                              child: FilledButton.icon(
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: WinterColors.hazard,
-                                  foregroundColor: Colors.white,
-                                  minimumSize: const Size(48, 52),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 18,
-                                    vertical: 12,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(14),
-                                    side: const BorderSide(
-                                      color: Colors.white,
-                                      width: 2,
-                                    ),
-                                  ),
-                                  elevation: 4,
-                                ),
-                                onPressed: _startReportAtUserLocation,
-                                icon: const Icon(Icons.add_alert_rounded),
-                                label: const Text('İhbar et'),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                    if (canReport) _buildReportButton(),
                   ],
                 ),
               ),
@@ -520,59 +252,160 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
     );
   }
-}
 
-class _LayerChip extends StatelessWidget {
-  const _LayerChip({
-    required this.layer,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final MapLayer layer;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    selected: selected,
-    label: '${mapLayerLabel(layer)} katmanı',
-    child: Material(
-      color: selected ? WinterColors.primary : WinterColors.surface,
-      elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: selected ? Colors.white : WinterColors.border,
-          width: 1.5,
+  Widget _buildTopBar({required bool hasQuery}) => Row(
+    children: [
+      Expanded(
+        child: Semantics(
+          textField: true,
+          label: 'Mekân ya da otobüs hattı ara',
+          child: TextField(
+            controller: _searchController,
+            focusNode: _searchFocus,
+            textInputAction: TextInputAction.search,
+            onChanged: (value) => setState(() => _query = value),
+            decoration: InputDecoration(
+              hintText: 'Mekân ya da hat ara...',
+              prefixIcon: const Icon(
+                Icons.search_rounded,
+                color: WinterColors.ink,
+              ),
+              suffixIcon: hasQuery
+                  ? IconButton(
+                      onPressed: _clearSearch,
+                      tooltip: 'Aramayı temizle',
+                      icon: const Icon(Icons.close_rounded),
+                    )
+                  : null,
+            ),
+          ),
         ),
       ),
-      child: InkWell(
+      for (final (tooltip, icon, onPressed) in [
+        if (ref.watch(authServiceProvider) != null)
+          ('Hesabım', Icons.person_rounded, _openAccount),
+        ('Sunum paneli', Icons.tune_rounded, _openDemoPanel),
+      ]) ...[
+        const SizedBox(width: 8),
+        Material(
+          color: WinterColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: const BorderSide(color: WinterColors.border, width: 1.5),
+          ),
+          child: IconButton(
+            onPressed: onPressed,
+            tooltip: tooltip,
+            icon: Icon(icon),
+          ),
+        ),
+      ],
+    ],
+  );
+
+  Widget _buildResults(List<Place> places, List<BusLine> lines) => Container(
+    margin: const EdgeInsets.only(top: 6),
+    constraints: const BoxConstraints(maxHeight: 220),
+    child: Material(
+      color: WinterColors.surface,
+      elevation: 4,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  mapLayerIcon(layer),
-                  size: 18,
-                  color: selected ? Colors.white : WinterColors.ink,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  mapLayerLabel(layer),
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: selected ? Colors.white : WinterColors.ink,
-                  ),
-                ),
-              ],
+        side: const BorderSide(color: WinterColors.border, width: 1.5),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: places.isEmpty && lines.isEmpty
+          ? const Padding(
+              padding: EdgeInsets.all(14),
+              child: Text('Eşleşen mekân ya da hat bulunamadı.'),
+            )
+          : ListView.separated(
+              shrinkWrap: true,
+              padding: EdgeInsets.zero,
+              itemCount: places.length + lines.length,
+              separatorBuilder: (_, _) =>
+                  const Divider(height: 1, color: WinterColors.borderSoft),
+              itemBuilder: (_, i) => i < places.length
+                  ? _placeResult(places[i])
+                  : _lineResult(lines[i - places.length]),
             ),
+    ),
+  );
+
+  Widget _placeResult(Place place) => ListTile(
+    minTileHeight: 48,
+    leading: Icon(
+      placeCategoryIcon(place.category),
+      color: WinterColors.primary,
+    ),
+    title: Text(
+      place.name,
+      style: const TextStyle(fontWeight: FontWeight.w700),
+    ),
+    subtitle: Text(placeCategoryLabel(place.category)),
+    onTap: () {
+      _clearSearch();
+      _openPlaceSheet(place);
+    },
+  );
+
+  Widget _lineResult(BusLine line) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    child: BusLineTile(
+      line: line,
+      onTap: () {
+        _clearSearch();
+        _searchFocus.unfocus();
+        showBusLine(ref, line);
+      },
+    ),
+  );
+
+  Widget _buildLayers(Set<MapLayer> visible) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    child: Row(
+      children: [
+        for (final layer in MapLayer.values)
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: SelectionButton(
+              label: mapLayerLabel(layer),
+              icon: mapLayerIcon(layer),
+              semanticLabel: '${mapLayerLabel(layer)} katmanı',
+              selected: visible.contains(layer),
+              onTap: () => _toggleLayer(layer),
+              elevation: 2,
+            ),
+          ),
+      ],
+    ),
+  );
+
+  Widget _buildReportButton() => Positioned(
+    right: 0,
+    bottom: 0,
+    child: SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 32),
+        child: Semantics(
+          button: true,
+          label: 'Yeni tehlike veya ring ihbarı ver',
+          child: FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: WinterColors.hazard,
+              foregroundColor: Colors.white,
+              minimumSize: const Size(48, 52),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: const BorderSide(color: Colors.white, width: 2),
+              ),
+              elevation: 4,
+            ),
+            onPressed: _startReportAtUserLocation,
+            icon: const Icon(Icons.add_alert_rounded),
+            label: const Text('İhbar et'),
           ),
         ),
       ),

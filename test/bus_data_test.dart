@@ -66,7 +66,7 @@ void main() {
 
   test('kampüsten geçen hatlar var', () {
     final campus = network.stops.values.where(
-      (s) => const Distance()(s.position, AppConfig.campusCenter) < 1200,
+      (s) => const Distance()(s.position, const LatLng(39.8995, 41.245)) < 1200,
     );
     final codes = {
       for (final stop in campus) ...network.linesAt(stop.id).map((l) => l.code),

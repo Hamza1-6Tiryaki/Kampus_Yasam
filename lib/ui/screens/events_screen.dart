@@ -11,6 +11,7 @@ import '../widgets/community_widgets.dart';
 import '../widgets/member_gate.dart';
 import '../widgets/ui_labels.dart';
 import 'event_detail_screen.dart';
+import '../widgets/common.dart';
 
 /// Öğrencilerin eklediği etkinlikler; görevlide bu sayfa yoktur.
 class EventsScreen extends ConsumerStatefulWidget {
@@ -39,19 +40,10 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
     super.dispose();
   }
 
-  void _snack(String message) => ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
-
   Future<void> _add() async {
-    if (!await ensureMember(context, ref) || !mounted) return;
-    final message = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => const EventFormSheet(),
-    );
-    if (message != null && mounted) _snack(message);
+    if (!await ensureMember(context) || !mounted) return;
+    final message = await openSheet<String>(context, const EventFormSheet());
+    if (message != null && mounted) showSnack(context, message);
   }
 
   Future<void> _open(CampusEvent event) async {
@@ -60,15 +52,12 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
         builder: (_) => EventDetailScreen(event: event),
       ),
     );
-    if (message != null && mounted) _snack(message);
+    if (message != null && mounted) showSnack(context, message);
   }
 
   @override
   Widget build(BuildContext context) {
-    final places = {
-      for (final p in ref.watch(placesProvider).valueOrNull ?? const <Place>[])
-        p.id: p,
-    };
+    final places = ref.watch(placesByIdProvider);
     final now = DateTime.now();
     return Scaffold(
       appBar: AppBar(title: const Text('Etkinlikler')),

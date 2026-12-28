@@ -38,7 +38,7 @@ final accountRoleProvider = Provider<UserRole>((ref) {
 final demoWaypointProvider = StateProvider<DemoWaypoint?>((ref) => null);
 
 final sessionProvider = Provider<SessionService>((ref) {
-  final session = SessionServiceImpl(
+  final session = LocalSession(
     userId: ref.watch(installIdProvider),
     // Hesap değişince oturum yenilenir; sunucusuz denemede yerel ihbarlar
     // kaybolmasın diye yalnızca rol değişir.
@@ -111,7 +111,7 @@ final reportRepositoryProvider = Provider<ReportRepository>((ref) {
 });
 
 final placeRepositoryProvider = Provider<PlaceRepository>((ref) {
-  final local = CampusPlaceRepository(session: ref.watch(sessionProvider));
+  final local = CampusPlaceRepository();
   unawaited(local.loadFromAssetBundle());
   ref.onDispose(local.dispose);
   if (ref.watch(liveBackendProvider) case final backend?) {
@@ -133,6 +133,8 @@ final _localCommunityProvider = Provider<LocalCommunity>((ref) {
 final eventRepositoryProvider = Provider<EventRepository>((ref) {
   final backend = ref.watch(liveBackendProvider);
   if (backend == null) return ref.watch(_localCommunityProvider);
+  // "Kaldır" düğmesi önceki hesabın etkinliklerinde kalmasın.
+  ref.watch(accountProvider);
   final repository = LiveEventRepository(
     backend,
     // Afişteki yazılar okunsun diye ihbar fotoğrafından büyük.
@@ -237,7 +239,7 @@ final photoFilterProvider = Provider<PhotoCapture>(
 );
 
 final mediaServiceProvider = Provider<MediaService>(
-  (ref) => CloudinaryMediaService(compressor: compressPhoto),
+  (ref) => SupabaseStorageMediaService(compressor: compressPhoto),
 );
 
 final photoCaptureProvider = Provider<PhotoCapture>(
@@ -248,14 +250,11 @@ final photoCaptureProvider = Provider<PhotoCapture>(
 );
 
 final voiceGuideProvider = Provider<VoiceGuide>(
-  (ref) => TurkishVoiceGuide(backend: FlutterTtsBackend()),
+  (ref) => TurkishVoiceGuide(FlutterTtsBackend()),
 );
 
 final locationSourceProvider = Provider<LocationSource>((ref) {
-  final source = CampusLocationSource(
-    realGpsStream: gpsPositions(),
-    waitForGps: true,
-  );
+  final source = CampusLocationSource(gpsPositions());
   ref.onDispose(source.dispose);
   return source;
 });
@@ -415,7 +414,9 @@ final transitPlansProvider = FutureProvider<Map<TravelMode, TransitPlan>>((
   WalkLeg? walk((LatLng, String) from, (LatLng, String) to) {
     const distance = Distance(roundResult: false);
     final gapFrom = distance(from.$1, nodes[from.$2]!.position);
-    final gapTo = distance(to.$1, nodes[to.$2]!.position);
+    final toNode = nodes[to.$2];
+    if (toNode == null) return TransitPlanner.estimateWalk(from.$1, to.$1);
+    final gapTo = distance(to.$1, toNode.position);
     if (gapFrom > reach || gapTo > reach) {
       return TransitPlanner.estimateWalk(from.$1, to.$1);
     }

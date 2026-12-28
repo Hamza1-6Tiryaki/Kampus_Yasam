@@ -15,15 +15,12 @@ final userGamificationStatsProvider =
       ref.watch(placesProvider);
 
       if (backend != null && backend.userId != null) {
-        final live = await GamificationStatsLoader.fetchLive(backend);
+        final live = await UserGamificationStats.fetch(backend);
         if (live != null) return live;
       }
 
       final userId = backend?.userId ?? ref.watch(sessionProvider).userId;
-      return GamificationStatsLoader.deriveLocal(
-        userId: userId,
-        reports: reports,
-      );
+      return UserGamificationStats.fromReports(userId, reports);
     });
 
 /// Hesap sayfasında Kampüs Puanı ve 3 temel rozeti (Buz Avcısı, Kampüs

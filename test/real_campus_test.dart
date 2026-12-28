@@ -48,7 +48,7 @@ void main() {
     final store = SharedCampusStore();
     CampusReportRepository phone(String id, [UserRole r = UserRole.student]) =>
         CampusReportRepository(
-          session: SessionServiceImpl(userId: id, role: r),
+          session: LocalSession(userId: id, role: r),
           store: store,
         );
     final phone1 = phone('telefon1'), phone2 = phone('telefon2');
@@ -86,7 +86,7 @@ void main() {
       clock: () => now.add(tester.binding.clock.now().difference(start)),
     );
     final repository = CampusReportRepository(
-      session: SessionServiceImpl(userId: 'a'),
+      session: LocalSession(userId: 'a'),
       store: store,
     );
     final seen = <int>[];

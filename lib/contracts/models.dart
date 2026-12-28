@@ -129,7 +129,6 @@ class Place {
     this.nodeId,
     this.avgRating,
     this.dailyMenu = const [],
-    this.hourlyEstimate = const [],
   });
 
   final String id;
@@ -141,9 +140,6 @@ class Place {
   final String? nodeId;
   final double? avgRating;
   final List<String> dailyMenu;
-
-  /// Boş ya da 24 elemanlı, yüzde cinsinden tahmini doluluk.
-  final List<int> hourlyEstimate;
 }
 
 class Review {

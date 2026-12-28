@@ -8,6 +8,7 @@ import '../theme/winter_theme.dart';
 import '../widgets/community_widgets.dart';
 import '../widgets/member_gate.dart';
 import '../widgets/ui_labels.dart';
+import '../widgets/common.dart';
 
 /// Bulunan kartlar. Kartın bırakıldığı yer, ancak adı eşleşene açılır.
 class LostCardsScreen extends ConsumerStatefulWidget {
@@ -27,14 +28,10 @@ class _LostCardsScreenState extends ConsumerState<LostCardsScreen> {
     super.dispose();
   }
 
-  void _snack(String message) => ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
-
   Future<void> _run(Future<void> Function(LostCardRepository) action) async {
     if (_busy) return;
     FocusManager.instance.primaryFocus?.unfocus();
-    if (!await ensureMember(context, ref) || !mounted) return;
+    if (!await ensureMember(context) || !mounted) return;
     setState(() => _busy = true);
     String? error;
     try {
@@ -46,39 +43,23 @@ class _LostCardsScreenState extends ConsumerState<LostCardsScreen> {
     }
     if (!mounted) return;
     setState(() => _busy = false);
-    if (error != null) _snack(error);
+    if (error != null) showSnack(context, error);
   }
 
   Future<void> _reportFound() async {
-    if (!await ensureMember(context, ref) || !mounted) return;
-    final message = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => const FoundCardSheet(),
-    );
-    if (message != null && mounted) _snack(message);
+    if (!await ensureMember(context) || !mounted) return;
+    final message = await openSheet<String>(context, const FoundCardSheet());
+    if (message != null && mounted) showSnack(context, message);
   }
 
   Future<void> _close(LostCard card) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Kart sahibine ulaştı mı?'),
-        content: const Text('Kayıt ve karttaki ad kalıcı olarak silinir.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Vazgeç'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Evet, sil'),
-          ),
-        ],
-      ),
+    final confirmed = await confirmAction(
+      context,
+      title: 'Kart sahibine ulaştı mı?',
+      text: 'Kayıt ve karttaki ad kalıcı olarak silinir.',
+      action: 'Evet, sil',
     );
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
     await _run((repository) => repository.closeCard(card.id));
   }
 
@@ -152,10 +133,7 @@ class _LostCardsScreenState extends ConsumerState<LostCardsScreen> {
   @override
   Widget build(BuildContext context) {
     final searched = ref.watch(searchedCardNameProvider).valueOrNull;
-    final places = {
-      for (final p in ref.watch(placesProvider).valueOrNull ?? const <Place>[])
-        p.id: p,
-    };
+    final places = ref.watch(placesByIdProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Kayıp Kartlar')),
       floatingActionButton: FloatingActionButton.extended(

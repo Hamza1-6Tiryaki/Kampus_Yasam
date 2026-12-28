@@ -153,42 +153,18 @@ void main() {
         expect(accepted.path, photoFile.path);
 
         final offlineStorage = SupabaseStorageMediaService(
-          userIdOverride: () => 'u_offline_demo',
-          uploadOverride:
-              ({
-                required bucket,
-                required objectPath,
-                required bytes,
-                required contentType,
-              }) async {
-                uploadAttempted = true;
-                throw const SocketException('Uçak modu');
-              },
+          compressor:
+              (path, {required maxDimensionPx, required quality}) async => path,
+          userId: () => 'u_offline_demo',
+          upload: (_, _, _) async {
+            uploadAttempted = true;
+            throw const SocketException('Uçak modu');
+          },
         );
         final uploadResult = await offlineStorage.uploadPhoto(accepted.path!);
         expect(uploadAttempted, isTrue);
         expect(uploadResult.isRemote, isFalse);
         expect(uploadResult.urlOrLocalPath, photoFile.path);
-      },
-    );
-
-    test(
-      'çevrimdışı Türkçe TTS rota sapmasını ve uyarısını seslendirir',
-      () async {
-        final ttsBackend = MemoryTtsBackend();
-        final guide = TurkishVoiceGuide(backend: ttsBackend);
-
-        await guide.speakHazardReroute(ReportType.ice, newMeters: 571);
-        await guide.speakNoSafeRoute();
-
-        expect(ttsBackend.language, 'tr-TR');
-        expect(ttsBackend.spoken.length, 2);
-        expect(ttsBackend.spoken.first, contains('buzlanma'));
-        expect(ttsBackend.spoken.first, contains('571 metre'));
-        expect(
-          ttsBackend.spoken.last,
-          contains('Uygun güvenli ve engelsiz yol'),
-        );
       },
     );
 
@@ -232,13 +208,13 @@ void main() {
         expect(afterOffline.map((r) => r.id), ['r_cached_1']);
 
         // Canlı puan RPC'si uçak modunda çökmeden null döner; yerel özet çalışır.
-        expect(await GamificationStatsLoader.fetchLive(backend), isNull);
-        final localStats = GamificationStatsLoader.deriveLocal(
-          userId: 'u_offline_demo',
-          reports: afterOffline,
+        expect(await UserGamificationStats.fetch(backend), isNull);
+        final localStats = UserGamificationStats.fromReports(
+          'u_offline_demo',
+          afterOffline,
         );
         expect(localStats.points, 20);
-        expect(localStats.hasBadge(GamificationService.badgeBuzAvcisi), isTrue);
+        expect(localStats.badges.first.unlocked, isTrue);
       },
     );
   });

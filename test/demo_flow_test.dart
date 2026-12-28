@@ -20,7 +20,7 @@ void main() {
         overrides: [
           installIdProvider.overrideWithValue('telefon1'),
           locationSourceProvider.overrideWith((ref) {
-            final source = CampusLocationSource(waitForGps: true);
+            final source = CampusLocationSource();
             ref.onDispose(source.dispose);
             return source;
           }),
@@ -68,7 +68,7 @@ void main() {
         String id, [
         UserRole r = UserRole.student,
       ]) => CampusReportRepository(
-        session: SessionServiceImpl(userId: id, role: r),
+        session: LocalSession(userId: id, role: r),
         store: reports1.store,
       );
       final icy = original.edgeIds[original.edgeIds.length ~/ 2];
@@ -93,10 +93,7 @@ void main() {
   test(
     'GPS yokken konum uydurulmaz; Sunum Modu kapanınca eskiye dönülmez',
     () async {
-      final source = CampusLocationSource(
-        realGpsStream: Stream.error(Exception('izin yok')),
-        waitForGps: true,
-      );
+      final source = CampusLocationSource(Stream.error(Exception('izin yok')));
       addTearDown(source.dispose);
       await pumpEventQueue();
       await expectLater(source.watchPosition().first, throwsException);

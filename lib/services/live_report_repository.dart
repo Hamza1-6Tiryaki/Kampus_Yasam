@@ -97,6 +97,8 @@ class LiveReportRepository implements ReportRepository {
 
   @override
   Future<String> submit(ReportDraft draft) async {
+    // Gönderirken hesap değişirse ihbar yeni hesaba yazılmasın.
+    final userId = _backend.userId;
     final String id;
     try {
       id = await _send(draft);
@@ -105,7 +107,6 @@ class LiveReportRepository implements ReportRepository {
     } on PostgrestException {
       rethrow; // Sunucuya ulaşıldı; beklemek sonucu değiştirmez.
     } on Exception {
-      final userId = _backend.userId;
       if (outbox == null || userId == null) rethrow;
       await outbox!.add(
         QueuedReport(draft: draft, userId: userId, queuedAt: _now()),
@@ -177,6 +178,9 @@ class LiveReportRepository implements ReportRepository {
     final upload = photo == null || photo.startsWith('https://')
         ? null
         : await media?.uploadPhoto(photo);
+    if (_backend.userId != item.userId) {
+      throw const NotAllowedException('Hesap değişti.');
+    }
     await _send(
       upload == null ? draft : draft.withPhoto(upload.urlOrLocalPath),
     );

@@ -1,18 +1,14 @@
 import 'dart:async';
 
 import '../contracts/contracts.dart';
-import 'gamification_service.dart';
-import 'session_service_impl.dart';
 
-/// İki farklı [CampusReportRepository] örneğinin (ör. Telefon 1 ve Telefon 2)
-/// bellek içi ortak durumu paylaşmasını sağlayan depo. Telefonlar arası
-/// paylaşım için `LiveReportRepository` kullanılır.
+/// Sunucusuz çalışırken ihbarların bellekteki deposu. Testlerde birden çok
+/// "telefon" aynı depoyu paylaşır.
 class SharedCampusStore {
-  SharedCampusStore({DateTime Function()? clock, this.gamification})
+  SharedCampusStore({DateTime Function()? clock})
     : _clock = clock ?? (() => DateTime.now().toUtc());
 
   final DateTime Function() _clock;
-  final GamificationService? gamification;
 
   final StreamController<void> _changes = StreamController<void>.broadcast(
     sync: true,
@@ -20,11 +16,9 @@ class SharedCampusStore {
   final Map<String, Report> _reports = {};
   final Map<String, Map<String, bool>> _votes = {};
   final _lastConfirmer = <String, String>{};
-  final Map<String, Set<String>> _creditedConfirmVoters = {};
 
   int _nextId = 1;
 
-  /// Her zaman UTC zaman damgası döndürür.
   DateTime nowUtc() => _clock().toUtc();
 
   String _generateReportId() =>
@@ -39,15 +33,6 @@ class SharedCampusStore {
     active.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return active;
   }
-
-  /// Belirli bir kullanıcının ihbar üzerindeki mevcut oyunu döndürür
-  /// (`true`: Var, `false`: Temizlendi, `null`: Oy vermedi).
-  bool? userVoteFor(String reportId, String userId) =>
-      _votes[reportId]?[userId];
-
-  /// İhbarın mevcut tüm oylarının kopyasını döndürür.
-  Map<String, bool> votesFor(String reportId) =>
-      Map<String, bool>.unmodifiable(_votes[reportId] ?? const {});
 
   Report? reportById(String reportId) => _reports[reportId];
 
@@ -79,30 +64,6 @@ class SharedCampusStore {
     };
   });
 
-  /// Süresi dolmuş ihbarları bellekten temizler ve dinleyicilere bildirir.
-  void purgeExpired() {
-    final now = nowUtc();
-    final expiredIds = [
-      for (final entry in _reports.entries)
-        if (!now.isBefore(entry.value.expiresAt)) entry.key,
-    ];
-    if (expiredIds.isEmpty) return;
-    for (final id in expiredIds) {
-      _reports.remove(id);
-      _votes.remove(id);
-      _creditedConfirmVoters.remove(id);
-    }
-    _notify();
-  }
-
-  /// Demo sunumu arasında tüm ihbarları ve oy geçmişini temizler.
-  void resetDemoReports() {
-    _reports.clear();
-    _votes.clear();
-    _creditedConfirmVoters.clear();
-    _notify();
-  }
-
   void _notify() {
     if (!_changes.isClosed) {
       _changes.add(null);
@@ -116,78 +77,29 @@ class SharedCampusStore {
   }
 }
 
-/// [ReportRepository] uygulaması: Waze tarzı oylama, TTL ve görevli çözümü.
-///
-/// Kurallar (`docs/SOZLESME.md` ve `AGENTS.md`):
-/// - Tüm zaman damgaları UTC'dir.
-/// - `confirmCount` 1'den başlar (ihbarı açan kişi otomatik "Var" oyu verir).
-/// - [Report.verifyThreshold] (2) hiçbir modda düşürülmez.
-/// - Kullanıcı başına tek oy: tekrar oylamak eski oyu günceller; ihbarı açan
-///   kişi tekrar "Var" dese de `confirmCount` 2 olmaz.
-/// - 2 farklı kullanıcı "Temizlendi" (`stillThere: false`) derse ihbar kapanır.
-/// - `resolve(reportId)` yalnızca [UserRole.staff] için izin verir; aksi
-///   hâlde [NotAllowedException] fırlatır ve çözümde ihbar sahibine görevli
-///   çözüm bonusu kazandırır.
+/// [ReportRepository]'nin sunucusuz hâli; kuralları sunucuyla aynıdır:
+/// kişi başına tek oy, 2 onayla doğrulama, 2 "Temizlendi" ile kapanma, yalnızca
+/// görevlinin çözmesi.
 class CampusReportRepository implements ReportRepository {
   CampusReportRepository({
     required SessionService session,
     SharedCampusStore? store,
-    DateTime Function()? clock,
-    GamificationService? gamification,
   }) : _session = session,
-       _store =
-           store ?? SharedCampusStore(clock: clock, gamification: gamification),
-       _ownsStore = store == null,
-       _gamification = gamification ?? store?.gamification {
-    if (session is SessionServiceImpl) {
-      _cachedRole = session.currentRole;
-    }
-    _roleSub = session.watchRole().listen((role) {
-      _cachedRole = role;
-    });
-  }
+       _store = store ?? SharedCampusStore(),
+       _ownsStore = store == null;
 
   final SessionService _session;
   final SharedCampusStore _store;
   final bool _ownsStore;
-  final GamificationService? _gamification;
-
-  UserRole? _cachedRole;
-  StreamSubscription<UserRole>? _roleSub;
 
   SharedCampusStore get store => _store;
-
-  String get _currentUserId => _session.userId;
-
-  Future<UserRole> _resolveCurrentRole() async {
-    final session = _session;
-    if (session is SessionServiceImpl) {
-      return session.currentRole;
-    }
-    if (_cachedRole != null) {
-      return _cachedRole!;
-    }
-    final role = await session.watchRole().first;
-    _cachedRole = role;
-    return role;
-  }
 
   @override
   Stream<List<Report>> watchActive() => _store.watchActive();
 
   @override
   Future<String> submit(ReportDraft draft) async {
-    if (draft.severity < 1 || draft.severity > 5) {
-      throw RangeError.range(
-        draft.severity,
-        1,
-        5,
-        'severity',
-        'İhbar şiddeti 1 ile 5 arasında olmalıdır.',
-      );
-    }
-
-    final uid = _currentUserId;
+    final uid = _session.userId;
     final now = _store.nowUtc();
     final id = _store._generateReportId();
     final initialVotes = <String, bool>{uid: true};
@@ -212,8 +124,6 @@ class CampusReportRepository implements ReportRepository {
     _store._reports[id] = report;
     _store._notify();
 
-    _gamification?.recordNewReport(uid, type: draft.type);
-
     return id;
   }
 
@@ -224,9 +134,8 @@ class CampusReportRepository implements ReportRepository {
       throw StateError('İhbar bulunamadı: $reportId');
     }
 
-    final uid = _currentUserId;
+    final uid = _session.userId;
     final votes = _store._votes[reportId] ??= {existing.createdBy: true};
-    final previousVote = votes[uid];
     votes[uid] = stillThere;
 
     final confirms = votes.values.where((v) => v).length;
@@ -257,22 +166,11 @@ class CampusReportRepository implements ReportRepository {
 
     _store._reports[reportId] = updated;
     _store._notify();
-
-    // Doğrulama puanı yalnızca başka kullanıcıların ilk "Var" oyunda verilir.
-    if (stillThere && uid != existing.createdBy && previousVote != true) {
-      final credited = _store._creditedConfirmVoters.putIfAbsent(
-        reportId,
-        () => <String>{},
-      );
-      if (credited.add(uid)) {
-        _gamification?.recordConfirmVote(uid);
-      }
-    }
   }
 
   @override
   Future<void> resolve(String reportId) async {
-    final role = await _resolveCurrentRole();
+    final role = await _session.watchRole().first;
     if (role != UserRole.staff) {
       throw const NotAllowedException('Bu işlem için görevli olmalısın.');
     }
@@ -289,19 +187,9 @@ class CampusReportRepository implements ReportRepository {
     final resolved = existing.copyWith(status: ReportStatus.resolved);
     _store._reports[reportId] = resolved;
     _store._notify();
-
-    _gamification?.recordStaffResolvedBonus(existing.createdBy);
   }
 
-  /// Belirli bir ihbarda aktif kullanıcının verdiği oyu döndürür.
-  bool? currentUserVoteFor(String reportId) =>
-      _store.userVoteFor(reportId, _currentUserId);
-
-  /// Demo sunumu arasında tüm ihbarları sıfırlar.
-  void resetDemoReports() => _store.resetDemoReports();
-
   Future<void> dispose() async {
-    await _roleSub?.cancel();
     if (_ownsStore) {
       _store.dispose();
     }

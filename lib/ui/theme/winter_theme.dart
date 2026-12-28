@@ -229,7 +229,7 @@ ThemeData winterTheme() {
   );
 }
 
-MapStyle campusMapStyle(BuildContext context) => MapStyle(
+MapStyle campusMapStyle() => MapStyle(
   routeColor: WinterColors.primary,
   routeWidth: 6,
   previousRouteColor: WinterColors.ink,

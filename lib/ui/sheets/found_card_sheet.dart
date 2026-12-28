@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../contracts/contracts.dart';
 import '../../core/providers.dart';
-import '../theme/winter_theme.dart';
 import '../widgets/community_widgets.dart';
 import '../widgets/ui_labels.dart';
+import '../widgets/common.dart';
 
 /// Kart bulan kişinin formu. Başarılıysa mesajla kapanır.
 class FoundCardSheet extends ConsumerStatefulWidget {
@@ -82,35 +82,17 @@ class _FoundCardSheetState extends ConsumerState<FoundCardSheet> {
   Widget build(BuildContext context) => FormSheet(
     title: 'Kart buldum',
     children: [
-      Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: WinterColors.pendingSoft,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: WinterColors.pending, width: 1.5),
-        ),
-        child: const Text(
-          'Önce kartı en yakın güvenliğe ya da danışmaya bırak, sonra burayı '
-          'doldur. Kart numarasını ve T.C. kimlik numarasını hiçbir yere yazma.',
-          style: TextStyle(fontWeight: FontWeight.w600),
-        ),
+      const NoticeBox(
+        'Önce kartı en yakın güvenliğe ya da danışmaya bırak, sonra burayı '
+        'doldur. Kart numarasını ve T.C. kimlik numarasını hiçbir yere yazma.',
+        tone: NoticeTone.warning,
       ),
       const SizedBox(height: 12),
-      Wrap(
-        spacing: 8,
-        runSpacing: 4,
-        children: [
-          for (final kind in LostCardKind.values)
-            ChoiceChip(
-              showCheckmark: false,
-              label: Text(lostCardKindLabel(kind)),
-              selected: _kind == kind,
-              labelStyle: _kind == kind
-                  ? Theme.of(context).chipTheme.secondaryLabelStyle
-                  : null,
-              onSelected: (_) => setState(() => _kind = kind),
-            ),
-        ],
+      Choices(
+        values: LostCardKind.values,
+        selected: _kind,
+        label: lostCardKindLabel,
+        onChanged: (kind) => setState(() => _kind = kind),
       ),
       const SizedBox(height: 12),
       TextField(

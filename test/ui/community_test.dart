@@ -64,15 +64,11 @@ class _FakeMedia implements MediaService {
   int uploads = 0;
 
   @override
-  Future<MediaUploadResult> uploadPhoto(
-    String localPath, {
-    String folder = 'kampus_yasam',
-  }) async {
+  Future<MediaUploadResult> uploadPhoto(String localPath) async {
     uploads++;
     return MediaUploadResult(
       urlOrLocalPath: isRemote ? url : localPath,
       isRemote: isRemote,
-      byteSize: 1,
     );
   }
 }

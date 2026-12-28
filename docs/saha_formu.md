@@ -2,7 +2,7 @@
 
 > **Amaç:** `assets/data/campus_graph.json` (OpenStreetMap kaydı) içindeki **7 merdivenli yol** ile **Merkezi Yemekhane ↔ Prof. Dr. Fuat Sezgin Merkez Kütüphanesi** demo güzergâhındaki **`e_05`–`e_09`** yollarının kampüste yerinde doğrulanması.  
 > **Durum:** `[DOĞRULANACAK]` — Bu form henüz sahada doldurulmamıştır; yerinde kontrol bir insan tarafından yapılacaktır.  
-> **Veri Kuralı (`docs/KISI4_GOREV.md` & `docs/SOZLESME.md`):** `assets/data/campus_graph.json` içindeki merdiven (`stairs`), rampa (`ramp`), açıklık (`exposure`) ve mesafe (`meters`) değerleri **yalnızca bir insan yerinde doğruladıktan sonra** güncellenir. Değişiklik yapılırsa `test/campus_data_test.dart` ve `test/real_campus_test.dart` testleri çalıştırılır.  
+> **Veri Kuralı (`docs/SOZLESME.md`):** `assets/data/campus_graph.json` içindeki merdiven (`stairs`), rampa (`ramp`), açıklık (`exposure`) ve mesafe (`meters`) değerleri **yalnızca bir insan yerinde doğruladıktan sonra** güncellenir. Değişiklik yapılırsa `test/campus_data_test.dart` ve `test/real_campus_test.dart` testleri çalıştırılır.  
 > **Yazdırma Önerisi:** A4 **Yatay (Landscape)** çıktı alın. Her kutucuğu yerinde gözlemle işaretleyin.
 
 ---

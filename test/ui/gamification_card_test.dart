@@ -23,7 +23,6 @@ void main() {
             ),
             userGamificationStatsProvider.overrideWith(
               (_) async => const UserGamificationStats(
-                userId: 'u1',
                 points: 55,
                 hazardReportCount: 1,
                 totalReportCount: 1,

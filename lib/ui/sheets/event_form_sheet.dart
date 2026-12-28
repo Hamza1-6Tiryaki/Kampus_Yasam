@@ -7,6 +7,7 @@ import '../../contracts/contracts.dart';
 import '../../core/providers.dart';
 import '../widgets/community_widgets.dart';
 import '../widgets/ui_labels.dart';
+import '../widgets/common.dart';
 
 /// Öğrencinin etkinlik ekleme formu. Başarılıysa mesajla kapanır.
 class EventFormSheet extends ConsumerStatefulWidget {
@@ -51,11 +52,16 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
     FocusManager.instance.primaryFocus?.unfocus();
     final old = isStart ? _start : _end;
     final today = DateUtils.dateOnly(DateTime.now());
+    final lastDay = today.add(const Duration(days: 365));
     final day = await showDatePicker(
       context: context,
-      initialDate: old.isBefore(today) ? today : old,
+      initialDate: old.isBefore(today)
+          ? today
+          : old.isAfter(lastDay)
+          ? lastDay
+          : old,
       firstDate: today,
-      lastDate: today.add(const Duration(days: 365)),
+      lastDate: lastDay,
     );
     if (day == null || !mounted) return;
     final time = await showTimePicker(
@@ -196,21 +202,11 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
         ),
       ),
       const SizedBox(height: 8),
-      Wrap(
-        spacing: 8,
-        runSpacing: 4,
-        children: [
-          for (final category in EventCategory.values)
-            ChoiceChip(
-              showCheckmark: false,
-              label: Text(eventCategoryLabel(category)),
-              selected: _category == category,
-              labelStyle: _category == category
-                  ? Theme.of(context).chipTheme.secondaryLabelStyle
-                  : null,
-              onSelected: (_) => setState(() => _category = category),
-            ),
-        ],
+      Choices(
+        values: EventCategory.values,
+        selected: _category,
+        label: eventCategoryLabel,
+        onChanged: (category) => setState(() => _category = category),
       ),
       const SizedBox(height: 12),
       PlaceField(

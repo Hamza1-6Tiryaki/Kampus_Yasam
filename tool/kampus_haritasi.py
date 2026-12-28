@@ -274,12 +274,12 @@ def main():
         slug, name = EXTRA_PLACES[e["id"]]
         g = e.get("geometry") or [{"lat": e["lat"], "lon": e["lon"]}]
         known.add(f"p_{slug}")
-        # Ölçülmüş puan ve doluluk yok; uydurulmaz.
+        # Ölçülmüş puan yok; uydurulmaz.
         place_list.append({
             "id": f"p_{slug}", "nodeId": f"n_{slug}", "name": name, "category": "building",
             "lat": round(sum(p["lat"] for p in g) / len(g), 6),
             "lng": round(sum(p["lon"] for p in g) / len(g), 6),
-            "avgRating": None, "dailyMenu": [], "hourlyEstimate": [], "pulse": None,
+            "avgRating": None, "dailyMenu": [],
         })
     (DATA / "seed_places.json").write_text(
         json.dumps(places, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")

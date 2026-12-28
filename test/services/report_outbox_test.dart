@@ -11,17 +11,29 @@ class _Media implements MediaService {
   final uploaded = <String>[];
 
   @override
-  Future<MediaUploadResult> uploadPhoto(
-    String localPath, {
-    String folder = 'kampus_yasam',
-  }) async {
+  Future<MediaUploadResult> uploadPhoto(String localPath) async {
     expect(File(localPath).existsSync(), isTrue);
     uploaded.add(localPath);
     return const MediaUploadResult(
       urlOrLocalPath: 'https://ornek.test/foto.jpg',
       isRemote: true,
-      byteSize: 1,
     );
+  }
+}
+
+/// İhbar gönderilirken bağlantı kopar ve başka hesaba geçilir.
+class _SwitchingPhone extends LivePhone {
+  _SwitchingPhone(LiveServer server) : super(server, 'a');
+
+  String _user = 'a';
+
+  @override
+  String get userId => _user;
+
+  @override
+  Future<Object?> call(String function, Map<String, Object?> p) async {
+    _user = 'b';
+    throw const SocketException('ağ yok');
   }
 }
 
@@ -104,6 +116,15 @@ void main() {
       expect(dir.listSync().where((f) => f.path.endsWith('.jpg')), isEmpty);
     },
   );
+
+  test('gönderirken hesap değişirse ihbar ilk sahibinde kalır', () async {
+    final phone = _SwitchingPhone(server);
+    await expectLater(
+      open(phone).submit(draft()),
+      throwsA(isA<ReportQueuedException>()),
+    );
+    expect((await waiting('a'), await waiting('b')), (1, 0));
+  });
 
   test('uygulama kapanıp açılsa da bekleyen ihbar kaybolmaz', () async {
     final closed = open();

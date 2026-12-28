@@ -6,6 +6,7 @@ import '../../core/providers.dart';
 import '../theme/winter_theme.dart';
 import '../widgets/community_widgets.dart';
 import '../widgets/ui_labels.dart';
+import '../widgets/common.dart';
 
 /// Etkinliğin tanıtım sayfası. Kaldırılırsa mesajla kapanır.
 class EventDetailScreen extends ConsumerWidget {
@@ -14,24 +15,13 @@ class EventDetailScreen extends ConsumerWidget {
   final CampusEvent event;
 
   Future<void> _remove(BuildContext context, WidgetRef ref) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Etkinlik kaldırılsın mı?'),
-        content: Text('"${event.title}" herkesin listesinden silinir.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Vazgeç'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Kaldır'),
-          ),
-        ],
-      ),
+    final confirmed = await confirmAction(
+      context,
+      title: 'Etkinlik kaldırılsın mı?',
+      text: '"${event.title}" herkesin listesinden silinir.',
+      action: 'Kaldır',
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
     String error;
     try {
       await ref.read(eventRepositoryProvider).remove(event.id);
@@ -47,9 +37,7 @@ class EventDetailScreen extends ConsumerWidget {
       error = 'Etkinlik kaldırılamadı. İnternetini kontrol et.';
     }
     if (context.mounted) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(error)));
+      showSnack(context, error);
     }
   }
 
@@ -76,9 +64,7 @@ class EventDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
-    final place = (ref.watch(placesProvider).valueOrNull ?? const <Place>[])
-        .where((p) => p.id == event.placeId)
-        .firstOrNull;
+    final place = ref.watch(placesByIdProvider)[event.placeId];
     final now = DateTime.now();
     Widget line(IconData icon, String text) => Padding(
       padding: const EdgeInsets.only(top: 10),

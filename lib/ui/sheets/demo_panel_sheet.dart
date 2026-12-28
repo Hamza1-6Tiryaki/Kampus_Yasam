@@ -6,6 +6,7 @@ import '../../contracts/contracts.dart';
 import '../../core/providers.dart';
 import '../../map/map_tiles.dart';
 import '../theme/winter_theme.dart';
+import '../widgets/common.dart';
 
 class DemoPanelSheet extends ConsumerWidget {
   const DemoPanelSheet({super.key});
@@ -24,44 +25,16 @@ class DemoPanelSheet extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                const Icon(Icons.tune_rounded, color: WinterColors.primary),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Sunum Paneli (Demo)',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ),
-                Semantics(
-                  button: true,
-                  label: 'Sunum panelini kapat',
-                  child: IconButton(
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    tooltip: 'Kapat',
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                ),
-              ],
+            const SheetTitle(
+              'Sunum Paneli (Demo)',
+              leading: Icon(Icons.tune_rounded, color: WinterColors.primary),
             ),
             const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: WinterColors.pendingSoft,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: WinterColors.pending, width: 1.5),
-              ),
-              child: const Text(
-                'Demo modu: Bu ayarlar yalnızca sunum ve test amaçlıdır. '
-                'Harita ve yollar OpenStreetMap verisidir; puan, yorum '
-                've menü örnektir.',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: WinterColors.ink,
-                ),
-              ),
+            const NoticeBox(
+              'Demo modu: Bu ayarlar yalnızca sunum ve test amaçlıdır. '
+              'Harita ve yollar OpenStreetMap verisidir; puan, yorum '
+              've menü örnektir.',
+              tone: NoticeTone.warning,
             ),
             const SizedBox(height: 16),
             // Sunucu varsa rol, giriş yapılan hesaptan gelir.
@@ -72,15 +45,17 @@ class DemoPanelSheet extends ConsumerWidget {
                 spacing: 10,
                 runSpacing: 10,
                 children: [
-                  _RoleChoiceButton(
+                  SelectionButton(
                     label: 'Öğrenci',
+                    semanticLabel: 'Öğrenci rolü',
                     icon: Icons.school_rounded,
                     selected: role == UserRole.student,
                     onTap: () => ref.read(demoRoleProvider.notifier).state =
                         UserRole.student,
                   ),
-                  _RoleChoiceButton(
+                  SelectionButton(
                     label: 'Görevli',
+                    semanticLabel: 'Görevli rolü',
                     icon: Icons.engineering_rounded,
                     selected: role == UserRole.staff,
                     onTap: () => ref.read(demoRoleProvider.notifier).state =
@@ -138,65 +113,6 @@ class DemoPanelSheet extends ConsumerWidget {
       ),
     );
   }
-}
-
-class _RoleChoiceButton extends StatelessWidget {
-  const _RoleChoiceButton({
-    required this.label,
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    selected: selected,
-    label: '$label rolü',
-    child: Material(
-      color: selected ? WinterColors.primary : WinterColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: selected ? WinterColors.primary : WinterColors.border,
-          width: 1.5,
-        ),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48, minWidth: 112),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  icon,
-                  size: 20,
-                  color: selected ? Colors.white : WinterColors.ink,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: selected ? Colors.white : WinterColors.ink,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
 /// Sahneden önce prova: fotoğraf çeker, filtrenin ne gördüğünü ve kararını

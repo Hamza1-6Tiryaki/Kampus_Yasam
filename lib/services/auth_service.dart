@@ -4,8 +4,6 @@ import 'dart:io';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'session_service_impl.dart';
-
 /// Telefondaki oturum. Profil e-postası olmayan kullanıcı misafirdir: haritaya
 /// bakar, ihbar ve yorum gönderemez.
 class Account {
@@ -176,7 +174,7 @@ class SupabaseAuthService implements AuthService {
 
   void _setAccount(String userId, Account account) {
     _accounts[userId] = account;
-    if (!_profileChanges.isClosed) _profileChanges.add(null);
+    _profileChanges.add(null);
   }
 
   @override
@@ -223,11 +221,14 @@ class SupabaseAuthService implements AuthService {
       throw const AuthFailure('Bu işlem sunucuda henüz açılmadı.');
     } finally {
       if (!hadSession) {
-        if (result != 'ok' && _auth.currentUser != null) {
-          await _auth.signOut(scope: SignOutScope.local);
+        try {
+          if (result != 'ok' && _auth.currentUser != null) {
+            await _auth.signOut(scope: SignOutScope.local);
+          }
+        } finally {
+          _entering = false;
+          _profileChanges.add(null);
         }
-        _entering = false;
-        if (!_profileChanges.isClosed) _profileChanges.add(null);
       }
     }
   });
@@ -318,13 +319,19 @@ class SupabaseAuthService implements AuthService {
 
   /// Görevliler öğrenci adresiyle (@ogr.) giremez.
   static bool isStaffEmail(String email) =>
-      SessionServiceImpl.isValidAtauniEmail(email) &&
-      !email.trim().toLowerCase().endsWith('@ogr.atauni.edu.tr');
+      _staffAddress.hasMatch(email.trim());
 
-  /// Öğrenciler yalnızca @ogr.atauni.edu.tr adresiyle kayıt olup girebilir.
   static bool isStudentEmail(String email) =>
-      SessionServiceImpl.isValidAtauniEmail(email) &&
-      email.trim().toLowerCase().endsWith('@ogr.atauni.edu.tr');
+      _studentAddress.hasMatch(email.trim());
+
+  static final _staffAddress = RegExp(
+    r'^[a-z0-9._%+-]+@atauni\.edu\.tr$',
+    caseSensitive: false,
+  );
+  static final _studentAddress = RegExp(
+    r'^[a-z0-9._%+-]+@ogr\.atauni\.edu\.tr$',
+    caseSensitive: false,
+  );
 
   @override
   Future<void> continueAsGuest() => _run(_auth.signInAnonymously);
@@ -338,7 +345,7 @@ class SupabaseAuthService implements AuthService {
       _checkedUsers.remove(uid);
       await store?.write(uid, null);
     }
-    if (!_profileChanges.isClosed) _profileChanges.add(null);
+    _profileChanges.add(null);
   });
 
   static String _studentEmail(String input) {
@@ -360,8 +367,6 @@ class SupabaseAuthService implements AuthService {
   Future<T> _run<T>(Future<T> Function() request) async {
     try {
       return await request().timeout(_timeout);
-    } on AuthFailure {
-      rethrow;
     } on AuthRetryableFetchException {
       throw const AuthFailure('Bağlantı yok. İnternetini kontrol et.');
     } on TimeoutException {

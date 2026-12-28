@@ -107,7 +107,7 @@ void main() {
     var now = DateTime.utc(2026, 12, 28, 8);
     final store = SharedCampusStore(clock: () => now);
     CampusReportRepository phone(String id) => CampusReportRepository(
-      session: SessionServiceImpl(userId: id),
+      session: LocalSession(userId: id),
       store: store,
     );
     final a = phone('a'), b = phone('b'), c = phone('c');

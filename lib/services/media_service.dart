@@ -1,31 +1,25 @@
-import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 
-import '../config/app_config.dart';
-import 'supabase_media_service.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Görsel yükleme/sıkıştırma işleminin sonucu.
 class MediaUploadResult {
   const MediaUploadResult({
     required this.urlOrLocalPath,
     required this.isRemote,
-    required this.byteSize,
-    this.fallbackNote,
   });
 
-  /// Cloudinary HTTPS bağlantısı veya çevrimdışı düşüşte yerel dosya yolu.
   final String urlOrLocalPath;
+
+  /// Yüklenemediyse false; [urlOrLocalPath] telefondaki dosyadır.
   final bool isRemote;
-  final int byteSize;
-  final String? fallbackNote;
 }
 
-/// Görseli yükleme öncesi sıkıştıran takılabilir delegasyon.
-///
-/// `flutter_image_compress` bağlanana kadar varsayılan olarak özgün dosya
-/// yolunu değiştirilmeden döner.
+abstract interface class MediaService {
+  Future<MediaUploadResult> uploadPhoto(String localPath);
+}
+
 typedef ImageCompressorFn =
     Future<String> Function(
       String inputPath, {
@@ -33,235 +27,89 @@ typedef ImageCompressorFn =
       required int quality,
     });
 
-Future<String> _identityCompressor(
-  String inputPath, {
-  required int maxDimensionPx,
-  required int quality,
-}) async => inputPath;
+/// Dosyayı depoya koyup herkese açık bağlantısını döndürür.
+typedef StorageUploadFn =
+    Future<String> Function(
+      String objectPath,
+      Uint8List bytes,
+      String contentType,
+    );
 
-/// İhbar ve yorum fotoğraflarını sıkıştırıp buluta yükleyen servis sözleşmesi.
-abstract interface class MediaService {
-  Future<MediaUploadResult> uploadPhoto(
-    String localPath, {
-    String folder = 'kampus_yasam',
-  });
-}
-
-/// Ek paket gerektirmeden doğrudan `dart:io` `HttpClient` ile Cloudinary
-/// unsigned `multipart/form-data` yüklemesi yapan medya servisi.
-///
-/// Cloudinary yapılandırılmamışsa veya ağ erişimi kesilirse çökmeden yerel
-/// dosya yoluna düşer (`isRemote: false`).
-class CloudinaryMediaService implements MediaService {
-  CloudinaryMediaService({
-    this.cloudName = AppConfig.cloudinaryCloudName,
-    this.uploadPreset = AppConfig.cloudinaryUploadPreset,
-    ImageCompressorFn? compressor,
-    this.maxDimensionPx = AppConfig.maxPhotoDimensionPx,
-    this.quality = AppConfig.photoCompressQuality,
+/// Görseli küçültüp Supabase Storage'a yükler. Hata fırlatmaz: oturum ya da
+/// internet yoksa telefondaki dosyayı döndürür.
+class SupabaseStorageMediaService implements MediaService {
+  SupabaseStorageMediaService({
+    required this.compressor,
+    this.maxDimensionPx = 720,
+    this.quality = 65,
     this.timeout = const Duration(seconds: 12),
-    HttpClient Function()? httpClientFactory,
-    Uri? endpointOverride,
-    MediaService? fallbackMediaService,
-    bool enableSupabaseFallback = true,
-  }) : _compressor = compressor ?? _identityCompressor,
-       _httpClientFactory = httpClientFactory ?? HttpClient.new,
-       _endpointOverride = endpointOverride,
-       _fallbackMediaService =
-           fallbackMediaService ??
-           (enableSupabaseFallback && AppConfig.isSupabaseConfigured
-               ? SupabaseStorageMediaService(timeout: timeout)
-               : null);
+    String? Function()? userId,
+    StorageUploadFn? upload,
+  }) : _userId = userId ?? _currentUserId,
+       _upload = upload ?? _uploadToSupabase;
 
-  final String cloudName;
-  final String uploadPreset;
-  final ImageCompressorFn _compressor;
+  static const bucket = 'report-photos';
+
+  final ImageCompressorFn compressor;
   final int maxDimensionPx;
   final int quality;
   final Duration timeout;
-  final HttpClient Function() _httpClientFactory;
-  final Uri? _endpointOverride;
-  final MediaService? _fallbackMediaService;
+  final String? Function() _userId;
+  final StorageUploadFn _upload;
 
-  bool get isConfigured => cloudName.isNotEmpty && uploadPreset.isNotEmpty;
+  static final _random = Random.secure();
+
+  static String? _currentUserId() {
+    try {
+      return Supabase.instance.client.auth.currentUser?.id;
+    } catch (_) {
+      return null; // Sunucu ayarlı değil.
+    }
+  }
+
+  static Future<String> _uploadToSupabase(
+    String objectPath,
+    Uint8List bytes,
+    String contentType,
+  ) async {
+    final storage = Supabase.instance.client.storage.from(bucket);
+    await storage.uploadBinary(
+      objectPath,
+      bytes,
+      fileOptions: FileOptions(contentType: contentType),
+    );
+    return storage.getPublicUrl(objectPath);
+  }
 
   @override
-  Future<MediaUploadResult> uploadPhoto(
-    String localPath, {
-    String folder = 'kampus_yasam',
-  }) async {
-    String workingPath = localPath;
-    String? compressWarning;
+  Future<MediaUploadResult> uploadPhoto(String localPath) async {
+    var path = localPath;
     try {
-      workingPath = await _compressor(
+      path = await compressor(
         localPath,
         maxDimensionPx: maxDimensionPx,
         quality: quality,
       );
-    } catch (_) {
-      workingPath = localPath;
-      compressWarning = 'Sıkıştırma başarısız oldu; özgün dosya kullanıldı.';
-    }
-
-    final file = File(workingPath);
-    final Uint8List fileBytes;
+    } catch (_) {} // Küçültülemezse özgün dosya yüklenir.
     try {
-      if (!await file.exists()) {
-        return MediaUploadResult(
-          urlOrLocalPath: workingPath,
-          isRemote: false,
-          byteSize: 0,
-          fallbackNote:
-              compressWarning ??
-              'Yerel fotoğraf dosyası bulunamadı; yerel yol korundu.',
-        );
+      final userId = _userId();
+      if (userId != null) {
+        final (extension, contentType) = switch (path.toLowerCase()) {
+          final p when p.endsWith('.png') => ('png', 'image/png'),
+          final p when p.endsWith('.webp') => ('webp', 'image/webp'),
+          _ => ('jpg', 'image/jpeg'),
+        };
+        final time = DateTime.now().millisecondsSinceEpoch;
+        final suffix = _random.nextInt(0xFFFFFF).toRadixString(16);
+        final url = await _upload(
+          // Sunucu, kullanıcının yalnızca kendi klasörüne yazmasına izin verir.
+          '$userId/${time}_$suffix.$extension',
+          await File(path).readAsBytes(),
+          contentType,
+        ).timeout(timeout);
+        return MediaUploadResult(urlOrLocalPath: url, isRemote: true);
       }
-      fileBytes = await file.readAsBytes();
-    } catch (_) {
-      return MediaUploadResult(
-        urlOrLocalPath: workingPath,
-        isRemote: false,
-        byteSize: 0,
-        fallbackNote:
-            compressWarning ??
-            'Yerel fotoğraf okunamadı; yerel yol ile devam edildi.',
-      );
-    }
-
-    if (!isConfigured) {
-      if (_fallbackMediaService case final fallback?) {
-        return fallback.uploadPhoto(workingPath, folder: folder);
-      }
-      return MediaUploadResult(
-        urlOrLocalPath: workingPath,
-        isRemote: false,
-        byteSize: fileBytes.length,
-        fallbackNote:
-            'Cloudinary yapılandırılmadı; fotoğraf yerel olarak saklandı.',
-      );
-    }
-
-    final endpoint =
-        _endpointOverride ??
-        Uri.https('api.cloudinary.com', '/v1_1/$cloudName/image/upload');
-    final boundary =
-        '----KampusYasamBoundary${DateTime.now().microsecondsSinceEpoch}';
-    final bodyBytes = _buildMultipartBody(
-      boundary: boundary,
-      uploadPreset: uploadPreset,
-      folder: folder,
-      fileName: _extractSafeFileName(workingPath),
-      fileBytes: fileBytes,
-    );
-
-    final client = _httpClientFactory();
-    client.connectionTimeout = timeout;
-    try {
-      final request = await client.postUrl(endpoint).timeout(timeout);
-      request.headers.set(
-        HttpHeaders.contentTypeHeader,
-        'multipart/form-data; boundary=$boundary',
-      );
-      request.contentLength = bodyBytes.length;
-      request.add(bodyBytes);
-
-      final response = await request.close().timeout(timeout);
-      final responseBody = await utf8.decodeStream(response).timeout(timeout);
-
-      if (response.statusCode < 200 || response.statusCode >= 300) {
-        return MediaUploadResult(
-          urlOrLocalPath: workingPath,
-          isRemote: false,
-          byteSize: fileBytes.length,
-          fallbackNote:
-              'Cloudinary yanıt kodu ${response.statusCode}; yerel dosya kullanıldı.',
-        );
-      }
-
-      final decoded = jsonDecode(responseBody);
-      if (decoded is Map<String, dynamic>) {
-        final secureUrl = (decoded['secure_url'] ?? decoded['url']) as Object?;
-        if (secureUrl is String && secureUrl.isNotEmpty) {
-          return MediaUploadResult(
-            urlOrLocalPath: secureUrl,
-            isRemote: true,
-            byteSize: fileBytes.length,
-          );
-        }
-      }
-
-      return MediaUploadResult(
-        urlOrLocalPath: workingPath,
-        isRemote: false,
-        byteSize: fileBytes.length,
-        fallbackNote:
-            'Cloudinary yanıtında geçerli URL bulunamadı; yerel dosya kullanıldı.',
-      );
-    } catch (_) {
-      return MediaUploadResult(
-        urlOrLocalPath: workingPath,
-        isRemote: false,
-        byteSize: fileBytes.length,
-        fallbackNote:
-            'Ağ yüklemesi başarısız oldu; çevrimdışı güvenlik ağıyla yerel dosya kullanıldı.',
-      );
-    } finally {
-      client.close(force: true);
-    }
-  }
-
-  static Uint8List _buildMultipartBody({
-    required String boundary,
-    required String uploadPreset,
-    required String folder,
-    required String fileName,
-    required Uint8List fileBytes,
-  }) {
-    final builder = BytesBuilder(copy: false);
-
-    void writeTextField(String name, String value) {
-      builder.add(
-        utf8.encode(
-          '--$boundary\r\n'
-          'Content-Disposition: form-data; name="$name"\r\n'
-          '\r\n'
-          '$value\r\n',
-        ),
-      );
-    }
-
-    writeTextField('upload_preset', uploadPreset);
-    if (folder.isNotEmpty) {
-      writeTextField('folder', folder);
-    }
-
-    final mimeType = _inferMimeType(fileName);
-    builder.add(
-      utf8.encode(
-        '--$boundary\r\n'
-        'Content-Disposition: form-data; name="file"; filename="$fileName"\r\n'
-        'Content-Type: $mimeType\r\n'
-        '\r\n',
-      ),
-    );
-    builder.add(fileBytes);
-    builder.add(utf8.encode('\r\n--$boundary--\r\n'));
-
-    return builder.takeBytes();
-  }
-
-  static String _extractSafeFileName(String path) {
-    final normalized = path.replaceAll('\\', '/');
-    final raw = normalized.split('/').last.trim();
-    final sanitized = raw.replaceAll(RegExp(r'["\r\n]'), '');
-    return sanitized.isEmpty ? 'report.jpg' : sanitized;
-  }
-
-  static String _inferMimeType(String fileName) {
-    final lower = fileName.toLowerCase();
-    if (lower.endsWith('.png')) return 'image/png';
-    if (lower.endsWith('.webp')) return 'image/webp';
-    if (lower.endsWith('.gif')) return 'image/gif';
-    return 'image/jpeg';
+    } catch (_) {} // Ağ hatası ya da okunamayan dosya.
+    return MediaUploadResult(urlOrLocalPath: path, isRemote: false);
   }
 }

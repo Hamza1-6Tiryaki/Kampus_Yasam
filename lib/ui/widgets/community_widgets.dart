@@ -7,6 +7,7 @@ import '../../contracts/contracts.dart';
 import '../../core/providers.dart';
 import '../theme/winter_theme.dart';
 import 'ui_labels.dart';
+import 'common.dart';
 
 /// Alt menüde açık olan sayfa: 0 harita, 1 etkinlikler, 2 başvurular,
 /// 3 kayıp kartlar.
@@ -133,46 +134,6 @@ class AnnouncementBar extends ConsumerWidget {
   }
 }
 
-class InfoPill extends StatelessWidget {
-  const InfoPill({
-    super.key,
-    required this.label,
-    this.icon,
-    this.background = WinterColors.snowSurface,
-    this.border = WinterColors.borderSoft,
-  });
-
-  final String label;
-  final IconData? icon;
-  final Color background;
-  final Color border;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-    decoration: BoxDecoration(
-      color: background,
-      borderRadius: BorderRadius.circular(10),
-      border: Border.all(color: border, width: 1.2),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (icon != null) ...[
-          Icon(icon, size: 16, color: WinterColors.ink),
-          const SizedBox(width: 5),
-        ],
-        Flexible(
-          child: Text(
-            label,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
 class OngoingPill extends StatelessWidget {
   const OngoingPill({super.key});
 
@@ -229,115 +190,15 @@ class EventImage extends StatelessWidget {
   }
 }
 
-/// Liste boşken ya da yüklenemezken ortada görünen açıklama.
-class PageMessage extends StatelessWidget {
-  const PageMessage({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.message,
-    this.onRetry,
-  });
-
-  final IconData icon;
-  final String title;
-  final String message;
-  final VoidCallback? onRetry;
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(32, 24, 32, 96),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 48, color: WinterColors.inkMuted),
-          const SizedBox(height: 12),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          if (onRetry != null) ...[
-            const SizedBox(height: 16),
-            OutlinedButton(
-              onPressed: onRetry,
-              child: const Text('Tekrar dene'),
-            ),
-          ],
-        ],
-      ),
-    ),
-  );
-}
-
-/// Başlığı ve klavyeye göre kayan içeriğiyle alttan açılan form.
-class FormSheet extends StatelessWidget {
-  const FormSheet({super.key, required this.title, required this.children});
-
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    padding: EdgeInsets.fromLTRB(
-      16,
-      8,
-      16,
-      20 + MediaQuery.viewInsetsOf(context).bottom,
-    ),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(title, style: Theme.of(context).textTheme.titleLarge),
-            ),
-            IconButton(
-              onPressed: () => Navigator.of(context).maybePop(),
-              tooltip: 'Kapat',
-              icon: const Icon(Icons.close_rounded),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        ...children,
-      ],
-    ),
-  );
-}
-
-class FormError extends StatelessWidget {
-  const FormError(this.message, {super.key});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: Semantics(
-      liveRegion: true,
-      child: Text(
-        message,
-        style: const TextStyle(
-          color: WinterColors.hazard,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    ),
-  );
-}
+final placesByIdProvider = Provider<Map<String, Place>>(
+  (ref) => {
+    for (final p in ref.watch(placesProvider).valueOrNull ?? const <Place>[])
+      p.id: p,
+  },
+);
 
 /// Kampüsteki yerlerden birini aratarak seçtiren alan.
-class PlaceField extends ConsumerWidget {
+class PlaceField extends StatelessWidget {
   const PlaceField({
     super.key,
     required this.label,
@@ -352,17 +213,12 @@ class PlaceField extends ConsumerWidget {
   final bool optional;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => OutlinedButton(
+  Widget build(BuildContext context) => OutlinedButton(
     style: OutlinedButton.styleFrom(alignment: Alignment.centerLeft),
     onPressed: () async {
       // Seçimden dönünce klavye kendiliğinden yeniden açılmasın.
       FocusManager.instance.primaryFocus?.unfocus();
-      final place = await showModalBottomSheet<Place>(
-        context: context,
-        isScrollControlled: true,
-        useSafeArea: true,
-        builder: (_) => const _PlacePicker(),
-      );
+      final place = await openSheet<Place>(context, const _PlacePicker());
       if (place != null) onChanged(place);
     },
     child: Row(

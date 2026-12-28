@@ -6,6 +6,7 @@ import '../../core/providers.dart';
 import '../theme/winter_theme.dart';
 import '../widgets/member_gate.dart';
 import '../widgets/ui_labels.dart';
+import '../widgets/common.dart';
 
 class PlaceSheet extends ConsumerStatefulWidget {
   const PlaceSheet({super.key, required this.place});
@@ -35,7 +36,7 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
         _submittingReview) {
       return;
     }
-    if (!await ensureMember(context, ref) || !mounted) return;
+    if (!await ensureMember(context) || !mounted) return;
     setState(() {
       _submittingReview = true;
       _feedback = null;
@@ -105,13 +106,13 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
                         runSpacing: 6,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          _TagPill(
+                          InfoPill(
                             icon: placeCategoryIcon(place.category),
                             label: placeCategoryLabel(place.category),
                             background: WinterColors.snowSurface,
                             border: WinterColors.border,
                           ),
-                          _TagPill(
+                          InfoPill(
                             icon: Icons.star_rounded,
                             label: displayRating != null
                                 ? displayRating.toStringAsFixed(1)
@@ -152,21 +153,10 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
             ),
             const SizedBox(height: 16),
             if (usesSampleContent) ...[
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: WinterColors.pendingSoft,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: WinterColors.pending, width: 1.5),
-                ),
-                child: const Text(
-                  'Örnek içerik: puan, menü ve hazır yorumlar '
-                  'gerçek değildir.',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: WinterColors.ink,
-                  ),
-                ),
+              const NoticeBox(
+                'Örnek içerik: puan, menü ve hazır yorumlar '
+                'gerçek değildir.',
+                tone: NoticeTone.warning,
               ),
               const SizedBox(height: 16),
             ],
@@ -333,45 +323,4 @@ class _PlaceSheetState extends ConsumerState<PlaceSheet> {
       ),
     );
   }
-}
-
-class _TagPill extends StatelessWidget {
-  const _TagPill({
-    required this.icon,
-    required this.label,
-    required this.background,
-    required this.border,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color background;
-  final Color border;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-    decoration: BoxDecoration(
-      color: background,
-      borderRadius: BorderRadius.circular(10),
-      border: Border.all(color: border, width: 1.2),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 16, color: WinterColors.ink),
-        const SizedBox(width: 5),
-        Flexible(
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: WinterColors.ink,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
 }

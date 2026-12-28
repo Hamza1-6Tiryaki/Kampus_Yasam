@@ -1,7 +1,5 @@
 import 'package:latlong2/latlong.dart';
 
-import '../contracts/contracts.dart';
-
 class DemoWaypoint {
   final String id;
   final String label;
@@ -16,13 +14,11 @@ class DemoWaypoint {
   });
 }
 
-/// ATADEV27 Kampüs Yaşamı merkezi yapılandırması (Kişi 3 & Kişi 4).
-/// Supabase ve Cloudinary değerleri derlemede `--dart-define-from-file` ile
-/// verilir, repoya commit edilmez.
+/// Supabase değerleri derlemede `--dart-define-from-file` ile verilir, depoya
+/// eklenmez.
 class AppConfig {
   AppConfig._();
 
-  // --- Supabase (iki telefon senkronu) ---
   static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   static const String supabasePublishableKey = String.fromEnvironment(
     'SUPABASE_PUBLISHABLE_KEY',
@@ -31,54 +27,10 @@ class AppConfig {
   static bool get isSupabaseConfigured =>
       supabaseUrl.isNotEmpty && supabasePublishableKey.isNotEmpty;
 
-  static const String supabasePhotoBucket = 'report-photos';
+  /// Aynı türden iki ihbar bu kadar yakınsa aynı ihbar sayılır.
+  static const double deduplicationRadiusMeters = 30;
 
-  // --- Cloudinary (0 TL, kartsız unsigned upload) ---
-  static const String cloudinaryCloudName = String.fromEnvironment(
-    'CLOUDINARY_CLOUD_NAME',
-    defaultValue: '',
-  );
-  static const String cloudinaryUploadPreset = String.fromEnvironment(
-    'CLOUDINARY_UPLOAD_PRESET',
-    defaultValue: '',
-  );
-
-  static bool get isCloudinaryConfigured =>
-      cloudinaryCloudName.isNotEmpty && cloudinaryUploadPreset.isNotEmpty;
-
-  // --- Görsel Sıkıştırma Hedefleri (Blueprint 8.2) ---
-  static const int maxPhotoDimensionPx = 720;
-  static const int photoCompressQuality = 65;
-
-  // --- Anti-Troll & Tekilleştirme Kuralları (AGENTS.md & SOZLESME.md) ---
-  static const double deduplicationRadiusMeters = 30.0;
-
-  /// Rota yalnızca 2 farklı kullanıcının doğruladığı ihbarla değişir.
-  static const int verificationConfirmThreshold = Report.verifyThreshold;
-  static const int dismissResolveThreshold = Report.verifyThreshold;
-  static const double mlConfidenceThreshold = 0.55;
-
-  // --- Kampüs Puanı & 3 Temel Rozet (Altın Kesme Kuralı) ---
-  static const int pointsNewReport = 20;
-  static const int pointsConfirmReport = 5;
-  static const int pointsNewReview = 15;
-  static const int pointsStaffResolvedBonus = 30;
-
-  // --- Atatürk Üniversitesi Erzurum Kampüs Geofence (OSM Doğrulamalı) ---
-  static const LatLng campusCenter = LatLng(39.899500, 41.245000);
-  static const double geofenceMinLat = 39.888000;
-  static const double geofenceMaxLat = 39.914000;
-  static const double geofenceMinLng = 41.228000;
-  static const double geofenceMaxLng = 41.268000;
-
-  static bool isInsideCampusGeofence(LatLng point) {
-    return point.latitude >= geofenceMinLat &&
-        point.latitude <= geofenceMaxLat &&
-        point.longitude >= geofenceMinLng &&
-        point.longitude <= geofenceMaxLng;
-  }
-
-  // --- Sunum Modu Gerçek OSM GPS Noktaları ---
+  /// Sunum Modu'nda seçilebilen sabit konumlar.
   static const List<DemoWaypoint> demoWaypoints = [
     DemoWaypoint(
       id: 'wp_kyk',
@@ -118,7 +70,6 @@ class AppConfig {
     ),
   ];
 
-  // --- Asset Yolları ---
   /// OpenStreetMap yollarından üretilir: tool/kampus_haritasi.py
   static const String campusGraphAsset = 'assets/data/campus_graph.json';
   static const String campusBaseAsset = 'assets/data/campus_base.json';

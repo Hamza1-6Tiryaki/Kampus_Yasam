@@ -8,6 +8,7 @@ import '../../core/providers.dart';
 import '../theme/winter_theme.dart';
 import '../widgets/member_gate.dart';
 import '../widgets/ui_labels.dart';
+import '../widgets/common.dart';
 
 class ReportDetailSheet extends ConsumerStatefulWidget {
   const ReportDetailSheet({super.key, required this.report});
@@ -22,67 +23,50 @@ class _ReportDetailSheetState extends ConsumerState<ReportDetailSheet> {
   bool _busy = false;
   String? _message;
 
-  Future<void> _vote(String reportId, {required bool stillThere}) async {
-    if (_busy) return;
-    if (!await ensureMember(context, ref) || !mounted) return;
+  /// Başarısızsa nedenini gösterir ve false döner.
+  Future<bool> _run(Future<void> Function() action, String failed) async {
     setState(() {
       _busy = true;
       _message = null;
     });
+    String? error;
     try {
-      await ref
-          .read(reportRepositoryProvider)
-          .vote(reportId, stillThere: stillThere);
-      if (mounted) {
-        setState(() {
-          _message = stillThere
-              ? 'Doğrulama oyun kaydedildi.'
-              : 'Temizlendi oyun kaydedildi.';
-          _busy = false;
-        });
-      }
+      await action();
     } on NotAllowedException catch (e) {
-      if (mounted) {
-        setState(() {
-          _message = e.message;
-          _busy = false;
-        });
-      }
+      error = e.message;
     } catch (_) {
-      if (mounted) {
-        setState(() {
-          _message = 'Oy kaydedilemedi.';
-          _busy = false;
-        });
-      }
+      error = failed;
+    }
+    if (!mounted) return false;
+    setState(() {
+      _busy = false;
+      _message = error;
+    });
+    return error == null;
+  }
+
+  Future<void> _vote(String reportId, {required bool stillThere}) async {
+    if (_busy) return;
+    if (!await ensureMember(context) || !mounted) return;
+    final repository = ref.read(reportRepositoryProvider);
+    if (await _run(
+      () => repository.vote(reportId, stillThere: stillThere),
+      'Oy kaydedilemedi.',
+    )) {
+      setState(
+        () => _message = stillThere
+            ? 'Doğrulama oyun kaydedildi.'
+            : 'Temizlendi oyun kaydedildi.',
+      );
     }
   }
 
   Future<void> _resolve(String reportId) async {
     if (_busy) return;
-    setState(() {
-      _busy = true;
-      _message = null;
-    });
-    try {
-      await ref.read(reportRepositoryProvider).resolve(reportId);
-      if (mounted) {
-        Navigator.of(context).maybePop('İhbar çözüldü olarak kapatıldı.');
-      }
-    } on NotAllowedException catch (e) {
-      if (mounted) {
-        setState(() {
-          _message = e.message;
-          _busy = false;
-        });
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          _message = 'İhbar kapatılamadı.';
-          _busy = false;
-        });
-      }
+    final repository = ref.read(reportRepositoryProvider);
+    if (await _run(() => repository.resolve(reportId), 'İhbar kapatılamadı.') &&
+        mounted) {
+      Navigator.of(context).maybePop('İhbar çözüldü olarak kapatıldı.');
     }
   }
 
@@ -128,30 +112,13 @@ class _ReportDetailSheetState extends ConsumerState<ReportDetailSheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Icon(
-              reportTypeIcon(report.type),
-              color: verified ? WinterColors.hazard : WinterColors.pending,
-              size: 26,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                reportTypeLabel(report.type),
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-            Semantics(
-              button: true,
-              label: 'İhbar ayrıntısını kapat',
-              child: IconButton(
-                onPressed: () => Navigator.of(context).maybePop(),
-                tooltip: 'Kapat',
-                icon: const Icon(Icons.close_rounded),
-              ),
-            ),
-          ],
+        SheetTitle(
+          reportTypeLabel(report.type),
+          leading: Icon(
+            reportTypeIcon(report.type),
+            color: verified ? WinterColors.hazard : WinterColors.pending,
+            size: 26,
+          ),
         ),
         const SizedBox(height: 10),
         Container(
@@ -249,25 +216,11 @@ class _ReportDetailSheetState extends ConsumerState<ReportDetailSheet> {
           ),
         ],
         const SizedBox(height: 8),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            FilledButton.icon(
-              onPressed: _busy
-                  ? null
-                  : () => _vote(report.id, stillThere: true),
-              icon: const Icon(Icons.check_rounded),
-              label: const Text('Hâlâ var'),
-            ),
-            OutlinedButton.icon(
-              onPressed: _busy
-                  ? null
-                  : () => _vote(report.id, stillThere: false),
-              icon: const Icon(Icons.cleaning_services_rounded),
-              label: const Text('Temizlendi'),
-            ),
-          ],
+        ReportVoteButtons(
+          onVote: _busy
+              ? null
+              : ({required stillThere}) =>
+                    _vote(report.id, stillThere: stillThere),
         ),
         if (role == UserRole.staff) ...[
           const SizedBox(height: 14),
@@ -420,4 +373,32 @@ class _PhotoUnavailableBox extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// "Hâlâ var" ve "Temizlendi" düğmeleri; [onVote] null ise kapalıdır.
+class ReportVoteButtons extends StatelessWidget {
+  const ReportVoteButtons({super.key, required this.onVote});
+
+  final void Function({required bool stillThere})? onVote;
+
+  @override
+  Widget build(BuildContext context) {
+    final onVote = this.onVote;
+    return Wrap(
+      spacing: 10,
+      runSpacing: 10,
+      children: [
+        FilledButton.icon(
+          onPressed: onVote == null ? null : () => onVote(stillThere: true),
+          icon: const Icon(Icons.check_rounded),
+          label: const Text('Hâlâ var'),
+        ),
+        OutlinedButton.icon(
+          onPressed: onVote == null ? null : () => onVote(stillThere: false),
+          icon: const Icon(Icons.cleaning_services_rounded),
+          label: const Text('Temizlendi'),
+        ),
+      ],
+    );
+  }
 }

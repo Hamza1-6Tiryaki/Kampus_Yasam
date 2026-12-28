@@ -33,18 +33,17 @@ Telefonlar arası senkron Supabase ile yapılır. Ayar verilmezse uygulama çal�
    proje adresini ve **publishable** anahtarı yaz. `secret` / `service_role` anahtarı uygulamaya asla konmaz.
 5. İki telefona da aynı ayarla kur:
    `flutter build apk --release --split-per-abi --dart-define-from-file=supabase.env.json`
-6. Görevli telefonunda Sunum Paneli'ndeki sunucu kimliğini `staff` tablosuna ekle. Eklenmezse
-   "Tuzlandı / Çözüldü" düğmesi görünür ama sunucu işlemi reddeder.
+6. *SQL Editor*'de yönetici hesabını oluştur: `select public.create_admin('e-posta', 'şifre');`
+   Görevli kayıtlarını yönetici, uygulamadaki panelden onaylar.
 
 **Hesaplar**
 
-- Şifre ve onay e-postası yoktur; kullanıcı üniversite e-postasını profiline yazar (`set_profile_email`).
-  Adresin gerçekten o kişiye ait olduğu doğrulanmaz, jüriye doğrulanıyor denmemeli.
+- Öğrenci `@ogr.atauni.edu.tr`, görevli `@atauni.edu.tr` adresi ve şifresiyle kayıt olur. Onay e-postası yoktur:
+  adresin gerçekten o kişiye ait olduğu doğrulanmaz, jüriye doğrulanıyor denmemeli.
 - Misafir haritaya bakar ve rota alır. İhbar, oy, yorum ve başvuru `@ogr.atauni.edu.tr` ya da
   `@atauni.edu.tr` adresi ister; bunu sunucu da denetler. `staff` tablosundakiler muaftır.
 - Oylar e-postaya bağlıdır (`0005_kisi_basina_tek_oy.sql`): çıkıp aynı adresle girmek, adresi sonradan
   değiştirmek ya da `ad+etiket@` yazmak ikinci oy vermez. Uydurma ikinci bir adres hâlâ mümkündür.
-- Çıkış yapan telefon yeni kimlik alır; görevli telefonda çıkış yapılırsa `staff` kaydı yeniden eklenmelidir.
 - Kimin hangi e-postayla kayıtlı olduğu panelde *Table Editor > kullanicilar* listesindedir. Kişisel veridir:
   ekran görüntüsü paylaşılmaz, sunumda açılmaz.
 
@@ -55,7 +54,6 @@ Telefonlar arası senkron Supabase ile yapılır. Ayar verilmezse uygulama çal�
 - `LiveReportRepository`, `LivePlaceRepository`: sözleşmenin sunucuya bağlı hâli.
 - İstemci tablolara doğrudan yazamaz; her yazma SQL fonksiyonlarından geçer. Kural değişirse
   `supabase/tests/kurallar.test.mjs` de güncellenip çalıştırılmalı.
-- Yorum fotoğrafı ve "Yemekhaneye gideceğim" sayacı henüz sunucuya bağlı değildir.
 
 ## Kişi 4: veri
 

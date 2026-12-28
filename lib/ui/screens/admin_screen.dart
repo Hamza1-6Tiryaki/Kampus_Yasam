@@ -6,6 +6,7 @@ import '../../core/providers.dart';
 import '../theme/winter_theme.dart';
 import '../widgets/community_widgets.dart';
 import '../widgets/ui_labels.dart';
+import '../widgets/common.dart';
 
 /// Yönetim paneli: özet ve duyuru, kişiler, içerik denetimi.
 class AdminScreen extends ConsumerStatefulWidget {
@@ -16,6 +17,12 @@ class AdminScreen extends ConsumerStatefulWidget {
 }
 
 class _AdminScreenState extends ConsumerState<AdminScreen> {
+  static final _durations = {
+    const Duration(hours: 3): '3 saat',
+    const Duration(days: 1): '1 gün',
+    const Duration(days: 7): '7 gün',
+  };
+
   final _announcement = TextEditingController();
   Duration _duration = const Duration(days: 1);
   AdminContentKind? _kind;
@@ -47,31 +54,9 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
     if (!mounted) return ok;
     ref.invalidate(adminOverviewProvider);
     setState(() => _busy = false);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    showSnack(context, message);
     return ok;
   }
-
-  Future<bool> _confirm(String title, String text, String action) async =>
-      await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(title),
-          content: Text(text),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Vazgeç'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(action),
-            ),
-          ],
-        ),
-      ) ??
-      false;
 
   Future<void> _remove(AdminContent item, String title) async {
     // null: vazgeçildi, true: ekleyeni de engelle.
@@ -114,9 +99,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
       await ref.read(adminRepositoryProvider)!.signOut();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Çıkılamadı. İnternetini kontrol et.')),
-        );
+        showSnack(context, 'Çıkılamadı. İnternetini kontrol et.');
       }
       return;
     }
@@ -239,25 +222,11 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
           labelText: 'Herkesin haritasında görünecek duyuru',
         ),
       ),
-      Wrap(
-        spacing: 8,
-        runSpacing: 4,
-        children: [
-          for (final (label, duration) in const [
-            ('3 saat', Duration(hours: 3)),
-            ('1 gün', Duration(days: 1)),
-            ('7 gün', Duration(days: 7)),
-          ])
-            ChoiceChip(
-              showCheckmark: false,
-              label: Text(label),
-              selected: _duration == duration,
-              labelStyle: _duration == duration
-                  ? Theme.of(context).chipTheme.secondaryLabelStyle
-                  : null,
-              onSelected: (_) => setState(() => _duration = duration),
-            ),
-        ],
+      Choices(
+        values: _durations.keys,
+        selected: _duration,
+        label: (duration) => _durations[duration]!,
+        onChanged: (duration) => setState(() => _duration = duration),
       ),
       const SizedBox(height: 8),
       ValueListenableBuilder(
@@ -335,10 +304,12 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
               onPressed: _busy
                   ? null
                   : () async {
-                      if (await _confirm(
-                        'Kayıt silinsin mi?',
-                        '${staff.email} yeniden kayıt olmak zorunda kalır.',
-                        'Sil',
+                      if (await confirmAction(
+                        context,
+                        title: 'Kayıt silinsin mi?',
+                        text:
+                            '${staff.email} yeniden kayıt olmak zorunda kalır.',
+                        action: 'Sil',
                       )) {
                         await _run(
                           (admin) => admin.deleteStaff(staff.email),
@@ -373,62 +344,47 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
 
   List<Widget> _content(BuildContext context, AdminOverview data) {
     final now = DateTime.now().toUtc();
-    final places = {
-      for (final p in ref.watch(placesProvider).valueOrNull ?? const <Place>[])
-        p.id: p.name,
-    };
+    final places = ref.watch(placesByIdProvider);
     final items = [
       for (final item in data.content)
         if (_kind == null || item.kind == _kind) item,
     ];
     return [
-      Wrap(
-        spacing: 8,
-        runSpacing: 4,
-        children: [
-          for (final kind in [null, ...AdminContentKind.values])
-            ChoiceChip(
-              showCheckmark: false,
-              label: Text(kind == null ? 'Hepsi' : adminContentLabel(kind)),
-              selected: _kind == kind,
-              labelStyle: _kind == kind
-                  ? Theme.of(context).chipTheme.secondaryLabelStyle
-                  : null,
-              onSelected: (_) => setState(() => _kind = kind),
-            ),
-        ],
+      Choices(
+        values: [null, ...AdminContentKind.values],
+        selected: _kind,
+        label: (kind) => kind == null ? 'Hepsi' : adminContentLabel(kind),
+        onChanged: (kind) => setState(() => _kind = kind),
       ),
       const SizedBox(height: 12),
       if (items.isEmpty) _empty(context, 'Bu türde içerik yok.'),
       for (final item in items)
-        () {
-          final title = item.kind == AdminContentKind.report
-              ? switch (ReportType.values.asNameMap()[item.title]) {
-                  final type? => reportTypeLabel(type),
-                  null => item.title,
-                }
-              : item.title;
-          return _AdminCard(
-            title: '${adminContentLabel(item.kind)}: $title',
-            detail: [
-              item.detail,
-              ?places[item.placeId],
-              formatRelativeTime(item.createdAt, now),
-            ].join(' · '),
-            imageUrl: item.imageUrl,
-            actions: [
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: WinterColors.hazard,
-                ),
-                onPressed: _busy ? null : () => _remove(item, title),
-                icon: const Icon(Icons.delete_outline_rounded),
-                label: const Text('Kaldır'),
-              ),
-            ],
-          );
-        }(),
+        _contentCard(item, places[item.placeId]?.name, now),
     ];
+  }
+
+  Widget _contentCard(AdminContent item, String? placeName, DateTime now) {
+    final type = item.kind == AdminContentKind.report
+        ? ReportType.values.asNameMap()[item.title]
+        : null;
+    final title = type == null ? item.title : reportTypeLabel(type);
+    return _AdminCard(
+      title: '${adminContentLabel(item.kind)}: $title',
+      detail: [
+        item.detail,
+        ?placeName,
+        formatRelativeTime(item.createdAt, now),
+      ].join(' · '),
+      imageUrl: item.imageUrl,
+      actions: [
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(foregroundColor: WinterColors.hazard),
+          onPressed: _busy ? null : () => _remove(item, title),
+          icon: const Icon(Icons.delete_outline_rounded),
+          label: const Text('Kaldır'),
+        ),
+      ],
+    );
   }
 }
 
@@ -444,35 +400,30 @@ class _StatTile extends StatelessWidget {
   final IconData icon;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, _) {
-      // İki sütun: ekran kenarları 16, aradaki boşluk 8.
-      final width = (MediaQuery.sizeOf(context).width - 40) / 2;
-      return Container(
-        width: width,
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: WinterColors.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: WinterColors.border, width: 1.2),
+  Widget build(BuildContext context) => Container(
+    // İki sütun: ekran kenarları 16, aradaki boşluk 8.
+    width: (MediaQuery.sizeOf(context).width - 40) / 2,
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: WinterColors.surface,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: WinterColors.border, width: 1.2),
+    ),
+    child: Row(
+      children: [
+        Icon(icon, color: WinterColors.primary),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('$value', style: Theme.of(context).textTheme.titleLarge),
+              Text(label, style: Theme.of(context).textTheme.bodySmall),
+            ],
+          ),
         ),
-        child: Row(
-          children: [
-            Icon(icon, color: WinterColors.primary),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('$value', style: Theme.of(context).textTheme.titleLarge),
-                  Text(label, style: Theme.of(context).textTheme.bodySmall),
-                ],
-              ),
-            ),
-          ],
-        ),
-      );
-    },
+      ],
+    ),
   );
 }
 

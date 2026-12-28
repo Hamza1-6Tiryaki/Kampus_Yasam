@@ -8,6 +8,7 @@ import '../theme/winter_theme.dart';
 import '../widgets/community_widgets.dart';
 import '../widgets/member_gate.dart';
 import '../widgets/ui_labels.dart';
+import '../widgets/common.dart';
 
 /// Öğrencide kendi şikâyet ve talepleri, görevlide gelen bütün başvurular.
 class RequestsScreen extends ConsumerWidget {
@@ -15,12 +16,7 @@ class RequestsScreen extends ConsumerWidget {
 
   Future<void> _open(BuildContext context, Widget sheet) async {
     final messenger = ScaffoldMessenger.of(context);
-    final message = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => sheet,
-    );
+    final message = await openSheet<String>(context, sheet);
     if (message != null) {
       messenger
         ..hideCurrentSnackBar()
@@ -31,10 +27,7 @@ class RequestsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isStaff = ref.watch(userRoleProvider).valueOrNull == UserRole.staff;
-    final places = {
-      for (final p in ref.watch(placesProvider).valueOrNull ?? const <Place>[])
-        p.id: p.name,
-    };
+    final places = ref.watch(placesByIdProvider);
     return Scaffold(
       appBar: AppBar(
         title: Text(isStaff ? 'Gelen başvurular' : 'Şikâyet ve Talep'),
@@ -43,7 +36,7 @@ class RequestsScreen extends ConsumerWidget {
           ? null
           : FloatingActionButton.extended(
               onPressed: () async {
-                if (!await ensureMember(context, ref) || !context.mounted) {
+                if (!await ensureMember(context) || !context.mounted) {
                   return;
                 }
                 await _open(context, const RequestFormSheet());
@@ -79,7 +72,7 @@ class RequestsScreen extends ConsumerWidget {
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, i) => _RequestCard(
                       request: requests[i],
-                      placeName: places[requests[i].placeId],
+                      placeName: places[requests[i].placeId]?.name,
                       onAnswer: isStaff
                           ? () => _open(
                               context,

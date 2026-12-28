@@ -131,8 +131,8 @@ Future<String> compressPhoto(
   return output?.path ?? inputPath;
 }
 
-/// Ön filtreden geçen fotoğrafı küçültür; Cloudinary ayarlıysa yükler ve
-/// bağlantısını, değilse telefondaki dosyayı verir.
+/// Ön filtreden geçen fotoğrafı küçültüp yükler; yüklenemezse telefondaki
+/// dosyayı verir.
 class UploadingPhotoCapture implements PhotoCapture {
   const UploadingPhotoCapture(this._capture, this._media);
 

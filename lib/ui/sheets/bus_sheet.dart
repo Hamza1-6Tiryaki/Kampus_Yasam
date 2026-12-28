@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../contracts/contracts.dart';
 import '../../core/providers.dart';
 import '../theme/winter_theme.dart';
+import '../widgets/common.dart';
 
 /// Durağın adı, numarası ve oradan geçen hatlar. Hatta dokununca güzergâhı
 /// haritada açılır.
@@ -27,22 +28,14 @@ class BusStopSheet extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Icon(
-                isRing
-                    ? Icons.airport_shuttle_rounded
-                    : Icons.directions_bus_rounded,
-                color: WinterColors.ring,
-              ),
-              const SizedBox(width: 8),
-              Expanded(child: Text(stop.name, style: text.titleLarge)),
-              IconButton(
-                onPressed: () => Navigator.of(context).maybePop(),
-                tooltip: 'Kapat',
-                icon: const Icon(Icons.close_rounded),
-              ),
-            ],
+          SheetTitle(
+            stop.name,
+            leading: Icon(
+              isRing
+                  ? Icons.airport_shuttle_rounded
+                  : Icons.directions_bus_rounded,
+              color: WinterColors.ring,
+            ),
           ),
           Text(
             isRing ? 'Ring durağı (yeri yaklaşık)' : 'Durak no: ${stop.id}',
@@ -146,18 +139,7 @@ class BusLineSheet extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              BusLineBadge(code: line.code),
-              const SizedBox(width: 10),
-              Expanded(child: Text(line.name, style: text.titleLarge)),
-              IconButton(
-                onPressed: () => Navigator.of(context).maybePop(),
-                tooltip: 'Kapat',
-                icon: const Icon(Icons.close_rounded),
-              ),
-            ],
-          ),
+          SheetTitle(line.name, leading: BusLineBadge(code: line.code)),
           if (line.departures.isNotEmpty) DepartureTimes(line: line),
           const SizedBox(height: 16),
           Text('Duraklar', style: text.titleMedium),
@@ -236,11 +218,9 @@ class SelectedBusLineBar extends ConsumerWidget {
                 ...?ref.read(busNetworkProvider).valueOrNull?.stops,
                 ...?ref.read(ringNetworkProvider).valueOrNull?.stops,
               };
-              showModalBottomSheet<void>(
-                context: context,
-                isScrollControlled: true,
-                useSafeArea: true,
-                builder: (_) => BusLineSheet(
+              openSheet<void>(
+                context,
+                BusLineSheet(
                   line: line,
                   stops: [for (final id in line.stopIds) ?stops[id]],
                 ),
