@@ -33,12 +33,14 @@ abstract interface class AuthService {
   /// Önce güncel durumu verir; oturum yoksa null.
   Stream<Account?> watchAccount();
 
-  /// Onay kodu göndermeden üniversite e-postasını profil tablosuna kaydeder.
-  /// Oturum yoksa anonim oturum açar; misafirse mevcut kimliği korur.
-  Future<void> saveProfileEmail(String email);
+  /// `@ogr.atauni.edu.tr` e-postası ve şifreyle yeni öğrenci hesabı oluşturur.
+  Future<void> registerStudent(String email, String password);
 
-  /// Kurum e-postası ve kişiye özel görevli koduyla giriş.
-  Future<void> signInAsStaff(String email, String code);
+  /// `@ogr.atauni.edu.tr` e-postası ve şifreyle öğrenci girişi yapar.
+  Future<void> signInAsStudent(String email, String password);
+
+  /// Kurum e-postası (`@atauni.edu.tr`) ve görevli şifresiyle giriş yapar.
+  Future<void> signInAsStaff(String email, String password);
 
   Future<void> continueAsGuest();
 
@@ -98,6 +100,7 @@ class SupabaseAuthService implements AuthService {
   }) : _client = client;
 
   static const _timeout = Duration(seconds: 12);
+  static const int minPasswordLength = 6;
 
   final GoTrueClient _auth;
   final SupabaseClient? _client;
@@ -142,7 +145,7 @@ class SupabaseAuthService implements AuthService {
           .eq('user_id', userId)
           .maybeSingle()
           .timeout(_timeout);
-      // Beklerken kullanıcı e-postasını kaydetmiş olabilir; onu ezme.
+      // Beklerken kullanıcı giriş yapmış olabilir; onu ezme.
       if (!_checkedUsers.add(userId)) return;
       final email = row?['email'] as String?;
       final account = Account(
@@ -187,27 +190,64 @@ class SupabaseAuthService implements AuthService {
   });
 
   @override
-  Future<void> saveProfileEmail(String email) {
-    final isStaff = _account?.isStaff ?? false;
-    final address = isStaff ? _staffEmail(email) : _studentEmail(email);
+  Future<void> registerStudent(String email, String password) {
+    final address = _studentEmail(email);
+    if (password.length < minPasswordLength) {
+      throw const AuthFailure('Şifre en az 6 karakter olmalı.');
+    }
     return _run(() async {
-      // Onay e-postası/kodu gönderilmez: oturum yoksa anonim oturum açılır,
-      // misafirin mevcut kimliği korunur ve e-posta public.profiles tablosuna yazılır.
-      if (_auth.currentUser == null) {
-        await _auth.signInAnonymously();
-      }
-      final result = await _supabase.rpc<Object?>(
-        'set_profile_email',
-        params: {'p_email': address},
-      );
-      final saved = result is String && result.isNotEmpty ? result : address;
-      final uid = _auth.currentUser?.id;
-      if (uid != null) {
-        await _remember(
-          uid,
-          Account(email: saved, isStaff: _accounts[uid]?.isStaff ?? false),
+      final hadSession = _auth.currentUser != null;
+      if (!hadSession) await _auth.signInAnonymously();
+      final Object? result;
+      try {
+        result = await _supabase.rpc<Object?>(
+          'student_register',
+          params: {'p_email': address, 'p_password': password},
         );
+      } on PostgrestException catch (e) {
+        if (!hadSession) await _auth.signOut();
+        if (e.code != 'PGRST202') rethrow;
+        throw const AuthFailure('Kayıt işlemi sunucuda henüz açılmadı.');
       }
+      if (result == 'ok') {
+        await _remember(_auth.currentUser!.id, Account(email: address));
+        return;
+      }
+      if (!hadSession) await _auth.signOut();
+      throw const AuthFailure('Bu e-posta zaten kayıtlı. Giriş yap.');
+    });
+  }
+
+  @override
+  Future<void> signInAsStudent(String email, String password) {
+    final address = _studentEmail(email);
+    if (password.isEmpty) {
+      throw const AuthFailure('Şifreni yaz.');
+    }
+    return _run(() async {
+      final hadSession = _auth.currentUser != null;
+      if (!hadSession) await _auth.signInAnonymously();
+      final Object? result;
+      try {
+        result = await _supabase.rpc<Object?>(
+          'student_sign_in',
+          params: {'p_email': address, 'p_password': password},
+        );
+      } on PostgrestException catch (e) {
+        if (!hadSession) await _auth.signOut();
+        if (e.code != 'PGRST202') rethrow;
+        throw const AuthFailure('Öğrenci girişi sunucuda henüz açılmadı.');
+      }
+      if (result == 'ok') {
+        await _remember(_auth.currentUser!.id, Account(email: address));
+        return;
+      }
+      if (!hadSession) await _auth.signOut();
+      throw AuthFailure(
+        result == 'wait'
+            ? 'Çok fazla yanlış şifre denendi. 15 dakika sonra tekrar dene.'
+            : 'E-posta veya şifre yanlış.',
+      );
     });
   }
 
@@ -218,20 +258,20 @@ class SupabaseAuthService implements AuthService {
   }
 
   @override
-  Future<void> signInAsStaff(String email, String code) {
-    final address = email.trim().toLowerCase();
-    if (!isStaffEmail(address)) {
-      throw const AuthFailure('Kurum e-postanı yaz: @atauni.edu.tr');
+  Future<void> signInAsStaff(String email, String password) {
+    final address = _staffEmail(email);
+    if (password.trim().isEmpty) {
+      throw const AuthFailure('Şifreni yaz.');
     }
     return _run(() async {
-      // Yanlış kodda yeni açılan boş oturum kalmasın.
+      // Yanlış şifrede yeni açılan boş oturum kalmasın.
       final hadSession = _auth.currentUser != null;
       if (!hadSession) await _auth.signInAnonymously();
       final Object? result;
       try {
         result = await _supabase.rpc<Object?>(
           'staff_sign_in',
-          params: {'p_email': address, 'p_code': code},
+          params: {'p_email': address, 'p_code': password},
         );
       } on PostgrestException catch (e) {
         if (!hadSession) await _auth.signOut();
@@ -248,8 +288,8 @@ class SupabaseAuthService implements AuthService {
       if (!hadSession) await _auth.signOut();
       throw AuthFailure(
         result == 'wait'
-            ? 'Çok fazla yanlış kod denendi. 15 dakika sonra tekrar dene.'
-            : 'Görevli kodu yanlış.',
+            ? 'Çok fazla yanlış şifre denendi. 15 dakika sonra tekrar dene.'
+            : 'Şifre yanlış.',
       );
     });
   }
@@ -259,7 +299,7 @@ class SupabaseAuthService implements AuthService {
       SessionServiceImpl.isValidAtauniEmail(email) &&
       !email.trim().toLowerCase().endsWith('@ogr.atauni.edu.tr');
 
-  /// Öğrenciler yalnızca @ogr.atauni.edu.tr adresiyle girebilir.
+  /// Öğrenciler yalnızca @ogr.atauni.edu.tr adresiyle kayıt olup girebilir.
   static bool isStudentEmail(String email) =>
       SessionServiceImpl.isValidAtauniEmail(email) &&
       email.trim().toLowerCase().endsWith('@ogr.atauni.edu.tr');
@@ -308,7 +348,7 @@ class SupabaseAuthService implements AuthService {
       if (e.code == '22023' || e.code == '42501') {
         throw AuthFailure(e.message);
       }
-      throw const AuthFailure('Profil e-postası kaydedilemedi. Tekrar dene.');
+      throw const AuthFailure('İşlem tamamlanamadı. Tekrar dene.');
     } on AuthException catch (e) {
       throw AuthFailure(switch (e.code) {
         'over_request_rate_limit' =>

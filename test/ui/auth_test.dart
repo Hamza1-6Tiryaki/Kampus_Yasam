@@ -14,9 +14,12 @@ import 'package:kampus_yasam/ui/widgets/ui_labels.dart';
 import '../support/sample_campus.dart';
 
 class _FakeAuth implements AuthService {
-  _FakeAuth({this.account});
+  _FakeAuth({this.account, Map<String, String>? initialStudents}) {
+    if (initialStudents != null) _students.addAll(initialStudents);
+  }
 
   Account? account;
+  final _students = <String, String>{};
   final calls = <String>[];
   AuthFailure? failure;
   final _changes = StreamController<void>.broadcast();
@@ -38,14 +41,29 @@ class _FakeAuth implements AuthService {
   });
 
   @override
-  Future<void> saveProfileEmail(String email) async => _set(
-    'eposta ${email.trim().toLowerCase()}',
-    Account(email: email.trim().toLowerCase()),
-  );
+  Future<void> registerStudent(String email, String password) async {
+    final normalized = email.trim().toLowerCase();
+    if (failure case final f?) throw f;
+    if (_students.containsKey(normalized)) {
+      throw const AuthFailure('Bu e-posta zaten kayıtlı. Giriş yap.');
+    }
+    _students[normalized] = password;
+    _set('kayit $normalized', Account(email: normalized));
+  }
 
   @override
-  Future<void> signInAsStaff(String email, String code) async {
-    if (code != 'DOGR-UKOD') throw const AuthFailure('Görevli kodu yanlış.');
+  Future<void> signInAsStudent(String email, String password) async {
+    final normalized = email.trim().toLowerCase();
+    if (failure case final f?) throw f;
+    if (_students[normalized] != password) {
+      throw const AuthFailure('E-posta veya şifre yanlış.');
+    }
+    _set('giris $normalized', Account(email: normalized));
+  }
+
+  @override
+  Future<void> signInAsStaff(String email, String password) async {
+    if (password != 'DOGR-UKOD') throw const AuthFailure('Şifre yanlış.');
     _set('gorevli $email', Account(email: email, isStaff: true));
   }
 
@@ -58,7 +76,7 @@ class _FakeAuth implements AuthService {
 
 /// Hesap değişikliğini ve çıkışı geç bildiren yavaş bağlantı.
 class _SlowAuth extends _FakeAuth {
-  _SlowAuth({super.account});
+  _SlowAuth({super.account, super.initialStudents});
 
   static const _delay = Duration(milliseconds: 300);
 
@@ -76,8 +94,8 @@ class _SlowAuth extends _FakeAuth {
 }
 
 const _mail = 'ayse@ogr.atauni.edu.tr';
-const _studentMail2 = 'zeynep@ogr.atauni.edu.tr';
-const _mail2 = 'mehmet@atauni.edu.tr';
+const _pass = 'Sifre123';
+const _staffMail = 'mehmet@atauni.edu.tr';
 
 Future<void> _open(WidgetTester tester, _FakeAuth auth) async {
   await tester.pumpWidget(
@@ -101,53 +119,66 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 
 final _button = find.byType(FilledButton);
 final _reportButton = find.text('İhbar et');
+final _emailField = find.byKey(const Key('eposta'));
+final _passwordField = find.byKey(const Key('sifre'));
+final _confirmField = find.byKey(const Key('sifre-tekrar'));
 
 void main() {
   setUp(rootBundle.clear);
 
   testWidgets(
-    'profil e-postası onay kodu olmadan kaydedilir ve değiştirilebilir',
+    'öğrenci şifreyle kayıt olur, çıkış yapar ve yeniden giriş yapar',
     (tester) async {
       final auth = _FakeAuth();
       await _open(tester, auth);
       expect(_reportButton, findsNothing);
-      await _tap(tester, find.text('Öğrenci girişi'));
 
-      await tester.enterText(find.byKey(const Key('eposta')), 'ayse@gmail.com');
+      // Kayıt ol ekranı yalnızca @ogr.atauni.edu.tr kabul eder.
+      await _tap(tester, find.text('Kayıt ol'));
+      await tester.enterText(_emailField, 'ayse@gmail.com');
+      await tester.enterText(_passwordField, '123');
+      await tester.enterText(_confirmField, '456');
+      await _tap(tester, _button);
+      expect(find.text('@ogr.atauni.edu.tr adresini yaz'), findsOneWidget);
+      expect(find.text('Şifre en az 6 karakter olmalı'), findsOneWidget);
+      expect(find.text('Şifreler eşleşmiyor'), findsOneWidget);
+      expect(auth.calls, isEmpty);
+
+      // Kurum e-postası (@ogr. olmayan) öğrenci kaydında kabul edilmez.
+      await tester.enterText(_emailField, _staffMail);
+      await tester.enterText(_passwordField, _pass);
+      await tester.enterText(_confirmField, _pass);
       await _tap(tester, _button);
       expect(find.text('@ogr.atauni.edu.tr adresini yaz'), findsOneWidget);
       expect(auth.calls, isEmpty);
 
-      // Kurum e-postası (@ogr. olmayan) öğrenci girişinden kabul edilmez.
-      await tester.enterText(find.byKey(const Key('eposta')), _mail2);
+      // Geçerli öğrenci kaydı.
+      await tester.enterText(_emailField, _mail);
       await _tap(tester, _button);
-      expect(find.text('@ogr.atauni.edu.tr adresini yaz'), findsOneWidget);
-      expect(auth.calls, isEmpty);
-
-      await tester.enterText(find.byKey(const Key('eposta')), _mail);
-      await _tap(tester, _button);
-      expect(auth.calls, ['eposta $_mail']);
+      expect(auth.calls, ['kayit $_mail']);
       expect(_reportButton, findsOneWidget);
 
+      // Hesabım'dan çıkış yap.
       await _tap(tester, find.byTooltip('Hesabım'));
       expect(find.text('Profil e-postası'), findsOneWidget);
       expect(find.text(_mail), findsOneWidget);
-
-      await _tap(tester, find.text('E-postayı değiştir'));
-      await tester.enterText(find.byKey(const Key('eposta')), _mail2);
-      await _tap(tester, find.text('E-postayı güncelle'));
-      expect(find.text('@ogr.atauni.edu.tr adresini yaz'), findsOneWidget);
-      expect(auth.calls, ['eposta $_mail']);
-
-      await tester.enterText(find.byKey(const Key('eposta')), _studentMail2);
-      await _tap(tester, find.text('E-postayı güncelle'));
-      expect(auth.calls, ['eposta $_mail', 'eposta $_studentMail2']);
-
-      await _tap(tester, find.byTooltip('Hesabım'));
-      expect(find.text(_studentMail2), findsOneWidget);
       await _tap(tester, find.text('Çıkış yap'));
       expect(find.text('Misafir olarak haritaya bak'), findsOneWidget);
       expect(_reportButton, findsNothing);
+
+      // Öğrenci girişi ekranında yanlış şifre reddedilir, doğru şifre girer.
+      await _tap(tester, find.text('Öğrenci girişi'));
+      expect(find.text('Giriş yap'), findsOneWidget);
+      expect(find.text('E-postayı kaydet'), findsNothing);
+      await tester.enterText(_emailField, _mail);
+      await tester.enterText(_passwordField, 'yanlis');
+      await _tap(tester, _button);
+      expect(find.text('E-posta veya şifre yanlış.'), findsOneWidget);
+
+      await tester.enterText(_passwordField, _pass);
+      await _tap(tester, _button);
+      expect(auth.calls, ['kayit $_mail', 'cikis', 'giris $_mail']);
+      expect(_reportButton, findsOneWidget);
     },
   );
 
@@ -156,38 +187,55 @@ void main() {
       ..failure = const AuthFailure('Bağlantı yok. İnternetini kontrol et.');
     await _open(tester, auth);
     await _tap(tester, find.text('Öğrenci girişi'));
-    await tester.enterText(find.byKey(const Key('eposta')), _mail);
+    await tester.enterText(_emailField, _mail);
+    await tester.enterText(_passwordField, _pass);
     await _tap(tester, _button);
     expect(find.text('Bağlantı yok. İnternetini kontrol et.'), findsOneWidget);
     expect(find.text(_mail), findsOneWidget);
   });
 
-  testWidgets('misafir haritayı görür, ihbar için profil e-postası ekler', (
-    tester,
-  ) async {
-    final auth = _FakeAuth();
-    await _open(tester, auth);
-    await _tap(tester, find.text('Misafir olarak haritaya bak'));
-    expect(_reportButton, findsOneWidget);
+  testWidgets(
+    'misafir çıkış yapıp giriş ekranına dönebilir veya ihbar için giriş yapar',
+    (tester) async {
+      final auth = _FakeAuth(initialStudents: {_mail: _pass});
+      await _open(tester, auth);
+      await _tap(tester, find.text('Misafir olarak haritaya bak'));
+      expect(_reportButton, findsOneWidget);
 
-    await _tap(tester, _reportButton);
-    expect(find.text('Üniversite e-postası gerekli'), findsOneWidget);
-    await _tap(tester, find.text('Vazgeç'));
-    expect(find.text('Yeni ihbar'), findsNothing);
+      // Misafir Hesabım üzerinden çıkış yapıp başlangıç ekranına dönebilir.
+      await _tap(tester, find.byTooltip('Hesabım'));
+      expect(find.text('Giriş yap'), findsOneWidget);
+      expect(find.text('Kayıt ol'), findsOneWidget);
+      expect(find.text('Çıkış yap'), findsOneWidget);
+      await _tap(tester, find.text('Çıkış yap'));
+      expect(find.text('Misafir olarak haritaya bak'), findsOneWidget);
 
-    await _tap(tester, _reportButton);
-    await _tap(tester, find.text('E-posta ekle'));
-    expect(find.text('Misafir olarak haritaya bak'), findsNothing);
-    await tester.enterText(find.byKey(const Key('eposta')), _mail);
-    await _tap(tester, _button);
-    expect(find.text('Yeni ihbar'), findsOneWidget);
-  });
+      // Yeniden misafir olup ihbar denemesinde giriş yapar.
+      await _tap(tester, find.text('Misafir olarak haritaya bak'));
+      await _tap(tester, _reportButton);
+      expect(find.text('Giriş gerekli'), findsOneWidget);
+      await _tap(tester, find.text('Vazgeç'));
+      expect(find.text('Yeni ihbar'), findsNothing);
+
+      await _tap(tester, _reportButton);
+      await _tap(tester, find.text('Giriş yap'));
+      expect(find.text('Misafir olarak haritaya bak'), findsNothing);
+      await tester.enterText(_emailField, _mail);
+      await tester.enterText(_passwordField, _pass);
+      await _tap(tester, _button);
+      expect(find.text('Yeni ihbar'), findsOneWidget);
+    },
+  );
 
   testWidgets('hesap bilgisi geç gelse de ihbar yarıda kalmaz', (tester) async {
-    await _open(tester, _SlowAuth(account: const Account()));
+    await _open(
+      tester,
+      _SlowAuth(account: const Account(), initialStudents: {_mail: _pass}),
+    );
     await _tap(tester, _reportButton);
-    await _tap(tester, find.text('E-posta ekle'));
-    await tester.enterText(find.byKey(const Key('eposta')), _mail);
+    await _tap(tester, find.text('Giriş yap'));
+    await tester.enterText(_emailField, _mail);
+    await tester.enterText(_passwordField, _pass);
     await _tap(tester, _button);
     expect(find.text('Yeni ihbar'), findsOneWidget);
   });
@@ -207,29 +255,27 @@ void main() {
     expect(find.text('Misafir olarak haritaya bak'), findsOneWidget);
   });
 
-  testWidgets('görevli kendi girişinden kurum e-postası ve koduyla girer', (
+  testWidgets('görevli kendi girişinden kurum e-postası ve şifresiyle girer', (
     tester,
   ) async {
-    final auth = _FakeAuth();
+    final auth = _FakeAuth(initialStudents: {_mail: _pass});
     await _open(tester, auth);
     await _tap(tester, find.text('Görevli girişi'));
-    final email = find.byKey(const Key('eposta'));
-    final code = find.byKey(const Key('gorevli-kodu'));
 
-    await tester.enterText(email, _mail);
+    await tester.enterText(_emailField, _mail);
     await _tap(tester, _button);
     expect(find.text('@atauni.edu.tr adresini yaz'), findsOneWidget);
-    expect(find.text('Görevli kodunu yaz'), findsOneWidget);
+    expect(find.text('Şifreni yaz'), findsOneWidget);
 
-    await tester.enterText(email, _mail2);
-    await tester.enterText(code, 'yanlis');
+    await tester.enterText(_emailField, _staffMail);
+    await tester.enterText(_passwordField, 'yanlis');
     await _tap(tester, _button);
-    expect(find.text('Görevli kodu yanlış.'), findsOneWidget);
+    expect(find.text('Şifre yanlış.'), findsOneWidget);
     expect(auth.calls, isEmpty);
 
-    await tester.enterText(code, 'DOGR-UKOD');
+    await tester.enterText(_passwordField, 'DOGR-UKOD');
     await _tap(tester, _button);
-    expect(auth.calls, ['gorevli $_mail2']);
+    expect(auth.calls, ['gorevli $_staffMail']);
     final container = ProviderScope.containerOf(
       tester.element(find.byTooltip('Hesabım')),
     );
@@ -241,8 +287,8 @@ void main() {
 
     // Aynı telefonda öğrenci girince görevli yetkisi kalmaz.
     await _tap(tester, find.text('Öğrenci girişi'));
-    expect(code, findsNothing);
-    await tester.enterText(email, _mail);
+    await tester.enterText(_emailField, _mail);
+    await tester.enterText(_passwordField, _pass);
     await _tap(tester, _button);
     final next = ProviderScope.containerOf(tester.element(_reportButton));
     expect(await next.read(userRoleProvider.future), UserRole.student);
@@ -262,10 +308,10 @@ void main() {
 
   test('öğrenci ve görevli e-posta kuralları birbirini dışlar', () {
     expect(SupabaseAuthService.isStudentEmail(_mail), isTrue);
-    expect(SupabaseAuthService.isStudentEmail(_mail2), isFalse);
+    expect(SupabaseAuthService.isStudentEmail(_staffMail), isFalse);
     expect(SupabaseAuthService.isStudentEmail('ayse@gmail.com'), isFalse);
 
-    expect(SupabaseAuthService.isStaffEmail(_mail2), isTrue);
+    expect(SupabaseAuthService.isStaffEmail(_staffMail), isTrue);
     expect(SupabaseAuthService.isStaffEmail(_mail), isFalse);
     expect(SupabaseAuthService.isStaffEmail('ayse@gmail.com'), isFalse);
   });
@@ -275,7 +321,7 @@ void main() {
     (Size(640, 320), 1.0),
   ]) {
     testWidgets(
-      'e-posta ekranı ve üst çubuk ${size.width} px, x$scale taşmaz',
+      'giriş/kayıt ekranı ve üst çubuk ${size.width} px, x$scale taşmaz',
       (tester) async {
         final handle = tester.ensureSemantics();
         tester.view.physicalSize = size;
@@ -287,7 +333,7 @@ void main() {
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
         await expectLater(tester, meetsGuideline(textContrastGuideline));
-        for (final entry in ['Öğrenci girişi', 'Görevli girişi']) {
+        for (final entry in ['Öğrenci girişi', 'Kayıt ol', 'Görevli girişi']) {
           await _tap(tester, find.text(entry));
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
           await _tap(tester, _button);

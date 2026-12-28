@@ -5,14 +5,13 @@ import '../../core/providers.dart';
 import '../../services/services.dart';
 import '../theme/winter_theme.dart';
 
-enum _Entry { student, staff }
+enum AuthMode { studentLogin, studentRegister, staff }
 
-/// Öğrenci ve görevli girişi ile misafir devam ekranı.
-/// Onay kodu/e-postası göndermez; e-posta doğrudan profil tablosuna kaydedilir.
+/// Öğrenci girişi, öğrenci kayıt, görevli girişi ve misafir devam ekranı.
 class AuthScreen extends ConsumerStatefulWidget {
-  const AuthScreen({super.key, this.initialEmail});
+  const AuthScreen({super.key, this.initialMode});
 
-  final String? initialEmail;
+  final AuthMode? initialMode;
 
   @override
   ConsumerState<AuthScreen> createState() => _AuthScreenState();
@@ -20,18 +19,22 @@ class AuthScreen extends ConsumerStatefulWidget {
 
 class _AuthScreenState extends ConsumerState<AuthScreen> {
   final _form = GlobalKey<FormState>();
-  late final _email = TextEditingController(text: widget.initialEmail ?? '');
-  final _code = TextEditingController();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  final _passwordConfirm = TextEditingController();
 
   /// Null iken hangi girişin kullanılacağı sorulur.
-  _Entry? _entry;
+  late AuthMode? _mode = widget.initialMode;
+  bool _obscurePassword = true;
+  bool _obscureConfirm = true;
   bool _busy = false;
   String? _error;
 
   @override
   void dispose() {
     _email.dispose();
-    _code.dispose();
+    _password.dispose();
+    _passwordConfirm.dispose();
     super.dispose();
   }
 
@@ -61,31 +64,34 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     }
   }
 
-  Future<void> _submit() async {
+  Future<void> _submit(AuthMode mode) async {
     FocusScope.of(context).unfocus();
     if (!_form.currentState!.validate()) return;
     await _run((auth) async {
-      if (_entry == _Entry.staff) {
-        await auth.signInAsStaff(_email.text, _code.text);
-      } else {
-        await auth.saveProfileEmail(_email.text);
+      switch (mode) {
+        case AuthMode.studentLogin:
+          await auth.signInAsStudent(_email.text, _password.text);
+        case AuthMode.studentRegister:
+          await auth.registerStudent(_email.text, _password.text);
+        case AuthMode.staff:
+          await auth.signInAsStaff(_email.text, _password.text);
       }
       _closeIfPushed();
     });
   }
 
-  void _choose(_Entry? entry) => setState(() {
-    _entry = entry;
+  void _choose(AuthMode? mode) => setState(() {
+    _mode = mode;
     _error = null;
+    _password.clear();
+    _passwordConfirm.clear();
   });
 
   @override
   Widget build(BuildContext context) {
     final canPop = Navigator.of(context).canPop();
-    final entry =
-        _entry ??
-        (canPop || widget.initialEmail != null ? _Entry.student : null);
-    return entry == null ? _buildChoice(context) : _buildForm(context, entry);
+    final mode = _mode ?? (canPop ? AuthMode.studentLogin : null);
+    return mode == null ? _buildChoice(context) : _buildForm(context, mode);
   }
 
   Widget _buildChoice(BuildContext context) {
@@ -107,15 +113,22 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   _EntryCard(
                     icon: Icons.school_rounded,
                     title: 'Öğrenci girişi',
-                    detail: 'İhbar gönder, onayla, yorum yaz.',
-                    onTap: () => _choose(_Entry.student),
+                    detail: 'E-posta ve şifrenle giriş yap.',
+                    onTap: () => _choose(AuthMode.studentLogin),
+                  ),
+                  const SizedBox(height: 12),
+                  _EntryCard(
+                    icon: Icons.person_add_alt_1_rounded,
+                    title: 'Kayıt ol',
+                    detail: 'Yeni @ogr.atauni.edu.tr hesabı oluştur.',
+                    onTap: () => _choose(AuthMode.studentRegister),
                   ),
                   const SizedBox(height: 12),
                   _EntryCard(
                     icon: Icons.engineering_rounded,
                     title: 'Görevli girişi',
                     detail: 'İhbarları çöz, yolu yeniden aç.',
-                    onTap: () => _choose(_Entry.staff),
+                    onTap: () => _choose(AuthMode.staff),
                   ),
                   if (_error case final message?) ...[
                     const SizedBox(height: 16),
@@ -140,14 +153,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     );
   }
 
-  Widget _buildForm(BuildContext context, _Entry entry) {
+  Widget _buildForm(BuildContext context, AuthMode mode) {
     final canPop = Navigator.of(context).canPop();
-    final isStaff = entry == _Entry.staff;
-    final isEditing = widget.initialEmail != null;
-    final editingStaff =
-        isEditing && (ref.watch(accountProvider).valueOrNull?.isStaff ?? false);
-    final requireStaffEmail = isStaff || editingStaff;
+    final isStaff = mode == AuthMode.staff;
+    final isRegister = mode == AuthMode.studentRegister;
     final text = Theme.of(context).textTheme;
+
     return Scaffold(
       appBar: canPop
           ? AppBar()
@@ -168,47 +179,40 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        isEditing
-                            ? 'E-postayı değiştir'
-                            : isStaff
-                            ? 'Görevli girişi'
-                            : 'Öğrenci girişi',
-                        style: text.titleLarge,
-                      ),
+                      Text(switch (mode) {
+                        AuthMode.studentLogin => 'Öğrenci girişi',
+                        AuthMode.studentRegister => 'Kayıt ol',
+                        AuthMode.staff => 'Görevli girişi',
+                      }, style: text.titleLarge),
                       const SizedBox(height: 8),
-                      Text(
-                        isEditing
-                            ? editingStaff
-                                  ? 'Profilindeki kurum e-postasını güncelle.'
-                                  : 'Profilindeki öğrenci e-postasını güncelle.'
-                            : isStaff
-                            ? 'Kurum e-postanı ve sana verilen görevli kodunu yaz.'
-                            : 'İhbar göndermek, onaylamak ve yorum yazmak için '
-                                  '@ogr.atauni.edu.tr öğrenci e-postanı profiline ekle.',
-                        style: text.bodyMedium,
-                      ),
+                      Text(switch (mode) {
+                        AuthMode.studentLogin =>
+                          'İhbar göndermek, onaylamak ve yorum yazmak için '
+                              '@ogr.atauni.edu.tr e-postan ve şifrenle giriş yap.',
+                        AuthMode.studentRegister =>
+                          '@ogr.atauni.edu.tr öğrenci e-postan ve şifrenle '
+                              'yeni hesap oluştur.',
+                        AuthMode.staff =>
+                          'Kurum e-postanı ve sana verilen şifreyi yaz.',
+                      }, style: text.bodyMedium),
                       const SizedBox(height: 24),
                       TextFormField(
                         key: const Key('eposta'),
                         controller: _email,
                         enabled: !_busy,
                         keyboardType: TextInputType.emailAddress,
-                        textInputAction: isStaff
-                            ? TextInputAction.next
-                            : TextInputAction.done,
-                        onFieldSubmitted: isStaff ? null : (_) => _submit(),
+                        textInputAction: TextInputAction.next,
                         autocorrect: false,
                         autofillHints: const [AutofillHints.email],
                         decoration: InputDecoration(
-                          labelText: requireStaffEmail
+                          labelText: isStaff
                               ? 'Kurum e-postası'
                               : 'Öğrenci e-postası',
-                          hintText: requireStaffEmail
+                          hintText: isStaff
                               ? 'ad.soyad@atauni.edu.tr'
                               : 'ad.soyad@ogr.atauni.edu.tr',
                         ),
-                        validator: (value) => requireStaffEmail
+                        validator: (value) => isStaff
                             ? SupabaseAuthService.isStaffEmail(value ?? '')
                                   ? null
                                   : '@atauni.edu.tr adresini yaz'
@@ -216,23 +220,89 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             ? null
                             : '@ogr.atauni.edu.tr adresini yaz',
                       ),
-                      if (isStaff) ...[
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        key: const Key('sifre'),
+                        controller: _password,
+                        enabled: !_busy,
+                        textInputAction: isRegister
+                            ? TextInputAction.next
+                            : TextInputAction.done,
+                        onFieldSubmitted: isRegister
+                            ? null
+                            : (_) => _submit(mode),
+                        autocorrect: false,
+                        enableSuggestions: false,
+                        obscureText: _obscurePassword,
+                        autofillHints: [
+                          isRegister
+                              ? AutofillHints.newPassword
+                              : AutofillHints.password,
+                        ],
+                        decoration: InputDecoration(
+                          labelText: 'Şifre',
+                          suffixIcon: IconButton(
+                            tooltip: _obscurePassword
+                                ? 'Şifreyi göster'
+                                : 'Şifreyi gizle',
+                            onPressed: () => setState(
+                              () => _obscurePassword = !_obscurePassword,
+                            ),
+                            icon: Icon(
+                              _obscurePassword
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                            ),
+                          ),
+                        ),
+                        validator: (value) {
+                          final v = value ?? '';
+                          if (v.trim().isEmpty) return 'Şifreni yaz';
+                          if (isRegister &&
+                              v.length <
+                                  SupabaseAuthService.minPasswordLength) {
+                            return 'Şifre en az 6 karakter olmalı';
+                          }
+                          return null;
+                        },
+                      ),
+                      if (isRegister) ...[
                         const SizedBox(height: 12),
                         TextFormField(
-                          key: const Key('gorevli-kodu'),
-                          controller: _code,
+                          key: const Key('sifre-tekrar'),
+                          controller: _passwordConfirm,
                           enabled: !_busy,
                           textInputAction: TextInputAction.done,
-                          onFieldSubmitted: (_) => _submit(),
+                          onFieldSubmitted: (_) => _submit(mode),
                           autocorrect: false,
                           enableSuggestions: false,
-                          obscureText: true,
-                          decoration: const InputDecoration(
-                            labelText: 'Görevli kodu',
+                          obscureText: _obscureConfirm,
+                          autofillHints: const [AutofillHints.newPassword],
+                          decoration: InputDecoration(
+                            labelText: 'Şifre (tekrar)',
+                            suffixIcon: IconButton(
+                              tooltip: _obscureConfirm
+                                  ? 'Şifreyi göster'
+                                  : 'Şifreyi gizle',
+                              onPressed: () => setState(
+                                () => _obscureConfirm = !_obscureConfirm,
+                              ),
+                              icon: Icon(
+                                _obscureConfirm
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                              ),
+                            ),
                           ),
-                          validator: (value) => (value ?? '').trim().isEmpty
-                              ? 'Görevli kodunu yaz'
-                              : null,
+                          validator: (value) {
+                            if ((value ?? '').isEmpty) {
+                              return 'Şifreni tekrar yaz';
+                            }
+                            if (value != _password.text) {
+                              return 'Şifreler eşleşmiyor';
+                            }
+                            return null;
+                          },
                         ),
                       ],
                       if (_error case final message?) ...[
@@ -261,24 +331,41 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       ],
                       const SizedBox(height: 20),
                       FilledButton(
-                        onPressed: _busy ? null : _submit,
+                        onPressed: _busy ? null : () => _submit(mode),
                         child: Text(
                           _busy
-                              ? 'Kaydediliyor...'
-                              : isEditing
-                              ? 'E-postayı güncelle'
-                              : isStaff
-                              ? 'Görevli olarak gir'
-                              : 'E-postayı kaydet',
+                              ? isRegister
+                                    ? 'Kayıt oluşturuluyor...'
+                                    : 'Giriş yapılıyor...'
+                              : isRegister
+                              ? 'Kayıt ol'
+                              : 'Giriş yap',
                         ),
                       ),
-                      if (canPop && !isEditing) ...[
-                        const SizedBox(height: 12),
+                      const SizedBox(height: 12),
+                      if (mode == AuthMode.studentLogin)
+                        OutlinedButton(
+                          onPressed: _busy
+                              ? null
+                              : () => _choose(AuthMode.studentRegister),
+                          child: const Text('Hesabın yok mu? Kayıt ol'),
+                        )
+                      else if (mode == AuthMode.studentRegister)
+                        OutlinedButton(
+                          onPressed: _busy
+                              ? null
+                              : () => _choose(AuthMode.studentLogin),
+                          child: const Text('Zaten hesabın var mı? Giriş yap'),
+                        ),
+                      if (canPop) ...[
+                        const SizedBox(height: 8),
                         OutlinedButton(
                           onPressed: _busy
                               ? null
                               : () => _choose(
-                                  isStaff ? _Entry.student : _Entry.staff,
+                                  isStaff
+                                      ? AuthMode.studentLogin
+                                      : AuthMode.staff,
                                 ),
                           child: Text(
                             isStaff ? 'Öğrenci girişi' : 'Görevli girişi',
@@ -288,10 +375,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       const SizedBox(height: 16),
                       Text(
                         isStaff
-                            ? 'Kodun yoksa uygulamayı yöneten birimden iste.'
-                            : 'Onay kodu gönderilmez; e-postan yalnızca profil '
-                                  'e-postası olarak kaydedilir ve diğer '
-                                  'kullanıcılara gösterilmez.',
+                            ? 'Görevli şifren yoksa uygulamayı yöneten birimden iste.'
+                            : 'Onay kodu gönderilmez; şifren sunucuda özetlenerek '
+                                  'saklanır ve e-postan diğer kullanıcılara gösterilmez.',
                         style: text.bodySmall,
                         textAlign: TextAlign.center,
                       ),

@@ -125,31 +125,50 @@ await test('misafir ve üniversite dışı hesap okur ama yazamaz', async () => 
     await assert.rejects(as(user, 'select public.resolve_report($1)', [r]), /üniversite e-postan/);
   }
 });
-await test('profil e-postası onay kodu olmadan kaydedilir ve yazma yetkisi verir', async () => {
+await test('öğrenci şifreyle kayıt olur ve giriş yapar; şifresiz profil değişimi kapalıdır', async () => {
   const anonMember = id(8);
   await db.query(`insert into auth.users (id, email) values ($1, null)`, [anonMember]);
   await assert.rejects(
-    as(anonMember, `select public.set_profile_email('kisi@gmail.com')`),
+    as(anonMember, `select public.set_profile_email('ali@ogr.atauni.edu.tr')`),
+    /permission denied/,
+  );
+  await assert.rejects(
+    as(anonMember, `select public.student_register('kisi@gmail.com', 'Sifre123')`),
     /Öğrenci e-postanı yaz/,
   );
   await assert.rejects(
-    as(anonMember, `select public.set_profile_email('hoca@atauni.edu.tr')`),
+    as(anonMember, `select public.student_register('hoca@atauni.edu.tr', 'Sifre123')`),
     /Öğrenci e-postanı yaz/,
   );
   await assert.rejects(
-    as(staff, `select public.set_profile_email('ali@ogr.atauni.edu.tr')`),
-    /Kurum e-postanı yaz/,
-  );
-  assert.equal(
-    (await as(staff, `select public.set_profile_email('gorevli@atauni.edu.tr') as e`))[0].e,
-    'gorevli@atauni.edu.tr',
+    as(anonMember, `select public.student_register('ali.veli@ogr.atauni.edu.tr', '12345')`),
+    /en az 6 karakter/,
   );
   await assert.rejects(
     as(anonMember, `insert into public.profiles values ('${anonMember}', 'a@ogr.atauni.edu.tr')`),
     /permission denied/,
   );
-  const saved = (await as(anonMember, `select public.set_profile_email('  Ali.Veli@Ogr.Atauni.edu.tr ') as e`))[0].e;
-  assert.equal(saved, 'ali.veli@ogr.atauni.edu.tr');
+  await assert.rejects(
+    as(anonMember, 'select * from public.student_accounts'),
+    /permission denied/,
+  );
+
+  const reg = (await as(anonMember, `select public.student_register('  Ali.Veli@Ogr.Atauni.edu.tr ', 'Sifre123') as r`))[0].r;
+  assert.equal(reg, 'ok');
+  const dup = (await as(anonMember, `select public.student_register('ali.veli@ogr.atauni.edu.tr', 'Baska123') as r`))[0].r;
+  assert.equal(dup, 'exists');
+
+  // Yanlış şifre reddedilir, doğru şifre başka oturumda giriş yaptırır.
+  const otherSession = '00000000-0000-0000-0000-000000000088';
+  await db.query(`insert into auth.users (id, email) values ($1, null)`, [otherSession]);
+  assert.equal(
+    (await as(otherSession, `select public.student_sign_in('ali.veli@ogr.atauni.edu.tr', 'yanlis') as r`))[0].r,
+    'wrong',
+  );
+  assert.equal(
+    (await as(otherSession, `select public.student_sign_in('ali.veli@ogr.atauni.edu.tr', 'Sifre123') as r`))[0].r,
+    'ok',
+  );
 
   // Yalnızca kendi profilini okuyabilir; başkasının profilini okuyamaz.
   const own = await as(anonMember, 'select user_id, email from public.profiles');
@@ -182,7 +201,10 @@ await test('kullanıcı listesi ekibe e-postaları gösterir, uygulamaya kapalı
 await test('çıkıp yeniden giren kişi ikinci oy veremez', async () => {
   const [old, again, changed, tagged, real] = ['a1', 'a2', 'a3', 'a4', 'a5']
     .map((x) => `00000000-0000-0000-0000-0000000000${x}`);
-  const join = (user, email) => as(user, 'select public.set_profile_email($1)', [email]);
+  const join = async (user, email) => {
+    const r = (await as(user, 'select public.student_register($1, $2) as r', [email, 'Sifre123']))[0].r;
+    if (r === 'exists') await as(user, 'select public.student_sign_in($1, $2)', [email, 'Sifre123']);
+  };
   const counts = async (r) => { const x = await read(r); return [x.confirm_count, x.dismiss_count, x.status]; };
   for (const user of [old, again, changed, tagged, real]) {
     await db.query('insert into auth.users (id) values ($1)', [user]);
@@ -216,7 +238,10 @@ await test('çıkıp yeniden giren kişi ikinci oy veremez', async () => {
 });
 await test('e-postasını başkasınınkine çeviren onun oyunu değiştiremez', async () => {
   const [a, b, c] = ['b1', 'b2', 'b3'].map((x) => `00000000-0000-0000-0000-0000000000${x}`);
-  const join = (user, email) => as(user, 'select public.set_profile_email($1)', [email]);
+  const join = async (user, email) => {
+    const r = (await as(user, 'select public.student_register($1, $2) as r', [email, 'Sifre123']))[0].r;
+    if (r === 'exists') await as(user, 'select public.student_sign_in($1, $2)', [email, 'Sifre123']);
+  };
   for (const user of [a, b, c]) await db.query('insert into auth.users (id) values ($1)', [user]);
   await join(a, 'ali@ogr.atauni.edu.tr');
   await join(b, 'banu@ogr.atauni.edu.tr');

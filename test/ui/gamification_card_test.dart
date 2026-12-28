@@ -67,7 +67,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Üniversite e-postası ekle'), findsOneWidget);
+    expect(find.text('Giriş yap'), findsOneWidget);
+    expect(find.text('Kayıt ol'), findsOneWidget);
+    expect(find.text('Çıkış yap'), findsOneWidget);
     expect(find.text('Kampüs Puanı & Rozetler'), findsNothing);
     expect(tester.takeException(), isNull);
   });

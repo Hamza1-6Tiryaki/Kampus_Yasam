@@ -4,9 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers.dart';
 import '../screens/auth_screen.dart';
 
-/// Üniversite profil e-postası gerektiren işlemden önce çağrılır. Misafiri
-/// e-posta ekleme ekranına yönlendirir; işlem yapılabilecekse true döner.
-/// Asıl denetim sunucudadır.
+/// Üyelik gerektiren işlemden önce çağrılır. Misafiri giriş/kayıt ekranına
+/// yönlendirir; işlem yapılabilecekse true döner. Asıl denetim sunucudadır.
 Future<bool> ensureMember(BuildContext context, WidgetRef ref) async {
   final container = ProviderScope.containerOf(context, listen: false);
   bool allowed() =>
@@ -14,14 +13,13 @@ Future<bool> ensureMember(BuildContext context, WidgetRef ref) async {
       (container.read(accountProvider).valueOrNull?.isMember ?? false);
   if (allowed()) return true;
 
-  final wantsToAddEmail = await showDialog<bool>(
+  final wantsToSignIn = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Üniversite e-postası gerekli'),
+      title: const Text('Giriş gerekli'),
       content: const Text(
-        'Sahte ihbarları önlemek için ihbar, onay ve yorumlar üniversite '
-        'e-postasıyla gönderilir. Onay kodu gerekmeden profiline '
-        'ekleyebilirsin.',
+        'Sahte ihbarları önlemek için ihbar, onay ve yorumlar öğrenci '
+        'hesabıyla gönderilir. Giriş yapabilir veya hemen kayıt olabilirsin.',
       ),
       actions: [
         TextButton(
@@ -30,14 +28,14 @@ Future<bool> ensureMember(BuildContext context, WidgetRef ref) async {
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('E-posta ekle'),
+          child: const Text('Giriş yap'),
         ),
       ],
     ),
   );
-  if (wantsToAddEmail != true || !context.mounted) return false;
-  final saved = await Navigator.of(
+  if (wantsToSignIn != true || !context.mounted) return false;
+  final signedIn = await Navigator.of(
     context,
   ).push(MaterialPageRoute<bool>(builder: (_) => const AuthScreen()));
-  return saved ?? allowed();
+  return signedIn ?? allowed();
 }
