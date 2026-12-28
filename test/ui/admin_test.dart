@@ -31,13 +31,6 @@ class _FakeAdmin implements AdminRepository {
   Future<bool> isAdmin() async => admin;
 
   @override
-  Future<String?> signIn(String code) async {
-    if (code != 'DOGRU') return 'Yönetici kodu yanlış.';
-    admin = true;
-    return null;
-  }
-
-  @override
   Future<void> signOut() async => admin = false;
 
   @override
@@ -116,10 +109,10 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 void main() {
   setUp(rootBundle.clear);
 
-  testWidgets('panel yalnızca doğru kodla açılır, çıkınca kapanır', (
+  testWidgets('panel düğmesi yalnızca yöneticide çıkar, çıkınca kaybolur', (
     tester,
   ) async {
-    final admin = _FakeAdmin();
+    final admin = _FakeAdmin()..admin = true;
     await tester.pumpWidget(
       _wrap(
         admin,
@@ -138,22 +131,13 @@ void main() {
       ),
     );
     await _tap(tester, find.text('Hesap'));
-    expect(find.text('Yönetim paneli'), findsNothing);
-    await _tap(tester, find.text('Yönetici girişi'));
-    final code = find.byKey(const Key('yonetici-kodu'));
-    await tester.enterText(code, 'yanlis');
-    await _tap(tester, find.text('Panele gir'));
-    expect(find.text('Yönetici kodu yanlış.'), findsOneWidget);
-    await tester.enterText(code, 'DOGRU');
-    await _tap(tester, find.text('Panele gir'));
-    expect(find.byType(AdminScreen), findsOneWidget);
+    await _tap(tester, find.text('Yönetim paneli'));
     expect(find.text('42'), findsOneWidget);
-
     await tester.tap(find.byTooltip('Yöneticilikten çık'));
     await tester.pumpAndSettle();
     expect(find.byType(AdminScreen), findsNothing);
     await _tap(tester, find.text('Hesap'));
-    expect(find.text('Yönetici girişi'), findsOneWidget);
+    expect(find.text('Yönetim paneli'), findsNothing);
   });
 
   testWidgets('görevli onaylanır, içerik kaldırılıp ekleyen engellenir', (

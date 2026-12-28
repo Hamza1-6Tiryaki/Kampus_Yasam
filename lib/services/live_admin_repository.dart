@@ -11,14 +11,6 @@ class LiveAdminRepository implements AdminRepository {
       await _backend.call('is_admin', const {}) == true;
 
   @override
-  Future<String?> signIn(String code) async =>
-      switch (await _backend.call('admin_sign_in', {'p_code': code})) {
-        'ok' => null,
-        'wait' => 'Çok fazla yanlış kod denendi. 15 dakika sonra tekrar dene.',
-        _ => 'Yönetici kodu yanlış.',
-      };
-
-  @override
   Future<void> signOut() => _backend.call('admin_sign_out', const {});
 
   @override

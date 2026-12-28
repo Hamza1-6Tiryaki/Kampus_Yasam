@@ -46,6 +46,9 @@ abstract interface class AuthService {
   /// Kurum e-postası (`@atauni.edu.tr`) ve görevli şifresiyle giriş yapar.
   Future<void> signInAsStaff(String email, String password);
 
+  /// Yönetici hesabı SQL Editor'de oluşturulur; uygulamadan kayıt olunmaz.
+  Future<void> signInAsAdmin(String email, String password);
+
   Future<void> continueAsGuest();
 
   Future<void> signOut();
@@ -115,13 +118,16 @@ class SupabaseAuthService implements AuthService {
   /// Hesabı sunucuyla karşılaştırılan kullanıcılar.
   final _checkedUsers = <String>{};
   final _loadingUsers = <String>{};
+
+  /// Giriş sonucu beklenen boş oturum var; henüz hesap sayılmaz.
+  bool _entering = false;
   final _profileChanges = StreamController<void>.broadcast();
 
   SupabaseClient get _supabase => _client ?? Supabase.instance.client;
 
   Account? get _account {
     final user = _auth.currentUser;
-    if (user == null) return null;
+    if (user == null || _entering) return null;
     final known = _accounts[user.id] ?? const Account();
     final authEmail = user.email;
     return Account(
@@ -178,7 +184,7 @@ class SupabaseAuthService implements AuthService {
     void emit() {
       final user = _auth.currentUser;
       out.add(_account);
-      if (user != null) unawaited(_ensureProfileLoaded(user.id));
+      if (user != null && !_entering) unawaited(_ensureProfileLoaded(user.id));
     }
 
     emit();
@@ -186,73 +192,83 @@ class SupabaseAuthService implements AuthService {
       (_) => emit(),
       onError: (_) {}, // Ağ hatası oturumu kapatmaz.
     );
-    final profileSub = _profileChanges.stream.listen((_) => out.add(_account));
+    final profileSub = _profileChanges.stream.listen((_) => emit());
     out.onCancel = () {
       authSub.cancel();
       profileSub.cancel();
     };
   });
 
-  @override
-  Future<void> registerStudent(String email, String password) {
-    final address = _studentEmail(email);
+  /// Sunucudaki giriş ya da kayıt fonksiyonunu çağırır; 'ok' dönerse
+  /// [account] hatırlanır. Oturum yoksa önce boş bir oturum açılır: sonuç belli
+  /// olana kadar gizlenir ki giriş ekranı kapanıp hata mesajı kaybolmasın,
+  /// başarısızsa kapatılır.
+  Future<Object?> _enter(
+    String function,
+    Map<String, Object?> params, {
+    Account? account,
+  }) => _run(() async {
+    final hadSession = _auth.currentUser != null;
+    _entering = !hadSession;
+    Object? result;
+    try {
+      if (!hadSession) await _auth.signInAnonymously();
+      result = await _supabase.rpc<Object?>(function, params: params);
+      if (result == 'ok' && account != null) {
+        await _remember(_auth.currentUser!.id, account);
+      }
+      return result;
+    } on PostgrestException catch (e) {
+      if (e.code != 'PGRST202') rethrow;
+      throw const AuthFailure('Bu işlem sunucuda henüz açılmadı.');
+    } finally {
+      if (!hadSession) {
+        if (result != 'ok' && _auth.currentUser != null) {
+          await _auth.signOut(scope: SignOutScope.local);
+        }
+        _entering = false;
+        if (!_profileChanges.isClosed) _profileChanges.add(null);
+      }
+    }
+  });
+
+  static const _wrong = AuthFailure('E-posta veya şifre yanlış.');
+  static const _wait = AuthFailure(
+    'Çok fazla yanlış şifre denendi. 15 dakika sonra tekrar dene.',
+  );
+
+  static void _checkNewPassword(String password) {
     if (password.length < minPasswordLength) {
       throw const AuthFailure('Şifre en az 6 karakter olmalı.');
     }
-    return _run(() async {
-      final hadSession = _auth.currentUser != null;
-      if (!hadSession) await _auth.signInAnonymously();
-      final Object? result;
-      try {
-        result = await _supabase.rpc<Object?>(
-          'student_register',
-          params: {'p_email': address, 'p_password': password},
-        );
-      } on PostgrestException catch (e) {
-        if (!hadSession) await _auth.signOut();
-        if (e.code != 'PGRST202') rethrow;
-        throw const AuthFailure('Kayıt işlemi sunucuda henüz açılmadı.');
-      }
-      if (result == 'ok') {
-        await _remember(_auth.currentUser!.id, Account(email: address));
-        return;
-      }
-      if (!hadSession) await _auth.signOut();
-      throw const AuthFailure('Bu e-posta zaten kayıtlı. Giriş yap.');
-    });
+  }
+
+  static void _checkPassword(String password) {
+    if (password.trim().isEmpty) throw const AuthFailure('Şifreni yaz.');
   }
 
   @override
-  Future<void> signInAsStudent(String email, String password) {
+  Future<void> registerStudent(String email, String password) async {
     final address = _studentEmail(email);
-    if (password.isEmpty) {
-      throw const AuthFailure('Şifreni yaz.');
+    _checkNewPassword(password);
+    final result = await _enter('student_register', {
+      'p_email': address,
+      'p_password': password,
+    }, account: Account(email: address));
+    if (result != 'ok') {
+      throw const AuthFailure('Bu e-posta zaten kayıtlı. Giriş yap.');
     }
-    return _run(() async {
-      final hadSession = _auth.currentUser != null;
-      if (!hadSession) await _auth.signInAnonymously();
-      final Object? result;
-      try {
-        result = await _supabase.rpc<Object?>(
-          'student_sign_in',
-          params: {'p_email': address, 'p_password': password},
-        );
-      } on PostgrestException catch (e) {
-        if (!hadSession) await _auth.signOut();
-        if (e.code != 'PGRST202') rethrow;
-        throw const AuthFailure('Öğrenci girişi sunucuda henüz açılmadı.');
-      }
-      if (result == 'ok') {
-        await _remember(_auth.currentUser!.id, Account(email: address));
-        return;
-      }
-      if (!hadSession) await _auth.signOut();
-      throw AuthFailure(
-        result == 'wait'
-            ? 'Çok fazla yanlış şifre denendi. 15 dakika sonra tekrar dene.'
-            : 'E-posta veya şifre yanlış.',
-      );
-    });
+  }
+
+  @override
+  Future<void> signInAsStudent(String email, String password) async {
+    final address = _studentEmail(email);
+    _checkPassword(password);
+    final result = await _enter('student_sign_in', {
+      'p_email': address,
+      'p_password': password,
+    }, account: Account(email: address));
+    if (result != 'ok') throw result == 'wait' ? _wait : _wrong;
   }
 
   Future<void> _remember(String userId, Account account) async {
@@ -262,78 +278,42 @@ class SupabaseAuthService implements AuthService {
   }
 
   @override
-  Future<void> registerStaff(String email, String password) {
+  Future<void> registerStaff(String email, String password) async {
     final address = _staffEmail(email);
-    if (password.length < minPasswordLength) {
-      throw const AuthFailure('Şifre en az 6 karakter olmalı.');
-    }
-    return _run(() async {
-      final hadSession = _auth.currentUser != null;
-      if (!hadSession) await _auth.signInAnonymously();
-      final Object? result;
-      try {
-        result = await _supabase.rpc<Object?>(
-          'staff_register',
-          params: {'p_email': address, 'p_password': password},
-        );
-      } on PostgrestException catch (e) {
-        if (!hadSession) await _auth.signOut();
-        if (e.code != 'PGRST202') rethrow;
-        throw const AuthFailure('Görevli kaydı sunucuda henüz açılmadı.');
-      }
-      if (result == 'ok') {
-        await _remember(
-          _auth.currentUser!.id,
-          Account(email: address, isStaff: true),
-        );
-        return;
-      }
-      if (!hadSession) await _auth.signOut();
-      throw AuthFailure(
-        result == 'pending'
-            ? 'Kaydın alındı. Yönetici onaylayınca giriş yapabilirsin.'
-            : 'Bu kurum e-postası zaten kayıtlı. Giriş yap.',
-      );
+    _checkNewPassword(password);
+    final result = await _enter('staff_register', {
+      'p_email': address,
+      'p_password': password,
     });
+    throw AuthFailure(
+      result == 'pending'
+          ? 'Kaydın alındı. Yönetici onaylayınca giriş yapabilirsin.'
+          : 'Bu kurum e-postası zaten kayıtlı. Giriş yap.',
+    );
   }
 
   @override
-  Future<void> signInAsStaff(String email, String password) {
+  Future<void> signInAsStaff(String email, String password) async {
     final address = _staffEmail(email);
-    if (password.trim().isEmpty) {
-      throw const AuthFailure('Şifreni yaz.');
+    _checkPassword(password);
+    final result = await _enter('staff_sign_in', {
+      'p_email': address,
+      'p_code': password,
+    }, account: Account(email: address, isStaff: true));
+    if (result == 'pending') {
+      throw const AuthFailure('Kaydın yönetici onayı bekliyor.');
     }
-    return _run(() async {
-      // Yanlış şifrede yeni açılan boş oturum kalmasın.
-      final hadSession = _auth.currentUser != null;
-      if (!hadSession) await _auth.signInAnonymously();
-      final Object? result;
-      try {
-        result = await _supabase.rpc<Object?>(
-          'staff_sign_in',
-          params: {'p_email': address, 'p_code': password},
-        );
-      } on PostgrestException catch (e) {
-        if (!hadSession) await _auth.signOut();
-        if (e.code != 'PGRST202') rethrow;
-        throw const AuthFailure('Görevli girişi sunucuda henüz açılmadı.');
-      }
-      if (result == 'ok') {
-        await _remember(
-          _auth.currentUser!.id,
-          Account(email: address, isStaff: true),
-        );
-        return;
-      }
-      if (!hadSession) await _auth.signOut();
-      throw AuthFailure(
-        result == 'pending'
-            ? 'Kaydın yönetici onayı bekliyor.'
-            : result == 'wait'
-            ? 'Çok fazla yanlış şifre denendi. 15 dakika sonra tekrar dene.'
-            : 'E-posta veya şifre yanlış.',
-      );
+    if (result != 'ok') throw result == 'wait' ? _wait : _wrong;
+  }
+
+  @override
+  Future<void> signInAsAdmin(String email, String password) async {
+    _checkPassword(password);
+    final result = await _enter('admin_sign_in', {
+      'p_email': email.trim().toLowerCase(),
+      'p_password': password,
     });
+    if (result != 'ok') throw result == 'wait' ? _wait : _wrong;
   }
 
   /// Görevliler öğrenci adresiyle (@ogr.) giremez.

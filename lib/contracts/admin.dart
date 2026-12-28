@@ -98,8 +98,6 @@ class AdminOverview {
 abstract interface class AdminRepository {
   Future<bool> isAdmin();
 
-  /// Kod yanlışsa [Exception] yerine nedenini yazan mesaj döner; girişte null.
-  Future<String?> signIn(String code);
   Future<void> signOut();
 
   Future<AdminOverview> loadOverview();

@@ -16,8 +16,8 @@ Beklenen davranışın örneği `test/support/fake_services.dart`, testi `test/c
   uygulama görevliye gönderenin kimliğini göstermez (`0011_etkinlik_ve_basvuru.sql`).
 - Kayıp kartta fotoğraf ve kart numarası alınmaz, listede yalnızca baş harfler görünür. Kartın
   bırakıldığı yer yalnızca adı eşleşene, bulana ve görevliye açılır (`0017_kayip_kart.sql`).
-- Yönetim paneli (`0018_yonetim_paneli.sql`) yönetici koduyla açılır; kod SQL Editor'de üretilir ve
-  depoya yazılmaz. Görevli kaydı yönetici onayı olmadan yetki vermez.
+- Yönetim paneli (`0018_yonetim_paneli.sql`) yönetici e-postası ve şifresiyle açılır; hesap SQL
+  Editor'de `create_admin` ile oluşturulur, şifre depoya yazılmaz. Görevli kaydı yönetici onayı olmadan yetki vermez.
 - `supabase.env.json` depoya eklenmez; ekip içinde ayrıca paylaşılır.
 
 ### Supabase

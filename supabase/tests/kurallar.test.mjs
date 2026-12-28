@@ -493,16 +493,18 @@ await test('kayıp kart: ad gizli, yeri yalnızca adı eşleşen görür, alınc
   for (let i = 0; i < 4; i++) await found(finder, 'Işıl İnce');
   await assert.rejects(found(finder, 'Işıl İnce'), /en fazla 5/);
 });
-await test('yönetici: kodla girer, görevli onaylar, içerik kaldırır, engeller, duyurur', async () => {
+await test('yönetici: e-posta ve şifreyle girer, görevli onaylar, içerik kaldırır, engeller, duyurur', async () => {
   const [admin, person, bad, badAgain] = ['f1', 'f2', 'f3', 'f4'].map((x) => `00000000-0000-0000-0000-0000000000${x}`);
   for (const [u, mail] of [[admin, 'yonet@ogr.atauni.edu.tr'], [person, null],
     [bad, 'kotu@ogr.atauni.edu.tr'], [badAgain, 'kotu+2@ogr.atauni.edu.tr']]) {
     await db.query('insert into auth.users (id, email) values ($1, $2)', [u, mail]);
   }
   const call = async (user, sql, params = []) => Object.values((await as(user, `select public.${sql}`, params))[0])[0];
-  await assert.rejects(call(admin, `create_admin_code('Ben')`), /permission denied/);
-  const code = (await db.query(`select public.create_admin_code('Hamza') as c`)).rows[0].c;
-  assert.match(code, /^([0-9A-F]{4}-){3}[0-9A-F]{4}$/);
+  const [mail, pass] = ['Admin@Example.com', 'Cok-Gizli-1'];
+  const enterAdmin = (user, e, p) => call(user, 'admin_sign_in($1, $2)', [e, p]);
+  await assert.rejects(call(admin, 'create_admin($1, $2)', [mail, pass]), /permission denied/);
+  await assert.rejects(db.query(`select public.create_admin('a@b', '...')`), /en az 8/);
+  await db.query('select public.create_admin($1, $2)', [mail, pass]);
 
   // Yetkisiz kimse, görevli de, panel işlemi yapamaz.
   const x = phone1;
@@ -512,13 +514,14 @@ await test('yönetici: kodla girer, görevli onaylar, içerik kaldırır, engell
       await assert.rejects(call(user, sql, params), /yönetici olmalısın/, sql);
     }
   }
-  for (const t of ['admins', 'admin_codes', 'admin_log', 'blocked_people', 'announcements']) {
+  for (const t of ['admins', 'admin_accounts', 'admin_log', 'blocked_people', 'announcements']) {
     await assert.rejects(as(admin, `select * from public.${t}`), /permission denied/);
   }
   await assert.rejects(as(admin, 'select * from public.admin_content()'), /permission denied/);
-  for (let i = 0; i < 5; i++) assert.equal(await call(bad, `admin_sign_in('yanlis')`), 'wrong');
-  assert.equal(await call(bad, 'admin_sign_in($1)', [code]), 'wait');
-  assert.equal(await call(admin, 'admin_sign_in($1)', [code.toLowerCase()]), 'ok', 'başkası kilitlemez');
+  assert.equal(await enterAdmin(bad, 'yok@example.com', pass), 'wrong');
+  for (let i = 0; i < 4; i++) assert.equal(await enterAdmin(bad, mail, 'yanlis'), 'wrong');
+  assert.equal(await enterAdmin(bad, mail, pass), 'wait');
+  assert.equal(await enterAdmin(admin, ' admin@example.com', pass), 'ok', 'başkası kilitlemez');
   assert.equal(await call(admin, 'is_admin()'), true);
 
   // Görevli onayı ve yetki alma
@@ -568,10 +571,14 @@ await test('yönetici: kodla girer, görevli onaylar, içerik kaldırır, engell
   assert.equal((await current(guest)).length, 0);
   o = await call(admin, 'admin_overview()');
   assert.equal(o.log[0].action, 'Duyuru kaldırıldı');
-  assert.equal(o.log[0].admin, 'Hamza');
+  assert.equal(o.log[0].admin, 'admin@example.com');
 
-  // Kod silinince yetki düşer.
-  await db.exec(`delete from public.admin_codes where label = 'Hamza'`);
+  // Şifre değişince ve hesap silinince yetki düşer.
+  await db.query('select public.create_admin($1, $2)', [mail, 'Yeni-Sifre-2']);
+  assert.equal(await call(admin, 'is_admin()'), false);
+  assert.equal(await enterAdmin(admin, mail, pass), 'wrong');
+  assert.equal(await enterAdmin(admin, mail, 'Yeni-Sifre-2'), 'ok');
+  await db.exec('delete from public.admin_accounts');
   await assert.rejects(call(admin, 'admin_overview()'), /yönetici olmalısın/);
 });
 await test('10 dakikada 10 ihbardan fazlası engellenir', async () => {

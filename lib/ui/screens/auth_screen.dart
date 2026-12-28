@@ -1,13 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
 import '../../services/services.dart';
 import '../theme/winter_theme.dart';
+import 'admin_screen.dart';
 
 enum AuthMode { studentLogin, studentRegister, staffLogin, staffRegister }
 
-/// Giriş yap / Kayıt ol sekmeleri ve Öğrenci / Görevli seçimi ile kimlik ekranı.
+enum _Role { student, staff, admin }
+
+/// Giriş yap / Kayıt ol sekmeleri ve hesap türü seçimi ile kimlik ekranı.
+/// Yönetici yalnızca giriş yapar; kaydı yoktur.
 class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({super.key, this.initialMode});
 
@@ -27,10 +33,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     AuthMode.studentRegister || AuthMode.staffRegister => true,
     _ => false,
   };
-  late bool _isStaff = switch (widget.initialMode) {
-    AuthMode.staffLogin || AuthMode.staffRegister => true,
-    _ => false,
+  late _Role _role = switch (widget.initialMode) {
+    AuthMode.staffLogin || AuthMode.staffRegister => _Role.staff,
+    _ => _Role.student,
   };
+  bool get _isStaff => _role == _Role.staff;
+  bool get _isAdmin => _role == _Role.admin;
 
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
@@ -74,6 +82,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     if (!_form.currentState!.validate()) return;
+    // Giriş başarılı olunca bu ekran kapanır.
+    final navigator = Navigator.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
     await _run((auth) async {
       if (_isRegister) {
         if (_isStaff) {
@@ -82,6 +93,18 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           await auth.registerStudent(_email.text, _password.text);
         }
       } else {
+        if (_isAdmin) {
+          await auth.signInAsAdmin(_email.text, _password.text);
+          container.invalidate(isAdminProvider);
+          // Üye girişi sayılmaz: bekleyen ihbar varsa açılmasın.
+          if (navigator.canPop()) navigator.pop();
+          unawaited(
+            navigator.push(
+              MaterialPageRoute<void>(builder: (_) => const AdminScreen()),
+            ),
+          );
+          return;
+        }
         if (_isStaff) {
           await auth.signInAsStaff(_email.text, _password.text);
         } else {
@@ -96,16 +119,17 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     if (_isRegister == isRegister || _busy) return;
     setState(() {
       _isRegister = isRegister;
+      if (isRegister && _isAdmin) _role = _Role.student;
       _error = null;
       _password.clear();
       _passwordConfirm.clear();
     });
   }
 
-  void _setRole({required bool isStaff}) {
-    if (_isStaff == isStaff || _busy) return;
+  void _setRole(_Role role) {
+    if (_role == role || _busy) return;
     setState(() {
-      _isStaff = isStaff;
+      _role = role;
       _error = null;
     });
   }
@@ -136,6 +160,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             ? _isStaff
                                   ? 'Kurum e-postan (@atauni.edu.tr) ve şifrenle kayıt ol. Yönetici onaylayınca giriş yapabilirsin.'
                                   : 'Öğrenci e-postan (@ogr.atauni.edu.tr) ve şifrenle hesap oluştur.'
+                            : _isAdmin
+                            ? 'Yönetici e-postan ve şifrenle yönetim paneline gir.'
                             : _isStaff
                             ? 'Kurum e-postan (@atauni.edu.tr) ve şifrenle görevli girişi yap.'
                             : 'Öğrenci e-postan (@ogr.atauni.edu.tr) ve şifrenle giriş yap.',
@@ -173,8 +199,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               key: const Key('rol-ogrenci'),
                               label: 'Öğrenci',
                               icon: Icons.school_rounded,
-                              selected: !_isStaff,
-                              onTap: () => _setRole(isStaff: false),
+                              selected: _role == _Role.student,
+                              onTap: () => _setRole(_Role.student),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -184,9 +210,21 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               label: 'Görevli',
                               icon: Icons.engineering_rounded,
                               selected: _isStaff,
-                              onTap: () => _setRole(isStaff: true),
+                              onTap: () => _setRole(_Role.staff),
                             ),
                           ),
+                          if (!_isRegister) ...[
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _SelectButton(
+                                key: const Key('rol-yonetici'),
+                                label: 'Yönetici',
+                                icon: Icons.admin_panel_settings_rounded,
+                                selected: _isAdmin,
+                                onTap: () => _setRole(_Role.admin),
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                       const SizedBox(height: 20),
@@ -199,14 +237,22 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         autocorrect: false,
                         autofillHints: const [AutofillHints.email],
                         decoration: InputDecoration(
-                          labelText: _isStaff
+                          labelText: _isAdmin
+                              ? 'Yönetici e-postası'
+                              : _isStaff
                               ? 'Kurum e-postası'
                               : 'Öğrenci e-postası',
-                          hintText: _isStaff
+                          hintText: _isAdmin
+                              ? null
+                              : _isStaff
                               ? 'ad.soyad@atauni.edu.tr'
                               : 'ad.soyad@ogr.atauni.edu.tr',
                         ),
-                        validator: (value) => _isStaff
+                        validator: (value) => _isAdmin
+                            ? (value ?? '').contains('@')
+                                  ? null
+                                  : 'E-postanı yaz'
+                            : _isStaff
                             ? SupabaseAuthService.isStaffEmail(value ?? '')
                                   ? null
                                   : '@atauni.edu.tr adresini yaz'
@@ -401,28 +447,28 @@ class _SelectButton extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 48),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (icon != null) ...[
-                  Icon(
-                    icon,
-                    size: 18,
-                    color: selected ? Colors.white : WinterColors.ink,
-                  ),
-                  const SizedBox(width: 6),
-                ],
-                Flexible(
-                  child: Text(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    Icon(
+                      icon,
+                      size: 18,
+                      color: selected ? Colors.white : WinterColors.ink,
+                    ),
+                    const SizedBox(width: 6),
+                  ],
+                  Text(
                     label,
-                    textAlign: TextAlign.center,
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: selected ? Colors.white : WinterColors.ink,
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

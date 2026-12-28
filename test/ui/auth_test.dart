@@ -9,6 +9,7 @@ import 'package:kampus_yasam/contracts/contracts.dart';
 import 'package:kampus_yasam/core/providers.dart';
 import 'package:kampus_yasam/map/map_tiles.dart';
 import 'package:kampus_yasam/services/services.dart';
+import 'package:kampus_yasam/ui/screens/admin_screen.dart';
 import 'package:kampus_yasam/ui/widgets/ui_labels.dart';
 
 import '../support/sample_campus.dart';
@@ -95,6 +96,15 @@ class _FakeAuth implements AuthService {
   }
 
   @override
+  Future<void> signInAsAdmin(String email, String password) async {
+    if (failure case final f?) throw f;
+    if (password != _adminPass) {
+      throw const AuthFailure('E-posta veya şifre yanlış.');
+    }
+    _set('giris-yonetici $email', const Account());
+  }
+
+  @override
   Future<void> continueAsGuest() async => _set('misafir', const Account());
 
   @override
@@ -124,14 +134,37 @@ const _mail = 'ayse@ogr.atauni.edu.tr';
 const _pass = 'Sifre123';
 const _staffMail = 'mehmet@atauni.edu.tr';
 const _staffPass = 'Gorevli123';
+const _adminMail = 'admin@example.com';
+const _adminPass = 'Yonetici123';
 
-Future<void> _open(WidgetTester tester, _FakeAuth auth) async {
+class _FakeAdminPanel implements AdminRepository {
+  _FakeAdminPanel(this._auth);
+
+  final _FakeAuth _auth;
+
+  @override
+  Future<bool> isAdmin() async =>
+      _auth.calls.any((c) => c.startsWith('giris-yonetici'));
+
+  @override
+  Future<AdminOverview> loadOverview() async => const AdminOverview();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+Future<void> _open(
+  WidgetTester tester,
+  _FakeAuth auth, {
+  List<Override> overrides = const [],
+}) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         ...sampleOverrides,
         tilesEnabledProvider.overrideWith((ref) => false),
         authServiceProvider.overrideWithValue(auth),
+        ...overrides,
       ],
       child: const KampusYasamApp(),
     ),
@@ -272,6 +305,48 @@ void main() {
       expect(await next.read(userRoleProvider.future), UserRole.student);
     },
   );
+
+  for (final asGuest in [false, true]) {
+    testWidgets('yönetici e-posta ve şifreyle girince panel açılır '
+        '(misafir: $asGuest)', (tester) async {
+      final auth = _FakeAuth(account: asGuest ? const Account() : null);
+      await _open(
+        tester,
+        auth,
+        overrides: [
+          adminRepositoryProvider.overrideWithValue(_FakeAdminPanel(auth)),
+        ],
+      );
+      if (asGuest) {
+        await _tap(tester, find.byTooltip('Hesabım'));
+        expect(find.text('Yönetim paneli'), findsNothing);
+        await _tap(tester, find.text('Giriş yap'));
+      }
+      final adminRole = find.byKey(const Key('rol-yonetici'));
+      await _tap(tester, adminRole);
+      // Yönetici kaydı yoktur.
+      await _tap(tester, _registerTab);
+      expect(adminRole, findsNothing);
+      expect(find.text('Öğrenci e-postası'), findsOneWidget);
+      await _tap(tester, _loginTab);
+      await _tap(tester, adminRole);
+      await tester.enterText(_emailField, _adminMail);
+      await tester.enterText(_passwordField, 'yanlis');
+      await _tap(tester, _submitButton);
+      expect(find.text('E-posta veya şifre yanlış.'), findsOneWidget);
+      await tester.enterText(_passwordField, _adminPass);
+      await _tap(tester, _submitButton);
+      expect(find.byType(AdminScreen), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(_reportButton, findsOneWidget);
+      await _tap(tester, find.byTooltip('Hesabım'));
+      expect(find.textContaining('Yönetici olarak girdin'), findsOneWidget);
+      await _tap(tester, find.text('Yönetim paneli'));
+      expect(find.byType(AdminScreen), findsOneWidget);
+    });
+  }
 
   testWidgets('hata gösterilir, yazılan e-posta silinmez', (tester) async {
     final auth = _FakeAuth()
