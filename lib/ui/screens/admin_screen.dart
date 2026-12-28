@@ -52,7 +52,10 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
       message = 'İşlem yapılamadı. İnternetini kontrol et.';
     }
     if (!mounted) return ok;
-    ref.invalidate(adminOverviewProvider);
+    ref
+      ..invalidate(adminOverviewProvider)
+      // Yönetici duyurusunu 20 saniye beklemeden görsün.
+      ..invalidate(announcementProvider);
     setState(() => _busy = false);
     showSnack(context, message);
     return ok;
