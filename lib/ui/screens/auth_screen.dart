@@ -5,9 +5,9 @@ import '../../core/providers.dart';
 import '../../services/services.dart';
 import '../theme/winter_theme.dart';
 
-enum AuthMode { studentLogin, studentRegister, staff }
+enum AuthMode { studentLogin, studentRegister, staffLogin, staffRegister }
 
-/// Öğrenci girişi, öğrenci kayıt, görevli girişi ve misafir devam ekranı.
+/// Giriş yap / Kayıt ol sekmeleri ve Öğrenci / Görevli seçimi ile kimlik ekranı.
 class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({super.key, this.initialMode});
 
@@ -23,8 +23,15 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   final _password = TextEditingController();
   final _passwordConfirm = TextEditingController();
 
-  /// Null iken hangi girişin kullanılacağı sorulur.
-  late AuthMode? _mode = widget.initialMode;
+  late bool _isRegister = switch (widget.initialMode) {
+    AuthMode.studentRegister || AuthMode.staffRegister => true,
+    _ => false,
+  };
+  late bool _isStaff = switch (widget.initialMode) {
+    AuthMode.staffLogin || AuthMode.staffRegister => true,
+    _ => false,
+  };
+
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
   bool _busy = false;
@@ -64,109 +71,52 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     }
   }
 
-  Future<void> _submit(AuthMode mode) async {
+  Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     if (!_form.currentState!.validate()) return;
     await _run((auth) async {
-      switch (mode) {
-        case AuthMode.studentLogin:
-          await auth.signInAsStudent(_email.text, _password.text);
-        case AuthMode.studentRegister:
+      if (_isRegister) {
+        if (_isStaff) {
+          await auth.registerStaff(_email.text, _password.text);
+        } else {
           await auth.registerStudent(_email.text, _password.text);
-        case AuthMode.staff:
+        }
+      } else {
+        if (_isStaff) {
           await auth.signInAsStaff(_email.text, _password.text);
+        } else {
+          await auth.signInAsStudent(_email.text, _password.text);
+        }
       }
       _closeIfPushed();
     });
   }
 
-  void _choose(AuthMode? mode) => setState(() {
-    _mode = mode;
-    _error = null;
-    _password.clear();
-    _passwordConfirm.clear();
-  });
+  void _setTab({required bool isRegister}) {
+    if (_isRegister == isRegister || _busy) return;
+    setState(() {
+      _isRegister = isRegister;
+      _error = null;
+      _password.clear();
+      _passwordConfirm.clear();
+    });
+  }
+
+  void _setRole({required bool isStaff}) {
+    if (_isStaff == isStaff || _busy) return;
+    setState(() {
+      _isStaff = isStaff;
+      _error = null;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final canPop = Navigator.of(context).canPop();
-    final mode = _mode ?? (canPop ? AuthMode.studentLogin : null);
-    return mode == null ? _buildChoice(context) : _buildForm(context, mode);
-  }
-
-  Widget _buildChoice(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text('Kampüs Yaşam', style: text.titleLarge),
-                  const SizedBox(height: 8),
-                  Text('Nasıl giriş yapacaksın?', style: text.bodyMedium),
-                  const SizedBox(height: 24),
-                  _EntryCard(
-                    icon: Icons.school_rounded,
-                    title: 'Öğrenci girişi',
-                    detail: 'E-posta ve şifrenle giriş yap.',
-                    onTap: () => _choose(AuthMode.studentLogin),
-                  ),
-                  const SizedBox(height: 12),
-                  _EntryCard(
-                    icon: Icons.person_add_alt_1_rounded,
-                    title: 'Kayıt ol',
-                    detail: 'Yeni @ogr.atauni.edu.tr hesabı oluştur.',
-                    onTap: () => _choose(AuthMode.studentRegister),
-                  ),
-                  const SizedBox(height: 12),
-                  _EntryCard(
-                    icon: Icons.engineering_rounded,
-                    title: 'Görevli girişi',
-                    detail: 'İhbarları çöz, yolu yeniden aç.',
-                    onTap: () => _choose(AuthMode.staff),
-                  ),
-                  if (_error case final message?) ...[
-                    const SizedBox(height: 16),
-                    Text(message, style: text.bodyMedium),
-                  ],
-                  const SizedBox(height: 20),
-                  OutlinedButton(
-                    onPressed: _busy
-                        ? null
-                        : () => _run((auth) => auth.continueAsGuest()),
-                    child: const Text(
-                      'Misafir olarak haritaya bak',
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildForm(BuildContext context, AuthMode mode) {
-    final canPop = Navigator.of(context).canPop();
-    final isStaff = mode == AuthMode.staff;
-    final isRegister = mode == AuthMode.studentRegister;
     final text = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: canPop
-          ? AppBar()
-          : AppBar(
-              leading: BackButton(
-                onPressed: _busy ? null : () => _choose(null),
-              ),
-            ),
+      appBar: canPop ? AppBar() : null,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -179,23 +129,67 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(switch (mode) {
-                        AuthMode.studentLogin => 'Öğrenci girişi',
-                        AuthMode.studentRegister => 'Kayıt ol',
-                        AuthMode.staff => 'Görevli girişi',
-                      }, style: text.titleLarge),
-                      const SizedBox(height: 8),
-                      Text(switch (mode) {
-                        AuthMode.studentLogin =>
-                          'İhbar göndermek, onaylamak ve yorum yazmak için '
-                              '@ogr.atauni.edu.tr e-postan ve şifrenle giriş yap.',
-                        AuthMode.studentRegister =>
-                          '@ogr.atauni.edu.tr öğrenci e-postan ve şifrenle '
-                              'yeni hesap oluştur.',
-                        AuthMode.staff =>
-                          'Kurum e-postanı ve sana verilen şifreyi yaz.',
-                      }, style: text.bodyMedium),
-                      const SizedBox(height: 24),
+                      Text('Kampüs Yaşam', style: text.titleLarge),
+                      const SizedBox(height: 6),
+                      Text(
+                        _isRegister
+                            ? _isStaff
+                                  ? 'Kurum e-postan (@atauni.edu.tr) ve şifrenle görevli hesabı oluştur.'
+                                  : 'Öğrenci e-postan (@ogr.atauni.edu.tr) ve şifrenle hesap oluştur.'
+                            : _isStaff
+                            ? 'Kurum e-postan (@atauni.edu.tr) ve şifrenle görevli girişi yap.'
+                            : 'Öğrenci e-postan (@ogr.atauni.edu.tr) ve şifrenle giriş yap.',
+                        style: text.bodyMedium,
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _SelectButton(
+                              key: const Key('sekme-giris'),
+                              label: 'Giriş yap',
+                              selected: !_isRegister,
+                              onTap: () => _setTab(isRegister: false),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: _SelectButton(
+                              key: const Key('sekme-kayit'),
+                              label: 'Kayıt ol',
+                              selected: _isRegister,
+                              onTap: () => _setTab(isRegister: true),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Text('Hesap türü', style: text.labelLarge),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _SelectButton(
+                              key: const Key('rol-ogrenci'),
+                              label: 'Öğrenci',
+                              icon: Icons.school_rounded,
+                              selected: !_isStaff,
+                              onTap: () => _setRole(isStaff: false),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: _SelectButton(
+                              key: const Key('rol-gorevli'),
+                              label: 'Görevli',
+                              icon: Icons.engineering_rounded,
+                              selected: _isStaff,
+                              onTap: () => _setRole(isStaff: true),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
                       TextFormField(
                         key: const Key('eposta'),
                         controller: _email,
@@ -205,14 +199,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         autocorrect: false,
                         autofillHints: const [AutofillHints.email],
                         decoration: InputDecoration(
-                          labelText: isStaff
+                          labelText: _isStaff
                               ? 'Kurum e-postası'
                               : 'Öğrenci e-postası',
-                          hintText: isStaff
+                          hintText: _isStaff
                               ? 'ad.soyad@atauni.edu.tr'
                               : 'ad.soyad@ogr.atauni.edu.tr',
                         ),
-                        validator: (value) => isStaff
+                        validator: (value) => _isStaff
                             ? SupabaseAuthService.isStaffEmail(value ?? '')
                                   ? null
                                   : '@atauni.edu.tr adresini yaz'
@@ -225,17 +219,15 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         key: const Key('sifre'),
                         controller: _password,
                         enabled: !_busy,
-                        textInputAction: isRegister
+                        textInputAction: _isRegister
                             ? TextInputAction.next
                             : TextInputAction.done,
-                        onFieldSubmitted: isRegister
-                            ? null
-                            : (_) => _submit(mode),
+                        onFieldSubmitted: _isRegister ? null : (_) => _submit(),
                         autocorrect: false,
                         enableSuggestions: false,
                         obscureText: _obscurePassword,
                         autofillHints: [
-                          isRegister
+                          _isRegister
                               ? AutofillHints.newPassword
                               : AutofillHints.password,
                         ],
@@ -258,7 +250,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         validator: (value) {
                           final v = value ?? '';
                           if (v.trim().isEmpty) return 'Şifreni yaz';
-                          if (isRegister &&
+                          if (_isRegister &&
                               v.length <
                                   SupabaseAuthService.minPasswordLength) {
                             return 'Şifre en az 6 karakter olmalı';
@@ -266,14 +258,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           return null;
                         },
                       ),
-                      if (isRegister) ...[
+                      if (_isRegister) ...[
                         const SizedBox(height: 12),
                         TextFormField(
                           key: const Key('sifre-tekrar'),
                           controller: _passwordConfirm,
                           enabled: !_busy,
                           textInputAction: TextInputAction.done,
-                          onFieldSubmitted: (_) => _submit(mode),
+                          onFieldSubmitted: (_) => _submit(),
                           autocorrect: false,
                           enableSuggestions: false,
                           obscureText: _obscureConfirm,
@@ -331,53 +323,34 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       ],
                       const SizedBox(height: 20),
                       FilledButton(
-                        onPressed: _busy ? null : () => _submit(mode),
+                        key: const Key('gonder'),
+                        onPressed: _busy ? null : _submit,
                         child: Text(
                           _busy
-                              ? isRegister
+                              ? _isRegister
                                     ? 'Kayıt oluşturuluyor...'
                                     : 'Giriş yapılıyor...'
-                              : isRegister
+                              : _isRegister
                               ? 'Kayıt ol'
                               : 'Giriş yap',
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      if (mode == AuthMode.studentLogin)
+                      if (!canPop) ...[
+                        const SizedBox(height: 12),
                         OutlinedButton(
                           onPressed: _busy
                               ? null
-                              : () => _choose(AuthMode.studentRegister),
-                          child: const Text('Hesabın yok mu? Kayıt ol'),
-                        )
-                      else if (mode == AuthMode.studentRegister)
-                        OutlinedButton(
-                          onPressed: _busy
-                              ? null
-                              : () => _choose(AuthMode.studentLogin),
-                          child: const Text('Zaten hesabın var mı? Giriş yap'),
-                        ),
-                      if (canPop) ...[
-                        const SizedBox(height: 8),
-                        OutlinedButton(
-                          onPressed: _busy
-                              ? null
-                              : () => _choose(
-                                  isStaff
-                                      ? AuthMode.studentLogin
-                                      : AuthMode.staff,
-                                ),
-                          child: Text(
-                            isStaff ? 'Öğrenci girişi' : 'Görevli girişi',
+                              : () => _run((auth) => auth.continueAsGuest()),
+                          child: const Text(
+                            'Misafir olarak haritaya bak',
+                            textAlign: TextAlign.center,
                           ),
                         ),
                       ],
                       const SizedBox(height: 16),
                       Text(
-                        isStaff
-                            ? 'Görevli şifren yoksa uygulamayı yöneten birimden iste.'
-                            : 'Onay kodu gönderilmez; şifren sunucuda özetlenerek '
-                                  'saklanır ve e-postan diğer kullanıcılara gösterilmez.',
+                        'Onay kodu gönderilmez; şifren sunucuda özetlenerek '
+                        'saklanır ve e-postan diğer kullanıcılara gösterilmez.',
                         style: text.bodySmall,
                         textAlign: TextAlign.center,
                       ),
@@ -393,48 +366,67 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   }
 }
 
-class _EntryCard extends StatelessWidget {
-  const _EntryCard({
-    required this.icon,
-    required this.title,
-    required this.detail,
+class _SelectButton extends StatelessWidget {
+  const _SelectButton({
+    super.key,
+    required this.label,
+    required this.selected,
     required this.onTap,
+    this.icon,
   });
 
-  final IconData icon;
-  final String title;
-  final String detail;
+  final String label;
+  final IconData? icon;
+  final bool selected;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: selected,
+    label: label,
+    child: Material(
+      color: selected ? WinterColors.primary : WinterColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: selected ? WinterColors.primary : WinterColors.border,
+          width: 1.5,
+        ),
+      ),
       child: InkWell(
+        borderRadius: BorderRadius.circular(12),
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Icon(icon, size: 32, color: WinterColors.primary),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: text.titleMedium),
-                    const SizedBox(height: 2),
-                    Text(detail, style: text.bodySmall),
-                  ],
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (icon != null) ...[
+                  Icon(
+                    icon,
+                    size: 18,
+                    color: selected ? Colors.white : WinterColors.ink,
+                  ),
+                  const SizedBox(width: 6),
+                ],
+                Flexible(
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: selected ? Colors.white : WinterColors.ink,
+                    ),
+                  ),
                 ),
-              ),
-              const Icon(Icons.chevron_right_rounded),
-            ],
+              ],
+            ),
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }

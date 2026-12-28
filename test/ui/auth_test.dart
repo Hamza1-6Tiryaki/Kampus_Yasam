@@ -14,12 +14,18 @@ import 'package:kampus_yasam/ui/widgets/ui_labels.dart';
 import '../support/sample_campus.dart';
 
 class _FakeAuth implements AuthService {
-  _FakeAuth({this.account, Map<String, String>? initialStudents}) {
+  _FakeAuth({
+    this.account,
+    Map<String, String>? initialStudents,
+    Map<String, String>? initialStaff,
+  }) {
     if (initialStudents != null) _students.addAll(initialStudents);
+    if (initialStaff != null) _staff.addAll(initialStaff);
   }
 
   Account? account;
   final _students = <String, String>{};
+  final _staff = <String, String>{};
   final calls = <String>[];
   AuthFailure? failure;
   final _changes = StreamController<void>.broadcast();
@@ -48,7 +54,7 @@ class _FakeAuth implements AuthService {
       throw const AuthFailure('Bu e-posta zaten kayıtlı. Giriş yap.');
     }
     _students[normalized] = password;
-    _set('kayit $normalized', Account(email: normalized));
+    _set('kayit-ogrenci $normalized', Account(email: normalized));
   }
 
   @override
@@ -58,13 +64,34 @@ class _FakeAuth implements AuthService {
     if (_students[normalized] != password) {
       throw const AuthFailure('E-posta veya şifre yanlış.');
     }
-    _set('giris $normalized', Account(email: normalized));
+    _set('giris-ogrenci $normalized', Account(email: normalized));
+  }
+
+  @override
+  Future<void> registerStaff(String email, String password) async {
+    final normalized = email.trim().toLowerCase();
+    if (failure case final f?) throw f;
+    if (_staff.containsKey(normalized)) {
+      throw const AuthFailure('Bu kurum e-postası zaten kayıtlı. Giriş yap.');
+    }
+    _staff[normalized] = password;
+    _set(
+      'kayit-gorevli $normalized',
+      Account(email: normalized, isStaff: true),
+    );
   }
 
   @override
   Future<void> signInAsStaff(String email, String password) async {
-    if (password != 'DOGR-UKOD') throw const AuthFailure('Şifre yanlış.');
-    _set('gorevli $email', Account(email: email, isStaff: true));
+    final normalized = email.trim().toLowerCase();
+    if (failure case final f?) throw f;
+    if (_staff[normalized] != password && password != 'DOGR-UKOD') {
+      throw const AuthFailure('E-posta veya şifre yanlış.');
+    }
+    _set(
+      'giris-gorevli $normalized',
+      Account(email: normalized, isStaff: true),
+    );
   }
 
   @override
@@ -96,6 +123,7 @@ class _SlowAuth extends _FakeAuth {
 const _mail = 'ayse@ogr.atauni.edu.tr';
 const _pass = 'Sifre123';
 const _staffMail = 'mehmet@atauni.edu.tr';
+const _staffPass = 'Gorevli123';
 
 Future<void> _open(WidgetTester tester, _FakeAuth auth) async {
   await tester.pumpWidget(
@@ -117,7 +145,11 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
-final _button = find.byType(FilledButton);
+final _submitButton = find.byKey(const Key('gonder'));
+final _loginTab = find.byKey(const Key('sekme-giris'));
+final _registerTab = find.byKey(const Key('sekme-kayit'));
+final _studentRole = find.byKey(const Key('rol-ogrenci'));
+final _staffRole = find.byKey(const Key('rol-gorevli'));
 final _reportButton = find.text('İhbar et');
 final _emailField = find.byKey(const Key('eposta'));
 final _passwordField = find.byKey(const Key('sifre'));
@@ -126,59 +158,118 @@ final _confirmField = find.byKey(const Key('sifre-tekrar'));
 void main() {
   setUp(rootBundle.clear);
 
+  testWidgets('öğrenci şifreyle kayıt olur, çıkış yapar ve yeniden giriş yapar', (
+    tester,
+  ) async {
+    final auth = _FakeAuth();
+    await _open(tester, auth);
+    expect(_reportButton, findsNothing);
+
+    // Kayıt ol sekmesinde Öğrenci seçili: yalnızca @ogr.atauni.edu.tr kabul edilir.
+    await _tap(tester, _registerTab);
+    await tester.enterText(_emailField, 'ayse@gmail.com');
+    await tester.enterText(_passwordField, '123');
+    await tester.enterText(_confirmField, '456');
+    await _tap(tester, _submitButton);
+    expect(find.text('@ogr.atauni.edu.tr adresini yaz'), findsOneWidget);
+    expect(find.text('Şifre en az 6 karakter olmalı'), findsOneWidget);
+    expect(find.text('Şifreler eşleşmiyor'), findsOneWidget);
+    expect(auth.calls, isEmpty);
+
+    // Kurum e-postası (@ogr. olmayan) öğrenci kaydında kabul edilmez.
+    await tester.enterText(_emailField, _staffMail);
+    await tester.enterText(_passwordField, _pass);
+    await tester.enterText(_confirmField, _pass);
+    await _tap(tester, _submitButton);
+    expect(find.text('@ogr.atauni.edu.tr adresini yaz'), findsOneWidget);
+    expect(auth.calls, isEmpty);
+
+    // Geçerli öğrenci kaydı.
+    await tester.enterText(_emailField, _mail);
+    await _tap(tester, _submitButton);
+    expect(auth.calls, ['kayit-ogrenci $_mail']);
+    expect(_reportButton, findsOneWidget);
+
+    // Hesabım'dan çıkış yap.
+    await _tap(tester, find.byTooltip('Hesabım'));
+    expect(find.text('Profil e-postası'), findsOneWidget);
+    expect(find.text(_mail), findsOneWidget);
+    await _tap(tester, find.text('Çıkış yap'));
+    expect(find.text('Misafir olarak haritaya bak'), findsOneWidget);
+    expect(_reportButton, findsNothing);
+
+    // Giriş yap sekmesinde yanlış şifre reddedilir, doğru şifre girer.
+    expect(find.text('E-postayı kaydet'), findsNothing);
+    await tester.enterText(_emailField, _mail);
+    await tester.enterText(_passwordField, 'yanlis');
+    await _tap(tester, _submitButton);
+    expect(find.text('E-posta veya şifre yanlış.'), findsOneWidget);
+
+    await tester.enterText(_passwordField, _pass);
+    await _tap(tester, _submitButton);
+    expect(auth.calls, [
+      'kayit-ogrenci $_mail',
+      'cikis',
+      'giris-ogrenci $_mail',
+    ]);
+    expect(_reportButton, findsOneWidget);
+  });
+
   testWidgets(
-    'öğrenci şifreyle kayıt olur, çıkış yapar ve yeniden giriş yapar',
+    'görevli kayıt sekmesinden @atauni.edu.tr ile kayıt olur ve giriş sekmesinden girer',
     (tester) async {
-      final auth = _FakeAuth();
+      final auth = _FakeAuth(initialStudents: {_mail: _pass});
       await _open(tester, auth);
-      expect(_reportButton, findsNothing);
 
-      // Kayıt ol ekranı yalnızca @ogr.atauni.edu.tr kabul eder.
-      await _tap(tester, find.text('Kayıt ol'));
-      await tester.enterText(_emailField, 'ayse@gmail.com');
-      await tester.enterText(_passwordField, '123');
-      await tester.enterText(_confirmField, '456');
-      await _tap(tester, _button);
-      expect(find.text('@ogr.atauni.edu.tr adresini yaz'), findsOneWidget);
-      expect(find.text('Şifre en az 6 karakter olmalı'), findsOneWidget);
-      expect(find.text('Şifreler eşleşmiyor'), findsOneWidget);
+      // Kayıt ol sekmesinde Görevli seçilir; @ogr. reddedilir.
+      await _tap(tester, _registerTab);
+      await _tap(tester, _staffRole);
+      await tester.enterText(_emailField, _mail);
+      await tester.enterText(_passwordField, _staffPass);
+      await tester.enterText(_confirmField, _staffPass);
+      await _tap(tester, _submitButton);
+      expect(find.text('@atauni.edu.tr adresini yaz'), findsOneWidget);
       expect(auth.calls, isEmpty);
 
-      // Kurum e-postası (@ogr. olmayan) öğrenci kaydında kabul edilmez.
+      // Geçerli kurum e-postası ile görevli kaydı.
       await tester.enterText(_emailField, _staffMail);
-      await tester.enterText(_passwordField, _pass);
-      await tester.enterText(_confirmField, _pass);
-      await _tap(tester, _button);
-      expect(find.text('@ogr.atauni.edu.tr adresini yaz'), findsOneWidget);
-      expect(auth.calls, isEmpty);
+      await _tap(tester, _submitButton);
+      expect(auth.calls, ['kayit-gorevli $_staffMail']);
 
-      // Geçerli öğrenci kaydı.
-      await tester.enterText(_emailField, _mail);
-      await _tap(tester, _button);
-      expect(auth.calls, ['kayit $_mail']);
-      expect(_reportButton, findsOneWidget);
-
-      // Hesabım'dan çıkış yap.
+      final container = ProviderScope.containerOf(
+        tester.element(find.byTooltip('Hesabım')),
+      );
+      expect(await container.read(userRoleProvider.future), UserRole.staff);
+      expect(_reportButton, findsNothing, reason: 'görevli ihbar açmaz');
       await _tap(tester, find.byTooltip('Hesabım'));
-      expect(find.text('Profil e-postası'), findsOneWidget);
-      expect(find.text(_mail), findsOneWidget);
+      expect(find.textContaining('Görevli hesabı'), findsOneWidget);
       await _tap(tester, find.text('Çıkış yap'));
-      expect(find.text('Misafir olarak haritaya bak'), findsOneWidget);
-      expect(_reportButton, findsNothing);
 
-      // Öğrenci girişi ekranında yanlış şifre reddedilir, doğru şifre girer.
-      await _tap(tester, find.text('Öğrenci girişi'));
-      expect(find.text('Giriş yap'), findsOneWidget);
-      expect(find.text('E-postayı kaydet'), findsNothing);
-      await tester.enterText(_emailField, _mail);
+      // Giriş sekmesinde Görevli seçilip şifreyle tekrar girilir.
+      await _tap(tester, _loginTab);
+      await _tap(tester, _staffRole);
+      await tester.enterText(_emailField, _staffMail);
       await tester.enterText(_passwordField, 'yanlis');
-      await _tap(tester, _button);
+      await _tap(tester, _submitButton);
       expect(find.text('E-posta veya şifre yanlış.'), findsOneWidget);
 
+      await tester.enterText(_passwordField, _staffPass);
+      await _tap(tester, _submitButton);
+      expect(auth.calls, [
+        'kayit-gorevli $_staffMail',
+        'cikis',
+        'giris-gorevli $_staffMail',
+      ]);
+      await _tap(tester, find.byTooltip('Hesabım'));
+      await _tap(tester, find.text('Çıkış yap'));
+
+      // Aynı telefonda öğrenci girince görevli yetkisi kalmaz.
+      await _tap(tester, _studentRole);
+      await tester.enterText(_emailField, _mail);
       await tester.enterText(_passwordField, _pass);
-      await _tap(tester, _button);
-      expect(auth.calls, ['kayit $_mail', 'cikis', 'giris $_mail']);
-      expect(_reportButton, findsOneWidget);
+      await _tap(tester, _submitButton);
+      final next = ProviderScope.containerOf(tester.element(_reportButton));
+      expect(await next.read(userRoleProvider.future), UserRole.student);
     },
   );
 
@@ -186,10 +277,9 @@ void main() {
     final auth = _FakeAuth()
       ..failure = const AuthFailure('Bağlantı yok. İnternetini kontrol et.');
     await _open(tester, auth);
-    await _tap(tester, find.text('Öğrenci girişi'));
     await tester.enterText(_emailField, _mail);
     await tester.enterText(_passwordField, _pass);
-    await _tap(tester, _button);
+    await _tap(tester, _submitButton);
     expect(find.text('Bağlantı yok. İnternetini kontrol et.'), findsOneWidget);
     expect(find.text(_mail), findsOneWidget);
   });
@@ -222,7 +312,7 @@ void main() {
       expect(find.text('Misafir olarak haritaya bak'), findsNothing);
       await tester.enterText(_emailField, _mail);
       await tester.enterText(_passwordField, _pass);
-      await _tap(tester, _button);
+      await _tap(tester, _submitButton);
       expect(find.text('Yeni ihbar'), findsOneWidget);
     },
   );
@@ -236,7 +326,7 @@ void main() {
     await _tap(tester, find.text('Giriş yap'));
     await tester.enterText(_emailField, _mail);
     await tester.enterText(_passwordField, _pass);
-    await _tap(tester, _button);
+    await _tap(tester, _submitButton);
     expect(find.text('Yeni ihbar'), findsOneWidget);
   });
 
@@ -253,45 +343,6 @@ void main() {
     await tester.pumpAndSettle(const Duration(milliseconds: 400));
     expect(auth.calls, ['cikis']);
     expect(find.text('Misafir olarak haritaya bak'), findsOneWidget);
-  });
-
-  testWidgets('görevli kendi girişinden kurum e-postası ve şifresiyle girer', (
-    tester,
-  ) async {
-    final auth = _FakeAuth(initialStudents: {_mail: _pass});
-    await _open(tester, auth);
-    await _tap(tester, find.text('Görevli girişi'));
-
-    await tester.enterText(_emailField, _mail);
-    await _tap(tester, _button);
-    expect(find.text('@atauni.edu.tr adresini yaz'), findsOneWidget);
-    expect(find.text('Şifreni yaz'), findsOneWidget);
-
-    await tester.enterText(_emailField, _staffMail);
-    await tester.enterText(_passwordField, 'yanlis');
-    await _tap(tester, _button);
-    expect(find.text('Şifre yanlış.'), findsOneWidget);
-    expect(auth.calls, isEmpty);
-
-    await tester.enterText(_passwordField, 'DOGR-UKOD');
-    await _tap(tester, _button);
-    expect(auth.calls, ['gorevli $_staffMail']);
-    final container = ProviderScope.containerOf(
-      tester.element(find.byTooltip('Hesabım')),
-    );
-    expect(await container.read(userRoleProvider.future), UserRole.staff);
-    expect(_reportButton, findsNothing, reason: 'görevli ihbar açmaz');
-    await _tap(tester, find.byTooltip('Hesabım'));
-    expect(find.textContaining('Görevli hesabı'), findsOneWidget);
-    await _tap(tester, find.text('Çıkış yap'));
-
-    // Aynı telefonda öğrenci girince görevli yetkisi kalmaz.
-    await _tap(tester, find.text('Öğrenci girişi'));
-    await tester.enterText(_emailField, _mail);
-    await tester.enterText(_passwordField, _pass);
-    await _tap(tester, _button);
-    final next = ProviderScope.containerOf(tester.element(_reportButton));
-    expect(await next.read(userRoleProvider.future), UserRole.student);
   });
 
   testWidgets('sunucu varken demo panelinden görevli olunamaz', (tester) async {
@@ -333,12 +384,17 @@ void main() {
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
         await expectLater(tester, meetsGuideline(textContrastGuideline));
-        for (final entry in ['Öğrenci girişi', 'Kayıt ol', 'Görevli girişi']) {
-          await _tap(tester, find.text(entry));
-          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-          await _tap(tester, _button);
-          expect(tester.takeException(), isNull);
-          await _tap(tester, find.byType(BackButton));
+        for (final tab in [_loginTab, _registerTab]) {
+          await _tap(tester, tab);
+          for (final role in [_studentRole, _staffRole]) {
+            await _tap(tester, role);
+            await expectLater(
+              tester,
+              meetsGuideline(labeledTapTargetGuideline),
+            );
+            await _tap(tester, _submitButton);
+            expect(tester.takeException(), isNull);
+          }
         }
         await _tap(tester, find.text('Misafir olarak haritaya bak'));
         await _tap(tester, find.byTooltip('Hesabım'));

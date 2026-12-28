@@ -286,6 +286,43 @@ await test('görevli kendi koduyla girer, kod silinince yetkisi düşer', async 
   for (let i = 0; i < 4; i++) assert.equal(await enter('ali@atauni.edu.tr', 'yanlis'), 'wrong');
   assert.equal(await enter('ali@atauni.edu.tr', code), 'wait');
 });
+await test('görevli @atauni.edu.tr ve şifreyle kayıt olup giriş yapabilir, @ogr. reddedilir', async () => {
+  const staffReg = '00000000-0000-0000-0000-0000000000e1';
+  const staffReLogin = '00000000-0000-0000-0000-0000000000e2';
+  for (const u of [staffReg, staffReLogin]) {
+    await db.query('insert into auth.users (id) values ($1)', [u]);
+  }
+  await assert.rejects(
+    as(staffReg, `select public.staff_register('ogrenci@ogr.atauni.edu.tr', 'Sifre123')`),
+    /Kurum e-postanı/,
+  );
+  await assert.rejects(
+    as(staffReg, `select public.staff_register('personel@atauni.edu.tr', '123')`),
+    /en az 6 karakter/,
+  );
+  assert.equal(
+    (await as(staffReg, `select public.staff_register('Personel@Atauni.edu.tr', 'Gorevli123') as r`))[0].r,
+    'ok',
+  );
+  assert.equal((await as(staffReg, 'select public.is_staff() as r'))[0].r, true);
+  assert.equal(
+    (await as(staffReg, `select public.staff_register('personel@atauni.edu.tr', 'Baska123') as r`))[0].r,
+    'exists',
+  );
+  assert.equal(
+    (await as(staffReLogin, `select public.staff_sign_in('personel@atauni.edu.tr', 'yanlis') as r`))[0].r,
+    'wrong',
+  );
+  assert.equal(
+    (await as(staffReLogin, `select public.staff_sign_in('personel@atauni.edu.tr', 'Gorevli123') as r`))[0].r,
+    'ok',
+  );
+  assert.equal((await as(staffReLogin, 'select public.is_staff() as r'))[0].r, true);
+  await assert.rejects(
+    as(staffReg, 'select * from public.staff_accounts'),
+    /permission denied/,
+  );
+});
 await test('ihbar doğrulandıkça yaşar, tek kişi uzatamaz, ilgisiz kalan düşer', async () => {
   const hours = async (r) => Number((await db.query(
     'select extract(epoch from expires_at - now()) / 3600 as h from public.reports where id = $1', [r])).rows[0].h);

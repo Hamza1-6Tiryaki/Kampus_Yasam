@@ -39,6 +39,9 @@ abstract interface class AuthService {
   /// `@ogr.atauni.edu.tr` e-postası ve şifreyle öğrenci girişi yapar.
   Future<void> signInAsStudent(String email, String password);
 
+  /// Kurum e-postası (`@atauni.edu.tr`) ve şifreyle yeni görevli hesabı açar.
+  Future<void> registerStaff(String email, String password);
+
   /// Kurum e-postası (`@atauni.edu.tr`) ve görevli şifresiyle giriş yapar.
   Future<void> signInAsStaff(String email, String password);
 
@@ -258,6 +261,38 @@ class SupabaseAuthService implements AuthService {
   }
 
   @override
+  Future<void> registerStaff(String email, String password) {
+    final address = _staffEmail(email);
+    if (password.length < minPasswordLength) {
+      throw const AuthFailure('Şifre en az 6 karakter olmalı.');
+    }
+    return _run(() async {
+      final hadSession = _auth.currentUser != null;
+      if (!hadSession) await _auth.signInAnonymously();
+      final Object? result;
+      try {
+        result = await _supabase.rpc<Object?>(
+          'staff_register',
+          params: {'p_email': address, 'p_password': password},
+        );
+      } on PostgrestException catch (e) {
+        if (!hadSession) await _auth.signOut();
+        if (e.code != 'PGRST202') rethrow;
+        throw const AuthFailure('Görevli kaydı sunucuda henüz açılmadı.');
+      }
+      if (result == 'ok') {
+        await _remember(
+          _auth.currentUser!.id,
+          Account(email: address, isStaff: true),
+        );
+        return;
+      }
+      if (!hadSession) await _auth.signOut();
+      throw const AuthFailure('Bu kurum e-postası zaten kayıtlı. Giriş yap.');
+    });
+  }
+
+  @override
   Future<void> signInAsStaff(String email, String password) {
     final address = _staffEmail(email);
     if (password.trim().isEmpty) {
@@ -289,7 +324,7 @@ class SupabaseAuthService implements AuthService {
       throw AuthFailure(
         result == 'wait'
             ? 'Çok fazla yanlış şifre denendi. 15 dakika sonra tekrar dene.'
-            : 'Şifre yanlış.',
+            : 'E-posta veya şifre yanlış.',
       );
     });
   }
